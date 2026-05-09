@@ -1,0 +1,160 @@
+import { mongooseAdapter } from '@payloadcms/db-mongodb'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
+import sharp from 'sharp'
+import path from 'path'
+import { buildConfig, PayloadRequest } from 'payload'
+import { fileURLToPath } from 'url'
+
+import { Media } from './collections/Media'
+import { Pages } from './collections/Pages'
+import { Posts } from './collections/Posts'
+import { Roles } from './collections/Roles'
+import { Users } from './collections/Users'
+import { Admin } from './Admin/config'
+import { Footer } from './Footer/config'
+import { Header } from './Header/config'
+import { IndexPages } from './IndexPages/config'
+import { MigrationTools } from './MigrationTools/config'
+import { plugins } from './plugins'
+import { defaultLexical } from '@/fields/defaultLexical'
+import { getServerSideURL } from './utilities/getURL'
+import { adminMigrationEndpoints } from './endpoints/adminMigration'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+const smtpPort = process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) : 587
+const smtpSecure = process.env.SMTP_SECURE
+  ? process.env.SMTP_SECURE === 'true'
+  : smtpPort === 465
+
+const email =
+  process.env.SMTP_HOST && process.env.SMTP_FROM_ADDRESS
+    ? nodemailerAdapter({
+        defaultFromAddress: process.env.SMTP_FROM_ADDRESS,
+        defaultFromName: process.env.SMTP_FROM_NAME || '3twenty9 CMS Starter',
+        transportOptions: {
+          auth:
+            process.env.SMTP_USER && process.env.SMTP_PASS
+              ? {
+                  user: process.env.SMTP_USER,
+                  pass: process.env.SMTP_PASS,
+                }
+              : undefined,
+          host: process.env.SMTP_HOST,
+          port: smtpPort,
+          secure: smtpSecure,
+        },
+      })
+    : undefined
+
+export default buildConfig({
+  admin: {
+    avatar: {
+      Component: '@/components/AdminAvatar',
+    },
+    meta: {
+      icons: [
+        { rel: 'icon', url: '/admin-favicon' },
+      ],
+    },
+    components: {
+      graphics: {
+        Icon: '@/components/AdminIcon',
+        Logo: '@/components/AdminLogo',
+      },
+      providers: [
+        '@/components/AdminSettingsRefresh#AdminSettingsRefreshProvider',
+        '@/components/Admin/SentryInitProvider#SentryInitProvider',
+      ],
+      // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
+      beforeLogin: ['@/components/BeforeLogin'],
+      // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
+      beforeDashboard: ['@/components/BeforeDashboard'],
+    },
+    // Ensures dashboard collection cards show and import map includes the widget
+    dashboard: {
+      defaultLayout: [{ widgetSlug: 'collections', width: 'full' }],
+      widgets: [
+        {
+          slug: 'collections',
+          Component: '@payloadcms/next/rsc#CollectionCards',
+          minWidth: 'full',
+        },
+      ],
+    },
+    importMap: {
+      baseDir: path.resolve(dirname),
+    },
+    user: Users.slug,
+    livePreview: {
+      breakpoints: [
+        {
+          label: 'Mobile',
+          name: 'mobile',
+          width: 375,
+          height: 667,
+        },
+        {
+          label: 'Tablet',
+          name: 'tablet',
+          width: 768,
+          height: 1024,
+        },
+        {
+          label: 'Desktop',
+          name: 'desktop',
+          width: 1440,
+          height: 900,
+        },
+      ],
+    },
+  },
+  // This config helps us configure global or default features that the other editors can inherit
+  editor: defaultLexical,
+  email,
+  db: mongooseAdapter({
+    url: process.env.DATABASE_URL || '',
+  }),
+  collections: [
+    Pages,
+    Posts,
+    Media,
+    Roles,
+    Users,
+  ],
+  cors: [
+    getServerSideURL(),
+    'https://payloadcms.3twenty9.com',
+  ].filter((url): url is string => Boolean(url) && typeof url === 'string'),
+  folders: {
+    browseByFolder: false,
+  },
+  endpoints: [...adminMigrationEndpoints],
+  globals: [Admin, Header, Footer, IndexPages, MigrationTools],
+  plugins,
+  secret: process.env.PAYLOAD_SECRET,
+  sharp,
+  upload: {
+    limits: {
+      fileSize: 5 * 1024 * 1024 * 1024,
+    },
+  },
+  typescript: {
+    outputFile: path.resolve(dirname, 'payload-types.ts'),
+  },
+  jobs: {
+    access: {
+      run: ({ req }: { req: PayloadRequest }): boolean => {
+        // Allow logged in users to execute this endpoint (default)
+        if (req.user) return true
+
+        // If there is no logged in user, then check
+        // for the Vercel Cron secret to be present as an
+        // Authorization header:
+        const authHeader = req.headers.get('authorization')
+        return authHeader === `Bearer ${process.env.CRON_SECRET}`
+      },
+    },
+  },
+})

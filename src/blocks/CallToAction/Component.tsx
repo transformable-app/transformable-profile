@@ -1,0 +1,110 @@
+import NextImage from 'next/image'
+import React from 'react'
+
+import type { CallToActionBlock as CTABlockProps, Media } from '@/payload-types'
+
+import { CMSLink } from '@/components/Link'
+import RichText from '@/components/RichText'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { cn } from '@/utilities/ui'
+
+export const CallToActionBlock: React.FC<CTABlockProps> = ({
+  id,
+  preHeading,
+  heading,
+  headingAccent,
+  description,
+  backgroundImage,
+  width = 'content',
+  links,
+}) => {
+  if (!heading && !headingAccent && !description) {
+    return null
+  }
+
+  const backgroundMedia =
+    backgroundImage && typeof backgroundImage === 'object' ? (backgroundImage as Media) : null
+  const backgroundUrl =
+    backgroundMedia && typeof backgroundMedia.url === 'string'
+      ? getMediaUrl(backgroundMedia.url, backgroundMedia.updatedAt)
+      : null
+
+  return (
+    <section
+      id={id ? `block-${id}` : undefined}
+      className={cn(width === 'content' && 'container')}
+    >
+      <div className="relative overflow-hidden bg-[#F9600B] text-[#FFF5D0]">
+        {backgroundUrl && (
+          <div className="absolute inset-0">
+            <NextImage
+              src={backgroundUrl}
+              alt=""
+              fill
+              className="object-cover"
+              sizes="100vw"
+            />
+          </div>
+        )}
+
+        <div className="relative z-10 px-6 py-12 md:px-10 md:py-16 lg:px-14 lg:py-20">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-12">
+          <div>
+            {preHeading && (
+              <p className="mb-4 text-sm font-semibold uppercase tracking-[0.26em] text-[#FFF5D0]">
+                {preHeading}
+              </p>
+            )}
+            <h2 className="font-anton uppercase leading-none">
+              {heading && (
+                <span className="block text-[#1C1200] text-[clamp(2.4rem,6.8vw,7rem)]">
+                  {heading}
+                </span>
+              )}
+              {headingAccent && (
+                <span className="block -mt-[0.08em] text-[#FFF5D0] text-[clamp(2.4rem,6.8vw,7rem)]">
+                  {headingAccent}
+                </span>
+              )}
+            </h2>
+          </div>
+
+          <div className="flex h-full flex-col text-[#FFF5D0]">
+            {description && (
+              <RichText
+                data={description}
+                enableGutter={false}
+                enableProse={false}
+                className="[&_p]:text-[clamp(1rem,1.4vw,1.75rem)] [&_p]:leading-[1.35] [&_p]:font-semibold [&_p:not(:first-child)]:mt-8"
+              />
+            )}
+            {Array.isArray(links) && links.length > 0 && (
+              <div className="mt-auto pt-8">
+                <ul className="hero-slider-buttons flex flex-wrap justify-end gap-4 [&_.hero-slider-btn-default]:rounded-2xl [&_.hero-slider-btn-default]:bg-[#FFF5D0] [&_.hero-slider-btn-default]:font-inter [&_.hero-slider-btn-default]:font-bold [&_.hero-slider-btn-default]:text-base [&_.hero-slider-btn-default]:text-[#F9600B] [&_.hero-slider-btn-outline]:rounded-2xl [&_.hero-slider-btn-outline]:border [&_.hero-slider-btn-outline]:border-[#FFF5D0] [&_.hero-slider-btn-outline]:bg-[#F9600B] [&_.hero-slider-btn-outline]:font-inter [&_.hero-slider-btn-outline]:font-bold [&_.hero-slider-btn-outline]:text-base [&_.hero-slider-btn-outline]:text-[#FFF5D0]">
+                  {links.map(({ link }, i) => {
+                    const linkObj = typeof link === 'object' && link !== null ? link : {}
+                    const isOutline =
+                      typeof linkObj === 'object' &&
+                      linkObj !== null &&
+                      'appearance' in linkObj &&
+                      linkObj.appearance === 'outline'
+
+                    return (
+                      <li key={i}>
+                        <CMSLink
+                          {...linkObj}
+                          className={isOutline ? 'hero-slider-btn-outline' : 'hero-slider-btn-default'}
+                        />
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            )}
+          </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
