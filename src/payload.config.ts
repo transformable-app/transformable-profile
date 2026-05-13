@@ -51,6 +51,8 @@ const email =
     : undefined
 
 export default buildConfig({
+  // Exposed to admin UI (e.g. open-site link); reads SERVER_URL at runtime in Docker
+  serverURL: getServerSideURL(),
   admin: {
     avatar: {
       Component: '@/components/AdminAvatar',

@@ -5,6 +5,8 @@ import { PayloadIcon } from '@payloadcms/ui/graphics/Icon'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
+import { getServerSideURL } from '@/utilities/getURL'
+
 type AdminIconProps = { className?: string }
 
 const AdminIcon: React.FC<AdminIconProps> = async (props) => {
@@ -25,7 +27,8 @@ const AdminIcon: React.FC<AdminIconProps> = async (props) => {
   const url = rawUrl && String(rawUrl).trim() ? String(rawUrl) : null
 
   if (url) {
-    const base = url.startsWith('http') ? url : `${process.env.NEXT_PUBLIC_SERVER_URL || ''}${url}`
+    const serverBase = getServerSideURL()
+    const base = url.startsWith('http') ? url : `${serverBase}${url}`
     const updatedAt = adminSettings?.updatedAt
     const src =
       typeof updatedAt === 'string'

@@ -3,7 +3,9 @@ declare global {
     interface ProcessEnv {
       PAYLOAD_SECRET: string
       DATABASE_URL: string
-      NEXT_PUBLIC_SERVER_URL: string
+      /** Runtime public site URL (Docker/production); overrides NEXT_PUBLIC_SERVER_URL when set */
+      SERVER_URL?: string
+      NEXT_PUBLIC_SERVER_URL?: string
       NEXT_PUBLIC_RECAPTCHA_SITE_KEY?: string
       RECAPTCHA_SECRET_KEY?: string
       VERCEL_PROJECT_PRODUCTION_URL: string

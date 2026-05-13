@@ -12,7 +12,7 @@ const getAvatarLetter = (value?: string | null) => {
   return value.trim().charAt(0).toUpperCase() || 'U'
 }
 
-const getAvatarURL = (media: User['profileImage'], serverURL: string) => {
+const getAvatarURL = (media: User['profileImage'], serverURL?: string | null) => {
   if (!media || typeof media === 'string') return null
 
   const image = media as Media
@@ -21,10 +21,15 @@ const getAvatarURL = (media: User['profileImage'], serverURL: string) => {
   if (!candidate) return null
   if (candidate.startsWith('http://') || candidate.startsWith('https://')) return candidate
 
-  return `${serverURL}${candidate}`
+  const origin = serverURL?.trim().replace(/\/+$/, '') || ''
+  return origin ? `${origin}${candidate}` : candidate
 }
 
-const getSiteURL = (serverURL: string) => process.env.NEXT_PUBLIC_SERVER_URL || serverURL || '/'
+const getSiteURL = (serverURL?: string | null) => {
+  const trimmed = serverURL?.trim()
+  if (trimmed) return trimmed.replace(/\/+$/, '')
+  return '/'
+}
 
 const avatarWrapperStyle: React.CSSProperties = {
   alignItems: 'center',

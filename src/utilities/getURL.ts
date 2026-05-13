@@ -1,12 +1,15 @@
 import canUseDOM from './canUseDOM'
 
+/** Prefer SERVER_URL at runtime (e.g. Docker); NEXT_PUBLIC_* is inlined at build time. */
 export const getServerSideURL = () => {
-  return (
-    process.env.NEXT_PUBLIC_SERVER_URL ||
+  const raw =
+    process.env.SERVER_URL?.trim() ||
+    process.env.NEXT_PUBLIC_SERVER_URL?.trim() ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : 'http://localhost:3000')
-  )
+
+  return raw.replace(/\/+$/, '') || 'http://localhost:3000'
 }
 
 export const getClientSideURL = () => {
@@ -22,5 +25,9 @@ export const getClientSideURL = () => {
     return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   }
 
-  return process.env.NEXT_PUBLIC_SERVER_URL || ''
+  return (
+    process.env.SERVER_URL?.trim() ||
+    process.env.NEXT_PUBLIC_SERVER_URL?.trim() ||
+    ''
+  ).replace(/\/+$/, '')
 }

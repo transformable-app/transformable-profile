@@ -5,6 +5,8 @@ import { PayloadLogo } from '@payloadcms/ui/graphics/Logo'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
+import { getServerSideURL } from '@/utilities/getURL'
+
 const AdminLogo: React.FC = async () => {
   unstable_noStore()
 
@@ -21,7 +23,7 @@ const AdminLogo: React.FC = async () => {
       : null
 
   if (url) {
-    const src = url.startsWith('http') ? url : `${process.env.NEXT_PUBLIC_SERVER_URL || ''}${url}`
+    const src = url.startsWith('http') ? url : `${getServerSideURL()}${url}`
     return (
       <Image
         alt=""

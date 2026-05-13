@@ -70,6 +70,10 @@ export default buildConfig({
 })
 ```
 
+### Public site URL (`SERVER_URL` vs `NEXT_PUBLIC_SERVER_URL`)
+
+This project sets `serverURL` in `payload.config.ts` via `getServerSideURL()` (`src/utilities/getURL.ts`). Prefer **`SERVER_URL`** in Docker or any runtime where the image was built with a different `NEXT_PUBLIC_SERVER_URL` (Next inlines `NEXT_PUBLIC_*` at build time). `SERVER_URL` wins over `NEXT_PUBLIC_SERVER_URL` when both are set. Same-origin admin and storefront API calls use relative `/api/...` paths so they do not depend on a baked public URL.
+
 ## Collections
 
 ### Basic Collection
