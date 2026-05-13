@@ -21,6 +21,8 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 
+docs/business-profile-firecrawl/
+
 # MongoDB
 dump
 mongodb_dump
