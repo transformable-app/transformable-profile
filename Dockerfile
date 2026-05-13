@@ -30,6 +30,11 @@ COPY . .
 # Learn more here: https://nextjs.org/telemetry
 # Uncomment the following line in case you want to disable telemetry during the build.
 # ENV NEXT_TELEMETRY_DISABLED 1
+ENV DATABASE_URL=mongodb://127.0.0.1/transformable-profile-build
+ENV PAYLOAD_SECRET=transformable-profile-docker-build
+ENV NEXT_PUBLIC_SERVER_URL=http://localhost:3000
+ENV CRON_SECRET=transformable-profile-docker-build
+ENV PREVIEW_SECRET=transformable-profile-docker-build
 ENV PAYLOAD_SKIP_DB_STATIC_GENERATION=true
 
 RUN \
