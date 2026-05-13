@@ -23,9 +23,12 @@ import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { renderHeadMarkup } from '@/utilities/renderHeadMarkup'
+import { skipDockerStaticGeneration } from '@/utilities/skipDockerStaticGeneration'
 import type { Header as HeaderType } from '@/payload-types'
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  await skipDockerStaticGeneration()
+
   const { isEnabled } = await draftMode()
   const headerData: HeaderType = await getCachedGlobal('header', 1)()
 
@@ -105,6 +108,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 }
 
 export async function generateMetadata(): Promise<Metadata> {
+  await skipDockerStaticGeneration()
+
   const headerData: HeaderType = await getCachedGlobal('header', 1)()
 
   // Get favicon URL from Header global

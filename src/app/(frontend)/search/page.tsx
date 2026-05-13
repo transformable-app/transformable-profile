@@ -11,6 +11,7 @@ import { generatePageMetadata } from '@/utilities/generatePageMetadata'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { cn } from '@/utilities/ui'
 import PageClient from './page.client'
+import { skipDockerStaticGeneration } from '@/utilities/skipDockerStaticGeneration'
 
 type Args = {
   searchParams: Promise<{
@@ -66,6 +67,8 @@ function getImageData(image: unknown, fallbackAlt: string): { imageUrl?: string;
 }
 
 export default async function Page({ searchParams: searchParamsPromise }: Args) {
+  await skipDockerStaticGeneration()
+
   const { q: query } = await searchParamsPromise
   const payload = await getPayload({ config: configPromise })
 
