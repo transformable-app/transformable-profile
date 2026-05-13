@@ -5,8 +5,8 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { getServerSideURL } from '@/utilities/getURL'
 import RichText from '@/components/RichText'
+import { SyncBusinessProfilesAllButton } from '@/components/Admin/SyncBusinessProfilesAllButton'
 import { RepairMissingMediaButton } from './RepairMissingMediaButton'
-import { SeedButton } from './SeedButton'
 import './index.scss'
 
 const baseClass = 'before-dashboard'
@@ -27,7 +27,6 @@ const BeforeDashboard: React.FC = async () => {
   })
 
   const siteURL = getServerSideURL()
-  const showSeedLink = process.env.SHOW_ADMIN_SEED_LINK !== 'false'
   const showRepairMissingMediaLink = process.env.SHOW_ADMIN_FIX_MISSING_MEDIA_LINK === 'true'
 
   const bannerStyle: React.CSSProperties & Record<string, string> = {}
@@ -62,19 +61,11 @@ const BeforeDashboard: React.FC = async () => {
           </div>
         ) : null}
       </Banner>
-      <p>
-        For support, please contact{' '}
-        <a href="mailto:support@3twenty9.com">support@3twenty9.com</a>
-        {' or at '}
-        <a href="https://3twenty9.com/contact" target="_blank" rel="noopener noreferrer">
-          https://3twenty9.com/contact
-        </a>
-      </p>
-      {showSeedLink && (
-        <p className={`${baseClass}__seed-link`}>
-          <SeedButton />
-        </p>
-      )}
+      <div className={`${baseClass}__sync`}>
+        <div className={`${baseClass}__sync-button`}>
+          <SyncBusinessProfilesAllButton />
+        </div>
+      </div>
       {showRepairMissingMediaLink && (
         <p className={`${baseClass}__seed-link`}>
           <RepairMissingMediaButton />

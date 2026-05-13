@@ -46,6 +46,15 @@ export const Media: CollectionConfig = {
         },
       }),
     },
+    {
+      name: 'sourceUrl',
+      type: 'text',
+      admin: {
+        description: 'Original remote URL used when this media item was imported.',
+        position: 'sidebar',
+      },
+      index: true,
+    },
   ],
   upload: {
     // Upload to the public/media directory in Next.js making them publicly accessible even outside of Payload

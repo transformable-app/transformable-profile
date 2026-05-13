@@ -11,7 +11,7 @@ export const MigrationTools: GlobalConfig = {
   label: 'Import / Export',
   admin: {
     description: 'Export/import collections and import WordPress or Squarespace XML posts.',
-    group: 'Settings',
+    group: 'System',
     hidden: ({ user }) => Boolean(user && userHasRestrictedManagerRole(user)),
     hideAPIURL: true,
     components: {

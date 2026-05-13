@@ -42,6 +42,8 @@ import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { BusinessProfilePageCell as BusinessProfilePageCell_4c2da693eeed4615a6040a10eea0ac84 } from '@/components/Admin/BusinessProfilePageCell'
+import { SyncBusinessProfilesAllButton as SyncBusinessProfilesAllButton_2a6210bf29cfdb08cbb4b935d72091a6 } from '@/components/Admin/SyncBusinessProfilesAllButton'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { default as default_f532665f65c10654b43d2980829a9b52 } from '@/components/FormBuilder/RecaptchaFieldDescription'
@@ -106,6 +108,8 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@/components/Admin/BusinessProfilePageCell#BusinessProfilePageCell": BusinessProfilePageCell_4c2da693eeed4615a6040a10eea0ac84,
+  "@/components/Admin/SyncBusinessProfilesAllButton#SyncBusinessProfilesAllButton": SyncBusinessProfilesAllButton_2a6210bf29cfdb08cbb4b935d72091a6,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@/components/FormBuilder/RecaptchaFieldDescription#default": default_f532665f65c10654b43d2980829a9b52,

@@ -15,11 +15,13 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
 import PageClient from './page.client'
+import { skipDockerStaticGeneration } from '@/utilities/skipDockerStaticGeneration'
 
-export const dynamic = 'force-static'
 export const revalidate = 600
 
 export default async function Page() {
+  await skipDockerStaticGeneration()
+
   const payload = await getPayload({ config: configPromise })
   const getIndexPages = getCachedGlobal('index-pages', 2)
   const indexPages = (await getIndexPages()) as IndexPage | null
@@ -82,6 +84,8 @@ export default async function Page() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
+  await skipDockerStaticGeneration()
+
   const getIndexPages = getCachedGlobal('index-pages', 2)
   const indexPages = (await getIndexPages()) as IndexPage | null
 

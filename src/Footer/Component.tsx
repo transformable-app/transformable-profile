@@ -9,7 +9,6 @@ import {
   Youtube,
   Github,
   Mail,
-  Phone,
   Globe,
   Music,
   MessageCircle,
@@ -38,29 +37,12 @@ const socialIconMap: Record<string, React.ComponentType<{ className?: string }>>
   website: Globe,
 }
 
-const contactIconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-  email: Mail,
-  phone: Phone,
-  other: Globe,
-}
-
 export async function Footer() {
   const footerData = (await getCachedGlobal('footer', 1)()) as Footer
 
   const navItems = footerData?.navItems || []
   const socialIcons = footerData?.socialIcons || []
   const jsonLd = footerData?.jsonLd || null
-
-  const ctaButtonLink = footerData?.ctaButton?.link
-  const hasCtaButton = ctaButtonLink?.label && (ctaButtonLink.url || ctaButtonLink.reference)
-  const contactItems = footerData?.contactItems ?? []
-  const hasCta =
-    Boolean(footerData?.ctaPreHeading) ||
-    Boolean(footerData?.ctaHeading) ||
-    Boolean(footerData?.ctaHeadingAccent) ||
-    Boolean(footerData?.ctaDescription) ||
-    hasCtaButton ||
-    contactItems.length > 0
 
   return (
     <>
@@ -71,84 +53,6 @@ export async function Footer() {
             __html: typeof jsonLd === 'string' ? jsonLd : JSON.stringify(jsonLd),
           }}
         />
-      )}
-      {hasCta && (
-        <section
-          className="border-t border-border bg-[#271d02] text-[#f5f0e6]"
-          aria-label="Call to action"
-        >
-          <div className="container py-12 md:py-16 flex flex-col items-center text-center gap-8">
-            {(footerData?.ctaPreHeading || footerData?.ctaHeading || footerData?.ctaHeadingAccent) && (
-              <div className="flex flex-col gap-3">
-                {footerData.ctaPreHeading && (
-                  <p className="text-sm font-medium uppercase tracking-widest text-orange-500">
-                    {footerData.ctaPreHeading}
-                  </p>
-                )}
-                {(footerData.ctaHeading || footerData.ctaHeadingAccent) && (
-                  <h2 className="font-anton text-4xl md:text-6xl lg:text-7xl font-normal uppercase tracking-tight">
-                    {footerData.ctaHeading && <span>{footerData.ctaHeading}</span>}
-                    {(footerData.ctaHeading && footerData.ctaHeadingAccent) && <br />}
-                    {footerData.ctaHeadingAccent && (
-                      <span className="text-orange-500">{footerData.ctaHeadingAccent}</span>
-                    )}
-                  </h2>
-                )}
-              </div>
-            )}
-            {footerData?.ctaDescription && (
-              <p className="text-base md:text-lg max-w-2xl text-[#e8e4dc]">
-                {footerData.ctaDescription}
-              </p>
-            )}
-            {hasCtaButton && ctaButtonLink && (
-              <CMSLink
-                type={ctaButtonLink.type ?? 'custom'}
-                url={ctaButtonLink.type === 'custom' ? ctaButtonLink.url ?? undefined : undefined}
-                reference={ctaButtonLink.type === 'reference' ? ctaButtonLink.reference ?? undefined : undefined}
-                label={`${ctaButtonLink.label} →`}
-                newTab={ctaButtonLink.newTab ?? false}
-                appearance="default"
-                className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 text-sm font-semibold uppercase text-white transition-colors hover:bg-orange-600"
-              />
-            )}
-            {hasCtaButton && contactItems.length > 0 && (
-              <hr className="w-full max-w-2xl border-[#3d3520]" />
-            )}
-            {contactItems.length > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl">
-                {contactItems.map((item, i) => {
-                  if (!item?.label || !item?.value) return null
-                  const Icon = contactIconMap[item.type ?? 'other'] ?? Globe
-                  const href =
-                    item.type === 'email' ? `mailto:${item.value}` : item.type === 'phone' ? `tel:${item.value}` : undefined
-                  const content = (
-                    <>
-                      <Icon className="h-5 w-5 shrink-0 text-orange-500" />
-                      <div className="text-left">
-                        <p className="text-xs font-medium uppercase tracking-widest text-[#c9c4b8]">
-                          {item.label}
-                        </p>
-                        <p className="text-[#f5f0e6] font-medium">{item.value}</p>
-                      </div>
-                    </>
-                  )
-                  const wrapperClass =
-                    'flex items-center gap-4 rounded-xl border border-[#3d3520] bg-[#2b2309] p-4 text-[#f5f0e6]'
-                  return href ? (
-                    <a key={i} href={href} className={`${wrapperClass} hover:border-orange-500/50 transition-colors`}>
-                      {content}
-                    </a>
-                  ) : (
-                    <div key={i} className={wrapperClass}>
-                      {content}
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-        </section>
       )}
       <footer className="mt-auto border-t border-[#3d3520] bg-[#271d02] text-white">
         <div className="container py-8 gap-8 flex flex-col md:flex-row md:justify-between">

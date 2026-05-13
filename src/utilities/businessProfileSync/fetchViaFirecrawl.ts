@@ -1,0 +1,290 @@
+import { createHash } from 'node:crypto'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+
+import type { BusinessProfileFetchResult } from './types'
+
+type FirecrawlResponse = {
+  data?: {
+    html?: string
+    rawHtml?: string
+  }
+  error?: string
+  success?: boolean
+}
+
+const DEFAULT_FIRECRAWL_TIMEOUT_MS = 60_000
+const DEFAULT_FIRECRAWL_WAIT_FOR_MS = 3000
+const FIRECRAWL_CLIENT_TIMEOUT_BUFFER_MS = 10_000
+const RAW_HTML_LOG_DIR = join(process.cwd(), 'docs', 'business-profile-firecrawl')
+
+const getFirecrawlScrapeUrl = (): string | null => {
+  const baseURL = process.env.FIRECRAWL_BASE_URL?.trim()
+  if (!baseURL) return null
+
+  return new URL('/v2/scrape', baseURL.endsWith('/') ? baseURL : `${baseURL}/`).toString()
+}
+
+const getFirecrawlWaitForMsFromEnv = (): number => {
+  const raw = process.env.BUSINESS_PROFILE_FIRECRAWL_WAIT_FOR_MS?.trim()
+  if (!raw) return DEFAULT_FIRECRAWL_WAIT_FOR_MS
+
+  const ms = Number(raw)
+  if (!Number.isFinite(ms)) return DEFAULT_FIRECRAWL_WAIT_FOR_MS
+
+  return Math.max(0, Math.min(30_000, Math.round(ms)))
+}
+
+const normalizeFirecrawlTimeoutMs = (value: unknown): number | undefined => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined
+
+  return Math.max(5000, Math.min(120_000, Math.round(value)))
+}
+
+const getFirecrawlTimeoutMsFromEnv = (): number => {
+  const raw = process.env.BUSINESS_PROFILE_FIRECRAWL_TIMEOUT_MS?.trim()
+  if (!raw) return DEFAULT_FIRECRAWL_TIMEOUT_MS
+
+  const ms = Number(raw)
+
+  return normalizeFirecrawlTimeoutMs(ms) ?? DEFAULT_FIRECRAWL_TIMEOUT_MS
+}
+
+const getFirecrawlLogSlug = (url: string): string => {
+  const hash = createHash('sha256').update(url).digest('hex').slice(0, 12)
+
+  try {
+    const parsed = new URL(url)
+    const host = parsed.hostname.replace(/^www\./, '').replace(/[^a-z0-9]+/gi, '-')
+    const path = parsed.pathname.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')
+    const name = [host, path].filter(Boolean).join('-').slice(0, 80)
+
+    return `${name || 'firecrawl'}-${hash}`
+  } catch {
+    return `firecrawl-${hash}`
+  }
+}
+
+const profileSignalPatterns = [
+  /aria-label=["'][^"']*Address:/i,
+  /aria-label=["'][^"']*Phone:/i,
+  /aria-label=["'][^"']*Website:/i,
+  /From the owner/i,
+  /Updates from (?:customers|the owner)/i,
+  /\bZXMsO\b/i,
+  /\bjrtH8d\b/i,
+  /Popular times at/i,
+] as const
+
+const scoreProfileContent = (value?: string): number => {
+  if (!value) return 0
+  return profileSignalPatterns.reduce(
+    (count, pattern) => count + (pattern.test(value) ? 1 : 0),
+    0,
+  )
+}
+
+const pickBestFirecrawlHtml = (payload: FirecrawlResponse): {
+  rawText: string | null
+  source: 'html' | 'rawHtml' | 'none'
+  htmlLength: number
+  htmlScore: number
+  rawHtmlLength: number
+  rawHtmlScore: number
+} => {
+  const html = payload.data?.html
+  const rawHtml = payload.data?.rawHtml
+  const htmlScore = scoreProfileContent(html)
+  const rawHtmlScore = scoreProfileContent(rawHtml)
+  const htmlLength = html?.length ?? 0
+  const rawHtmlLength = rawHtml?.length ?? 0
+
+  if (!html && !rawHtml) {
+    return {
+      rawText: null,
+      source: 'none',
+      htmlLength,
+      htmlScore,
+      rawHtmlLength,
+      rawHtmlScore,
+    }
+  }
+
+  if (html && !rawHtml) {
+    return {
+      rawText: html,
+      source: 'html',
+      htmlLength,
+      htmlScore,
+      rawHtmlLength,
+      rawHtmlScore,
+    }
+  }
+
+  if (!html && rawHtml) {
+    return {
+      rawText: rawHtml,
+      source: 'rawHtml',
+      htmlLength,
+      htmlScore,
+      rawHtmlLength,
+      rawHtmlScore,
+    }
+  }
+
+  if (htmlScore > rawHtmlScore) {
+    return {
+      rawText: html ?? null,
+      source: 'html',
+      htmlLength,
+      htmlScore,
+      rawHtmlLength,
+      rawHtmlScore,
+    }
+  }
+
+  if (rawHtmlScore > htmlScore) {
+    return {
+      rawText: rawHtml ?? null,
+      source: 'rawHtml',
+      htmlLength,
+      htmlScore,
+      rawHtmlLength,
+      rawHtmlScore,
+    }
+  }
+
+  if (htmlLength >= rawHtmlLength) {
+    return {
+      rawText: html ?? null,
+      source: 'html',
+      htmlLength,
+      htmlScore,
+      rawHtmlLength,
+      rawHtmlScore,
+    }
+  }
+
+  return {
+    rawText: rawHtml ?? null,
+    source: 'rawHtml',
+    htmlLength,
+    htmlScore,
+    rawHtmlLength,
+    rawHtmlScore,
+  }
+}
+
+const logFirecrawlRawHTML = async ({
+  source,
+  sourceMeta,
+  rawText,
+  url,
+}: {
+  source: 'html' | 'rawHtml'
+  sourceMeta: {
+    htmlLength: number
+    htmlScore: number
+    rawHtmlLength: number
+    rawHtmlScore: number
+  }
+  rawText: string
+  url: string
+}): Promise<void> => {
+  const slug = getFirecrawlLogSlug(url)
+  const fetchedAt = new Date().toISOString()
+  const metadata = {
+    fetchedAt,
+    htmlLength: sourceMeta.htmlLength,
+    htmlScore: sourceMeta.htmlScore,
+    rawHtmlLength: sourceMeta.rawHtmlLength,
+    rawHtmlScore: sourceMeta.rawHtmlScore,
+    sourceUrl: url,
+    sourceVariant: source,
+  }
+
+  try {
+    await mkdir(RAW_HTML_LOG_DIR, { recursive: true })
+    await writeFile(join(RAW_HTML_LOG_DIR, `${slug}.html`), rawText)
+    await writeFile(join(RAW_HTML_LOG_DIR, `${slug}.json`), `${JSON.stringify(metadata, null, 2)}\n`)
+  } catch (err) {
+    console.warn('Failed to log Firecrawl raw HTML', err)
+  }
+}
+
+export const fetchViaFirecrawl = async (
+  url: string,
+  overrides?: {
+    googleCookie?: string
+    logRawHtml?: boolean
+    timeoutMs?: number
+    waitForMs?: number
+  },
+): Promise<BusinessProfileFetchResult> => {
+  const scrapeURL = getFirecrawlScrapeUrl()
+  const apiKey = process.env.FIRECRAWL_API_KEY?.trim()
+  const googleCookie = overrides?.googleCookie ?? process.env.BUSINESS_PROFILE_GOOGLE_COOKIE?.trim()
+  const timeout =
+    normalizeFirecrawlTimeoutMs(overrides?.timeoutMs) ?? getFirecrawlTimeoutMsFromEnv()
+  const waitFor = overrides?.waitForMs ?? getFirecrawlWaitForMsFromEnv()
+
+  if (!scrapeURL || !apiKey) {
+    throw new Error('Firecrawl is not configured')
+  }
+
+  const response = await fetch(scrapeURL, {
+    body: JSON.stringify({
+      formats: ['rawHtml'],
+      headers: googleCookie ? { Cookie: googleCookie } : undefined,
+      location: {
+        country: 'US',
+        languages: ['en-US'],
+      },
+      onlyMainContent: false,
+      storeInCache: false,
+      timeout,
+      url,
+      waitFor,
+    }),
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    method: 'POST',
+    signal: AbortSignal.timeout(timeout + FIRECRAWL_CLIENT_TIMEOUT_BUFFER_MS),
+  })
+
+  if (!response.ok) {
+    throw new Error(`Firecrawl request failed with HTTP ${response.status}`)
+  }
+
+  const payload = (await response.json()) as FirecrawlResponse
+  const best = pickBestFirecrawlHtml(payload)
+  const rawText = best.rawText
+
+  if (!rawText) {
+    throw new Error(payload.error || 'Firecrawl response did not include raw HTML')
+  }
+
+  const shouldLogRawHTML =
+    overrides?.logRawHtml ?? process.env.BUSINESS_PROFILE_LOG_RAW_HTML !== 'false'
+
+  if (shouldLogRawHTML && best.source !== 'none') {
+    await logFirecrawlRawHTML({
+      rawText,
+      source: best.source,
+      sourceMeta: {
+        htmlLength: best.htmlLength,
+        htmlScore: best.htmlScore,
+        rawHtmlLength: best.rawHtmlLength,
+        rawHtmlScore: best.rawHtmlScore,
+      },
+      url,
+    })
+  }
+
+  return {
+    rawText,
+    transport: 'firecrawl',
+  }
+}

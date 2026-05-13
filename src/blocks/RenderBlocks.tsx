@@ -5,6 +5,17 @@ import type { Page } from '@/payload-types'
 import { AccordionBlock } from '@/blocks/AccordionBlock/Component'
 import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
 import { BannerBlock } from '@/blocks/Banner/Component'
+import {
+  BusinessHoursBlock,
+  BusinessInfoBlock,
+  BusinessMapBlock,
+  BusinessPhotosBlock,
+  BusinessPopularTimesBlock,
+  BusinessQABlock,
+  BusinessReviewsBlock,
+  BusinessServicesBlock,
+  BusinessUpdatesBlock,
+} from '@/blocks/BusinessProfileBlocks/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { CardGridBlock } from '@/blocks/CardGridBlock/Component'
 import { CarouselBlock } from '@/blocks/CarouselBlock/Component'
@@ -37,6 +48,15 @@ const blockComponents = {
   accordion: AccordionBlock,
   archive: ArchiveBlock,
   banner: BannerBlock,
+  businessHours: BusinessHoursBlock,
+  businessInfo: BusinessInfoBlock,
+  businessMap: BusinessMapBlock,
+  businessPhotos: BusinessPhotosBlock,
+  businessPopularTimes: BusinessPopularTimesBlock,
+  businessQA: BusinessQABlock,
+  businessReviews: BusinessReviewsBlock,
+  businessServices: BusinessServicesBlock,
+  businessUpdates: BusinessUpdatesBlock,
   cardGrid: CardGridBlock,
   carousel: CarouselBlock,
   code: CodeBlock,

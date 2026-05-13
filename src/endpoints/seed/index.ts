@@ -103,19 +103,6 @@ export const seed = async ({
     payload.updateGlobal({
       slug: 'footer',
       data: {
-        contactItems: [],
-        ctaButton: {
-          link: {
-            type: 'custom',
-            label: 'Home',
-            newTab: false,
-            url: '/',
-          },
-        },
-        ctaDescription: null,
-        ctaHeading: null,
-        ctaHeadingAccent: null,
-        ctaPreHeading: null,
         logo: null,
         navItems: [],
         socialIcons: [],
@@ -332,17 +319,6 @@ export const seed = async ({
       slug: 'footer',
       context: { disableRevalidate: true },
       data: {
-        ctaButton: {
-          link: {
-            type: 'reference',
-            label: 'Contact',
-            newTab: false,
-            reference: {
-              relationTo: 'pages',
-              value: contactPage.id,
-            },
-          },
-        },
         navItems: [
           {
             link: {

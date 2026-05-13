@@ -15,8 +15,14 @@ import { PostHero } from '@/heros/PostHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import {
+  shouldSkipDockerStaticGeneration,
+  skipDockerStaticGeneration,
+} from '@/utilities/skipDockerStaticGeneration'
 
 export async function generateStaticParams() {
+  if (shouldSkipDockerStaticGeneration) return []
+
   const payload = await getPayload({ config: configPromise })
   const posts = await payload.find({
     collection: 'posts',
@@ -43,6 +49,8 @@ type Args = {
 }
 
 export default async function Post({ params: paramsPromise }: Args) {
+  await skipDockerStaticGeneration()
+
   const { isEnabled: draft } = await draftMode()
   const { slug = '' } = await paramsPromise
   // Decode to support slugs with special characters
@@ -82,6 +90,8 @@ export default async function Post({ params: paramsPromise }: Args) {
 }
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
+  await skipDockerStaticGeneration()
+
   const { slug = '' } = await paramsPromise
   // Decode to support slugs with special characters
   const decodedSlug = decodeURIComponent(slug)

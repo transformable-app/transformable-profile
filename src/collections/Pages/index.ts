@@ -9,6 +9,7 @@ import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
 import { AccordionBlock } from '../../blocks/AccordionBlock/config'
 import { Archive } from '../../blocks/ArchiveBlock/config'
 import { Banner } from '../../blocks/Banner/config'
+import { businessProfileBlocks } from '../../blocks/BusinessProfileBlocks/config'
 import { CallToAction } from '../../blocks/CallToAction/config'
 import { CardGridBlock } from '../../blocks/CardGridBlock/config'
 import { CarouselBlock } from '../../blocks/CarouselBlock/config'
@@ -131,6 +132,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 PricingBlock,
                 TeamBlock,
                 Banner,
+                ...businessProfileBlocks,
                 Code,
               ],
               required: true,

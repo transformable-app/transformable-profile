@@ -14,7 +14,7 @@ export const Admin: GlobalConfig = {
   label: 'Admin',
   admin: {
     description: 'Branding and content for the Payload admin panel (icon, login screen).',
-    group: 'Settings',
+    group: 'System',
     hidden: ({ user }) => Boolean(user && userHasRestrictedManagerRole(user)),
   },
   access: {
@@ -27,10 +27,137 @@ export const Admin: GlobalConfig = {
   fields: [
     {
       type: 'collapsible',
+      label: 'Business profile sync',
+      admin: {
+        initCollapsed: true,
+        description:
+          'Optional overrides for scheduled business profile syncing. Leave set to env/defaults unless a scraper setting needs a runtime hotfix.',
+      },
+      fields: [
+        {
+          name: 'businessProfileSync',
+          type: 'group',
+          fields: [
+            {
+              name: 'enabledOverride',
+              label: 'Enabled override',
+              type: 'select',
+              defaultValue: 'env',
+              options: [
+                { label: 'Use env var (BUSINESS_PROFILE_SYNC_ENABLED)', value: 'env' },
+                { label: 'Enabled', value: 'true' },
+                { label: 'Disabled', value: 'false' },
+              ],
+            },
+            {
+              name: 'fetchTransportOverride',
+              label: 'Fetch transport override',
+              type: 'select',
+              defaultValue: 'env',
+              options: [
+                { label: 'Use env var (BUSINESS_PROFILE_FETCH_TRANSPORT)', value: 'env' },
+                { label: 'Firecrawl', value: 'firecrawl' },
+                { label: 'Direct', value: 'direct' },
+              ],
+            },
+            {
+              name: 'googleCookie',
+              label: 'Google Maps cookie header override',
+              type: 'textarea',
+              access: {
+                read: ({ req: { user } }) => Boolean(user),
+              },
+              admin: {
+                description:
+                  'Optional Cookie header value used when scraping Google Maps through Firecrawl. Treat this as a secret.',
+                rows: 6,
+              },
+            },
+            {
+              name: 'firecrawlWaitForMs',
+              label: 'Firecrawl waitFor override (ms)',
+              type: 'number',
+              min: 0,
+              max: 30000,
+              admin: {
+                description:
+                  'How long Firecrawl should wait for Google Maps profile content to hydrate before returning HTML.',
+              },
+            },
+            {
+              name: 'firecrawlTimeoutMs',
+              label: 'Firecrawl scrape timeout override (ms)',
+              type: 'number',
+              min: 5000,
+              max: 120000,
+              admin: {
+                description:
+                  'How long Firecrawl may spend scraping before abandoning the request. Leave empty to use BUSINESS_PROFILE_FIRECRAWL_TIMEOUT_MS or the default.',
+              },
+            },
+            {
+              name: 'logRawHtmlOverride',
+              label: 'Log raw Firecrawl HTML',
+              type: 'select',
+              defaultValue: 'env',
+              options: [
+                { label: 'Use env var (BUSINESS_PROFILE_LOG_RAW_HTML)', value: 'env' },
+                { label: 'Enabled', value: 'true' },
+                { label: 'Disabled', value: 'false' },
+              ],
+              admin: {
+                description:
+                  'Writes raw Firecrawl HTML and metadata sidecars to docs/business-profile-firecrawl for parser debugging.',
+              },
+            },
+            {
+              name: 'maxProfilesPerRun',
+              label: 'Max profiles per run',
+              type: 'number',
+              min: 1,
+              admin: {
+                description: 'Optional cap for scheduled sync batches.',
+              },
+            },
+            {
+              name: 'maxPhotosPerProfile',
+              label: 'Max photos per profile',
+              type: 'number',
+              min: 0,
+            },
+            {
+              name: 'maxReviewsPerProfile',
+              label: 'Max reviews per profile',
+              type: 'number',
+              min: 0,
+            },
+            {
+              name: 'maxUpdatesPerProfile',
+              label: 'Max updates per profile',
+              type: 'number',
+              min: 0,
+            },
+            {
+              name: 'autoPublishUpdates',
+              label: 'Auto-publish synced updates',
+              type: 'checkbox',
+              defaultValue: false,
+              admin: {
+                description:
+                  'When enabled, newly synced profile updates can be published as posts without editorial review.',
+              },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'collapsible',
       label: 'Admin panel icon',
       admin: {
         initCollapsed: false,
-        description: 'Icon shown in the top-left of the admin panel (nav bar). Use a square SVG or image for best results.',
+        description:
+          'Icon shown in the top-left of the admin panel (nav bar). Use a square SVG or image for best results.',
       },
       fields: [
         {
@@ -57,7 +184,8 @@ export const Admin: GlobalConfig = {
           type: 'upload',
           relationTo: 'media',
           admin: {
-            description: 'Logo shown on the login screen (e.g. full company logo). Separate from the small admin nav icon. If not set, the default Payload logo is used.',
+            description:
+              'Logo shown on the login screen (e.g. full company logo). Separate from the small admin nav icon. If not set, the default Payload logo is used.',
           },
         },
         {
@@ -83,7 +211,8 @@ export const Admin: GlobalConfig = {
           type: 'richText',
           editor: defaultLexical,
           admin: {
-            description: 'Additional content shown below the welcome line, still inside the banner.',
+            description:
+              'Additional content shown below the welcome line, still inside the banner.',
           },
         },
       ],
@@ -93,7 +222,8 @@ export const Admin: GlobalConfig = {
       label: 'Dashboard welcome banner colors',
       admin: {
         initCollapsed: true,
-        description: 'Optional color overrides for the "Welcome to your CMS dashboard" banner. Leave empty to use the default orange theme. Use hex codes (e.g. #fff7ed).',
+        description:
+          'Optional color overrides for the "Welcome to your CMS dashboard" banner. Leave empty to use the default orange theme. Use hex codes (e.g. #fff7ed).',
       },
       fields: [
         {

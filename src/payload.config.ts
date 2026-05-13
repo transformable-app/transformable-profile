@@ -10,6 +10,7 @@ import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
 import { Roles } from './collections/Roles'
 import { Users } from './collections/Users'
+import { BusinessProfiles } from './collections/BusinessProfiles'
 import { Admin } from './Admin/config'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
@@ -17,16 +18,17 @@ import { IndexPages } from './IndexPages/config'
 import { MigrationTools } from './MigrationTools/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
+import { userHasRestrictedManagerRole } from './access/contentManagerRestrictions'
 import { getServerSideURL } from './utilities/getURL'
 import { adminMigrationEndpoints } from './endpoints/adminMigration'
+import { businessProfileEndpoints } from './endpoints/businessProfiles'
+import { tasks } from './jobs'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 const smtpPort = process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) : 587
-const smtpSecure = process.env.SMTP_SECURE
-  ? process.env.SMTP_SECURE === 'true'
-  : smtpPort === 465
+const smtpSecure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : smtpPort === 465
 
 const email =
   process.env.SMTP_HOST && process.env.SMTP_FROM_ADDRESS
@@ -54,9 +56,7 @@ export default buildConfig({
       Component: '@/components/AdminAvatar',
     },
     meta: {
-      icons: [
-        { rel: 'icon', url: '/admin-favicon' },
-      ],
+      icons: [{ rel: 'icon', url: '/admin-favicon' }],
     },
     components: {
       graphics: {
@@ -116,21 +116,14 @@ export default buildConfig({
   db: mongooseAdapter({
     url: process.env.DATABASE_URL || '',
   }),
-  collections: [
-    Pages,
-    Posts,
-    Media,
-    Roles,
-    Users,
-  ],
-  cors: [
-    getServerSideURL(),
-    'https://payloadcms.3twenty9.com',
-  ].filter((url): url is string => Boolean(url) && typeof url === 'string'),
+  collections: [Pages, Posts, BusinessProfiles, Media, Roles, Users],
+  cors: [getServerSideURL(), 'https://payloadcms.3twenty9.com'].filter(
+    (url): url is string => Boolean(url) && typeof url === 'string',
+  ),
   folders: {
     browseByFolder: false,
   },
-  endpoints: [...adminMigrationEndpoints],
+  endpoints: [...adminMigrationEndpoints, ...businessProfileEndpoints],
   globals: [Admin, Header, Footer, IndexPages, MigrationTools],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
@@ -156,5 +149,14 @@ export default buildConfig({
         return authHeader === `Bearer ${process.env.CRON_SECRET}`
       },
     },
+    jobsCollectionOverrides: ({ defaultJobsCollection }) => ({
+      ...defaultJobsCollection,
+      admin: {
+        ...defaultJobsCollection.admin,
+        group: 'System',
+        hidden: ({ user }) => Boolean(user && userHasRestrictedManagerRole(user)),
+      },
+    }),
+    tasks,
   },
 })

@@ -13,8 +13,14 @@ import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { cn } from '@/utilities/ui'
+import {
+  shouldSkipDockerStaticGeneration,
+  skipDockerStaticGeneration,
+} from '@/utilities/skipDockerStaticGeneration'
 
 export async function generateStaticParams() {
+  if (shouldSkipDockerStaticGeneration) return []
+
   const payload = await getPayload({ config: configPromise })
   const pages = await payload.find({
     collection: 'pages',
@@ -45,6 +51,8 @@ type Args = {
 }
 
 export default async function Page({ params: paramsPromise }: Args) {
+  await skipDockerStaticGeneration()
+
   const { isEnabled: draft } = await draftMode()
   const { slug = 'home' } = await paramsPromise
   // Decode to support slugs with special characters
@@ -87,6 +95,8 @@ export default async function Page({ params: paramsPromise }: Args) {
 }
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
+  await skipDockerStaticGeneration()
+
   const { slug = 'home' } = await paramsPromise
   // Decode to support slugs with special characters
   const decodedSlug = decodeURIComponent(slug)

@@ -53,6 +53,34 @@ $before-dashboard-orange-link-dark: #fb923c;
   &__seed-link {
     margin-top: base(1);
   }
+
+  &__sync {
+    align-items: start;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: base(0.75);
+    margin-top: base(0.75);
+    width: 100%;
+  }
+
+  &__sync-button {
+    align-self: flex-start;
+    margin: 0;
+    max-width: 520px;
+    padding: 0;
+
+    /* Dashboard embed: no extra margin/padding; list view uses gutter + spacing below */
+    .sync-business-profiles-all {
+      margin: 0;
+      max-width: 100%;
+      padding-inline: 0;
+      width: max-content;
+    }
+
+    .sync-business-profiles-all__button {
+      margin-bottom: 0 !important;
+    }
+  }
 }
 
 /* Dark mode: use CSS vars from Admin settings when set */

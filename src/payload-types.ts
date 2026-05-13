@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     pages: Page;
     posts: Post;
+    'business-profiles': BusinessProfile;
     media: Media;
     roles: Role;
     users: User;
@@ -91,6 +92,7 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
+    'business-profiles': BusinessProfilesSelect<false> | BusinessProfilesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     roles: RolesSelect<false> | RolesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -115,6 +117,7 @@ export interface Config {
     footer: Footer;
     'index-pages': IndexPage;
     'migration-tools': MigrationTool;
+    'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     'admin-settings': AdminSettingsSelect<false> | AdminSettingsSelect<true>;
@@ -122,6 +125,7 @@ export interface Config {
     footer: FooterSelect<false> | FooterSelect<true>;
     'index-pages': IndexPagesSelect<false> | IndexPagesSelect<true>;
     'migration-tools': MigrationToolsSelect<false> | MigrationToolsSelect<true>;
+    'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -130,6 +134,7 @@ export interface Config {
   user: User;
   jobs: {
     tasks: {
+      'sync-business-profiles': TaskSyncBusinessProfiles;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -298,6 +303,15 @@ export interface Page {
     | PricingBlock
     | TeamBlock
     | BannerBlock
+    | BusinessInfoBlock
+    | BusinessHoursBlock
+    | BusinessPopularTimesBlock
+    | BusinessPhotosBlock
+    | BusinessReviewsBlock
+    | BusinessServicesBlock
+    | BusinessQABlock
+    | BusinessMapBlock
+    | BusinessUpdatesBlock
     | CodeBlock
   )[];
   meta?: {
@@ -370,6 +384,27 @@ export interface Post {
         | CodeBlock
       )[]
     | null;
+  source?: ('manual' | 'business-profile') | null;
+  /**
+   * Business profile that created or last synced this post.
+   */
+  businessProfile?: (string | null) | BusinessProfile;
+  /**
+   * Stable Google update identifier when available.
+   */
+  googleUpdateId?: string | null;
+  /**
+   * Deterministic fallback key for upserting scraped updates.
+   */
+  googleUpdateFingerprint?: string | null;
+  googlePostType?: ('update' | 'offer' | 'event') | null;
+  googlePublishedAt?: string | null;
+  googleUpdatedAt?: string | null;
+  googleActionUrl?: string | null;
+  googleSourceUrl?: string | null;
+  profileSyncStatus?: ('success' | 'stale' | 'failed') | null;
+  profileLastSyncedAt?: string | null;
+  profileSyncError?: string | null;
   relatedPosts?: (string | Post)[] | null;
   meta?: {
     title?: string | null;
@@ -418,6 +453,10 @@ export interface Media {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Original remote URL used when this media item was imported.
+   */
+  sourceUrl?: string | null;
   folder?: (string | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -1601,6 +1640,118 @@ export interface CodeBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "business-profiles".
+ */
+export interface BusinessProfile {
+  id: string;
+  name: string;
+  enabled?: boolean | null;
+  /**
+   * Payload page whose synced profile blocks should be refreshed. If empty on create, a page is created automatically.
+   */
+  page?: (string | null) | Page;
+  /**
+   * Google Maps profile URL used as a fallback. Sync stores a Places API URL after resolving the Place ID.
+   */
+  googleMapsUrl?: string | null;
+  /**
+   * Resolved from the Google Places API during sync and used to build a stable Maps URL.
+   */
+  googlePlaceId?: string | null;
+  /**
+   * Latest latitude and longitude resolved from the Google Maps payload.
+   */
+  geocodedLocation?: {
+    lat?: number | null;
+    lng?: number | null;
+  };
+  syncStatus?: ('idle' | 'success' | 'partial' | 'failed') | null;
+  syncTransport?: ('firecrawl' | 'direct') | null;
+  lastSyncedAt?: string | null;
+  syncError?: string | null;
+  /**
+   * Optional per-profile photo sync limit. Leave empty to use the global setting.
+   */
+  maxPhotos?: number | null;
+  /**
+   * Optional per-profile review sync limit. Leave empty to use the global setting.
+   */
+  maxReviews?: number | null;
+  /**
+   * Optional per-profile update sync limit. Leave empty to use the global setting.
+   */
+  maxUpdates?: number | null;
+  /**
+   * Latest normalized business profile snapshot produced by the sync job.
+   */
+  rawProfile?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Latest normalized owner updates/posts snapshot produced by the sync job.
+   */
+  rawUpdates?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Latest normalized Google Maps popular-times data.
+   */
+  popularTimes?: {
+    currentPopularity?: number | null;
+    /**
+     * Estimated visit duration in minutes as [min, max].
+     */
+    timeSpent?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * Seven-day hourly popularity matrix from Google Maps.
+     */
+    weekly?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * Optional seven-day hourly wait-time matrix in minutes.
+     */
+    waitTimes?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -1874,6 +2025,627 @@ export interface HighlightsBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessInfoBlock".
+ */
+export interface BusinessInfoBlock {
+  /**
+   * Metadata used by scheduled profile sync jobs to update this block safely.
+   */
+  sync: {
+    profile: string | BusinessProfile;
+    lastSyncedAt?: string | null;
+  };
+  heading: string;
+  /**
+   * Synced from Google. Hidden on the page when empty.
+   */
+  aboutBusiness?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  name?: {
+    show?: boolean | null;
+    value?: string | null;
+  };
+  categories?: {
+    show?: boolean | null;
+    value?: string | null;
+  };
+  rating?: {
+    show?: boolean | null;
+    value?: string | null;
+  };
+  priceLevel?: {
+    show?: boolean | null;
+    value?: string | null;
+  };
+  owner?: {
+    show?: boolean | null;
+    value?: string | null;
+  };
+  phone?: {
+    show?: boolean | null;
+    value?: string | null;
+  };
+  website?: {
+    show?: boolean | null;
+    url?: string | null;
+    linkText?: string | null;
+  };
+  menu?: {
+    show?: boolean | null;
+    url?: string | null;
+    linkText?: string | null;
+  };
+  appointments?: {
+    show?: boolean | null;
+    url?: string | null;
+    linkText?: string | null;
+  };
+  address?: {
+    show?: boolean | null;
+    value?: string | null;
+  };
+  city?: {
+    show?: boolean | null;
+    value?: string | null;
+  };
+  region?: {
+    show?: boolean | null;
+    value?: string | null;
+  };
+  postalCode?: {
+    show?: boolean | null;
+    value?: string | null;
+  };
+  plusCode?: {
+    show?: boolean | null;
+    value?: string | null;
+  };
+  openNow?: {
+    show?: boolean | null;
+    value?: string | null;
+  };
+  currentPopularity?: {
+    show?: boolean | null;
+    value?: string | null;
+  };
+  typicalVisit?: {
+    show?: boolean | null;
+    value?: string | null;
+  };
+  /**
+   * Normalized source data for troubleshooting and future renderer upgrades.
+   */
+  rawSection?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'businessInfo';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessHoursBlock".
+ */
+export interface BusinessHoursBlock {
+  /**
+   * Metadata used by scheduled profile sync jobs to update this block safely.
+   */
+  sync: {
+    profile: string | BusinessProfile;
+    lastSyncedAt?: string | null;
+  };
+  heading: string;
+  /**
+   * Optional introduction below the heading. Leave empty to hide.
+   */
+  summary?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Synced rows for this profile section. The sync job owns these values.
+   */
+  items?:
+    | {
+        label: string;
+        value?: string | null;
+        description?: string | null;
+        url?: string | null;
+        image?: (string | null) | Media;
+        imageUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Normalized source data for troubleshooting and future renderer upgrades.
+   */
+  rawSection?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'businessHours';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessPopularTimesBlock".
+ */
+export interface BusinessPopularTimesBlock {
+  /**
+   * Metadata used by scheduled profile sync jobs to update this block safely.
+   */
+  sync: {
+    profile: string | BusinessProfile;
+    lastSyncedAt?: string | null;
+  };
+  heading: string;
+  /**
+   * Optional introduction below the heading. Leave empty to hide.
+   */
+  summary?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Synced rows for this profile section. The sync job owns these values.
+   */
+  items?:
+    | {
+        label: string;
+        value?: string | null;
+        description?: string | null;
+        url?: string | null;
+        image?: (string | null) | Media;
+        imageUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Normalized source data for troubleshooting and future renderer upgrades.
+   */
+  rawSection?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'businessPopularTimes';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessPhotosBlock".
+ */
+export interface BusinessPhotosBlock {
+  /**
+   * Metadata used by scheduled profile sync jobs to update this block safely.
+   */
+  sync: {
+    profile: string | BusinessProfile;
+    lastSyncedAt?: string | null;
+  };
+  heading: string;
+  /**
+   * Optional introduction below the heading. Leave empty to hide.
+   */
+  summary?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * During sync, only this many images are scraped from Google for this page. Lower values are faster. Leave as set or adjust before re-sync.
+   */
+  maxPhotosToScrape?: number | null;
+  /**
+   * Synced photos. Uncheck to hide a photo on the public page; sync refreshes URLs and captions by stable key.
+   */
+  items?:
+    | {
+        label: string;
+        value?: string | null;
+        description?: string | null;
+        show?: boolean | null;
+        url?: string | null;
+        image?: (string | null) | Media;
+        imageUrl?: string | null;
+        photoKey?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Normalized source data for troubleshooting and future renderer upgrades.
+   */
+  rawSection?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'businessPhotos';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessReviewsBlock".
+ */
+export interface BusinessReviewsBlock {
+  /**
+   * Metadata used by scheduled profile sync jobs to update this block safely.
+   */
+  sync: {
+    profile: string | BusinessProfile;
+    lastSyncedAt?: string | null;
+  };
+  heading: string;
+  /**
+   * Optional introduction below the heading. Leave empty to hide.
+   */
+  summary?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * During profile sync, only reviews at or above this star count are written to the items below. Change this and re-sync to refresh the list.
+   */
+  minimumRating?: number | null;
+  /**
+   * Synced from the business profile. Toggle visibility per review; sync updates text and ratings.
+   */
+  items?:
+    | {
+        label: string;
+        value?: string | null;
+        description?: string | null;
+        show?: boolean | null;
+        url?: string | null;
+        image?: (string | null) | Media;
+        imageUrl?: string | null;
+        reviewKey?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Normalized source data for troubleshooting and future renderer upgrades.
+   */
+  rawSection?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'businessReviews';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessServicesBlock".
+ */
+export interface BusinessServicesBlock {
+  /**
+   * Metadata used by scheduled profile sync jobs to update this block safely.
+   */
+  sync: {
+    profile: string | BusinessProfile;
+    lastSyncedAt?: string | null;
+  };
+  heading: string;
+  /**
+   * Optional introduction below the heading. Leave empty to hide.
+   */
+  summary?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Menus, services, and amenities from the business profile. Toggle visibility per row; sync refreshes copy and links.
+   */
+  items?:
+    | {
+        label: string;
+        value?: string | null;
+        description?: string | null;
+        show?: boolean | null;
+        url?: string | null;
+        image?: (string | null) | Media;
+        imageUrl?: string | null;
+        serviceTab?: ('menu' | 'service' | 'amenity') | null;
+        serviceItemKey?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Normalized source data for troubleshooting and future renderer upgrades.
+   */
+  rawSection?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'businessServices';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessQABlock".
+ */
+export interface BusinessQABlock {
+  /**
+   * Metadata used by scheduled profile sync jobs to update this block safely.
+   */
+  sync: {
+    profile: string | BusinessProfile;
+    lastSyncedAt?: string | null;
+  };
+  heading: string;
+  /**
+   * Optional introduction below the heading. Leave empty to hide.
+   */
+  summary?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Synced rows for this profile section. The sync job owns these values.
+   */
+  items?:
+    | {
+        label: string;
+        value?: string | null;
+        description?: string | null;
+        url?: string | null;
+        image?: (string | null) | Media;
+        imageUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Normalized source data for troubleshooting and future renderer upgrades.
+   */
+  rawSection?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'businessQA';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessMapBlock".
+ */
+export interface BusinessMapBlock {
+  /**
+   * Metadata used by scheduled profile sync jobs to update this block safely.
+   */
+  sync: {
+    profile: string | BusinessProfile;
+    lastSyncedAt?: string | null;
+  };
+  heading: string;
+  /**
+   * Optional introduction below the heading. Leave empty to hide.
+   */
+  summary?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Synced rows for this profile section. The sync job owns these values.
+   */
+  items?:
+    | {
+        label: string;
+        value?: string | null;
+        description?: string | null;
+        url?: string | null;
+        image?: (string | null) | Media;
+        imageUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Normalized source data for troubleshooting and future renderer upgrades.
+   */
+  rawSection?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'businessMap';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessUpdatesBlock".
+ */
+export interface BusinessUpdatesBlock {
+  /**
+   * Metadata used by scheduled profile sync jobs to update this block safely.
+   */
+  sync: {
+    profile: string | BusinessProfile;
+    lastSyncedAt?: string | null;
+  };
+  heading: string;
+  /**
+   * Optional introduction below the heading. Leave empty to hide.
+   */
+  summary?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Synced rows for this profile section. The sync job owns these values.
+   */
+  items?:
+    | {
+        label: string;
+        value?: string | null;
+        description?: string | null;
+        url?: string | null;
+        image?: (string | null) | Media;
+        imageUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Normalized source data for troubleshooting and future renderer upgrades.
+   */
+  rawSection?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'businessUpdates';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -2015,7 +2787,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'schedulePublish';
+        taskSlug: 'inline' | 'sync-business-profiles' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -2048,10 +2820,19 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'sync-business-profiles' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
+  meta?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2069,6 +2850,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'posts';
         value: string | Post;
+      } | null)
+    | ({
+        relationTo: 'business-profiles';
+        value: string | BusinessProfile;
       } | null)
     | ({
         relationTo: 'media';
@@ -2230,6 +3015,15 @@ export interface PagesSelect<T extends boolean = true> {
         pricing?: T | PricingBlockSelect<T>;
         team?: T | TeamBlockSelect<T>;
         banner?: T | BannerBlockSelect<T>;
+        businessInfo?: T | BusinessInfoBlockSelect<T>;
+        businessHours?: T | BusinessHoursBlockSelect<T>;
+        businessPopularTimes?: T | BusinessPopularTimesBlockSelect<T>;
+        businessPhotos?: T | BusinessPhotosBlockSelect<T>;
+        businessReviews?: T | BusinessReviewsBlockSelect<T>;
+        businessServices?: T | BusinessServicesBlockSelect<T>;
+        businessQA?: T | BusinessQABlockSelect<T>;
+        businessMap?: T | BusinessMapBlockSelect<T>;
+        businessUpdates?: T | BusinessUpdatesBlockSelect<T>;
         code?: T | CodeBlockSelect<T>;
       };
   meta?:
@@ -2841,6 +3635,361 @@ export interface BannerBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessInfoBlock_select".
+ */
+export interface BusinessInfoBlockSelect<T extends boolean = true> {
+  sync?:
+    | T
+    | {
+        profile?: T;
+        lastSyncedAt?: T;
+      };
+  heading?: T;
+  aboutBusiness?: T;
+  name?:
+    | T
+    | {
+        show?: T;
+        value?: T;
+      };
+  categories?:
+    | T
+    | {
+        show?: T;
+        value?: T;
+      };
+  rating?:
+    | T
+    | {
+        show?: T;
+        value?: T;
+      };
+  priceLevel?:
+    | T
+    | {
+        show?: T;
+        value?: T;
+      };
+  owner?:
+    | T
+    | {
+        show?: T;
+        value?: T;
+      };
+  phone?:
+    | T
+    | {
+        show?: T;
+        value?: T;
+      };
+  website?:
+    | T
+    | {
+        show?: T;
+        url?: T;
+        linkText?: T;
+      };
+  menu?:
+    | T
+    | {
+        show?: T;
+        url?: T;
+        linkText?: T;
+      };
+  appointments?:
+    | T
+    | {
+        show?: T;
+        url?: T;
+        linkText?: T;
+      };
+  address?:
+    | T
+    | {
+        show?: T;
+        value?: T;
+      };
+  city?:
+    | T
+    | {
+        show?: T;
+        value?: T;
+      };
+  region?:
+    | T
+    | {
+        show?: T;
+        value?: T;
+      };
+  postalCode?:
+    | T
+    | {
+        show?: T;
+        value?: T;
+      };
+  plusCode?:
+    | T
+    | {
+        show?: T;
+        value?: T;
+      };
+  openNow?:
+    | T
+    | {
+        show?: T;
+        value?: T;
+      };
+  currentPopularity?:
+    | T
+    | {
+        show?: T;
+        value?: T;
+      };
+  typicalVisit?:
+    | T
+    | {
+        show?: T;
+        value?: T;
+      };
+  rawSection?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessHoursBlock_select".
+ */
+export interface BusinessHoursBlockSelect<T extends boolean = true> {
+  sync?:
+    | T
+    | {
+        profile?: T;
+        lastSyncedAt?: T;
+      };
+  heading?: T;
+  summary?: T;
+  items?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        description?: T;
+        url?: T;
+        image?: T;
+        imageUrl?: T;
+        id?: T;
+      };
+  rawSection?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessPopularTimesBlock_select".
+ */
+export interface BusinessPopularTimesBlockSelect<T extends boolean = true> {
+  sync?:
+    | T
+    | {
+        profile?: T;
+        lastSyncedAt?: T;
+      };
+  heading?: T;
+  summary?: T;
+  items?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        description?: T;
+        url?: T;
+        image?: T;
+        imageUrl?: T;
+        id?: T;
+      };
+  rawSection?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessPhotosBlock_select".
+ */
+export interface BusinessPhotosBlockSelect<T extends boolean = true> {
+  sync?:
+    | T
+    | {
+        profile?: T;
+        lastSyncedAt?: T;
+      };
+  heading?: T;
+  summary?: T;
+  maxPhotosToScrape?: T;
+  items?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        description?: T;
+        show?: T;
+        url?: T;
+        image?: T;
+        imageUrl?: T;
+        photoKey?: T;
+        id?: T;
+      };
+  rawSection?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessReviewsBlock_select".
+ */
+export interface BusinessReviewsBlockSelect<T extends boolean = true> {
+  sync?:
+    | T
+    | {
+        profile?: T;
+        lastSyncedAt?: T;
+      };
+  heading?: T;
+  summary?: T;
+  minimumRating?: T;
+  items?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        description?: T;
+        show?: T;
+        url?: T;
+        image?: T;
+        imageUrl?: T;
+        reviewKey?: T;
+        id?: T;
+      };
+  rawSection?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessServicesBlock_select".
+ */
+export interface BusinessServicesBlockSelect<T extends boolean = true> {
+  sync?:
+    | T
+    | {
+        profile?: T;
+        lastSyncedAt?: T;
+      };
+  heading?: T;
+  summary?: T;
+  items?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        description?: T;
+        show?: T;
+        url?: T;
+        image?: T;
+        imageUrl?: T;
+        serviceTab?: T;
+        serviceItemKey?: T;
+        id?: T;
+      };
+  rawSection?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessQABlock_select".
+ */
+export interface BusinessQABlockSelect<T extends boolean = true> {
+  sync?:
+    | T
+    | {
+        profile?: T;
+        lastSyncedAt?: T;
+      };
+  heading?: T;
+  summary?: T;
+  items?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        description?: T;
+        url?: T;
+        image?: T;
+        imageUrl?: T;
+        id?: T;
+      };
+  rawSection?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessMapBlock_select".
+ */
+export interface BusinessMapBlockSelect<T extends boolean = true> {
+  sync?:
+    | T
+    | {
+        profile?: T;
+        lastSyncedAt?: T;
+      };
+  heading?: T;
+  summary?: T;
+  items?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        description?: T;
+        url?: T;
+        image?: T;
+        imageUrl?: T;
+        id?: T;
+      };
+  rawSection?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BusinessUpdatesBlock_select".
+ */
+export interface BusinessUpdatesBlockSelect<T extends boolean = true> {
+  sync?:
+    | T
+    | {
+        profile?: T;
+        lastSyncedAt?: T;
+      };
+  heading?: T;
+  summary?: T;
+  items?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        description?: T;
+        url?: T;
+        image?: T;
+        imageUrl?: T;
+        id?: T;
+      };
+  rawSection?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CodeBlock_select".
  */
 export interface CodeBlockSelect<T extends boolean = true> {
@@ -2886,6 +4035,18 @@ export interface PostsSelect<T extends boolean = true> {
         banner?: T | BannerBlockSelect<T>;
         code?: T | CodeBlockSelect<T>;
       };
+  source?: T;
+  businessProfile?: T;
+  googleUpdateId?: T;
+  googleUpdateFingerprint?: T;
+  googlePostType?: T;
+  googlePublishedAt?: T;
+  googleUpdatedAt?: T;
+  googleActionUrl?: T;
+  googleSourceUrl?: T;
+  profileSyncStatus?: T;
+  profileLastSyncedAt?: T;
+  profileSyncError?: T;
   relatedPosts?: T;
   meta?:
     | T
@@ -2910,11 +4071,48 @@ export interface PostsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "business-profiles_select".
+ */
+export interface BusinessProfilesSelect<T extends boolean = true> {
+  name?: T;
+  enabled?: T;
+  page?: T;
+  googleMapsUrl?: T;
+  googlePlaceId?: T;
+  geocodedLocation?:
+    | T
+    | {
+        lat?: T;
+        lng?: T;
+      };
+  syncStatus?: T;
+  syncTransport?: T;
+  lastSyncedAt?: T;
+  syncError?: T;
+  maxPhotos?: T;
+  maxReviews?: T;
+  maxUpdates?: T;
+  rawProfile?: T;
+  rawUpdates?: T;
+  popularTimes?:
+    | T
+    | {
+        currentPopularity?: T;
+        timeSpent?: T;
+        weekly?: T;
+        waitTimes?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  sourceUrl?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3291,6 +4489,7 @@ export interface PayloadJobsSelect<T extends boolean = true> {
   queue?: T;
   waitUntil?: T;
   processing?: T;
+  meta?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3346,6 +4545,37 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface AdminSetting {
   id: string;
+  businessProfileSync?: {
+    enabledOverride?: ('env' | 'true' | 'false') | null;
+    fetchTransportOverride?: ('env' | 'firecrawl' | 'direct') | null;
+    /**
+     * Optional Cookie header value used when scraping Google Maps through Firecrawl. Treat this as a secret.
+     */
+    googleCookie?: string | null;
+    /**
+     * How long Firecrawl should wait for Google Maps profile content to hydrate before returning HTML.
+     */
+    firecrawlWaitForMs?: number | null;
+    /**
+     * How long Firecrawl may spend scraping before abandoning the request. Leave empty to use BUSINESS_PROFILE_FIRECRAWL_TIMEOUT_MS or the default.
+     */
+    firecrawlTimeoutMs?: number | null;
+    /**
+     * Writes raw Firecrawl HTML and metadata sidecars to docs/business-profile-firecrawl for parser debugging.
+     */
+    logRawHtmlOverride?: ('env' | 'true' | 'false') | null;
+    /**
+     * Optional cap for scheduled sync batches.
+     */
+    maxProfilesPerRun?: number | null;
+    maxPhotosPerProfile?: number | null;
+    maxReviewsPerProfile?: number | null;
+    maxUpdatesPerProfile?: number | null;
+    /**
+     * When enabled, newly synced profile updates can be published as posts without editorial review.
+     */
+    autoPublishUpdates?: boolean | null;
+  };
   /**
    * Upload an SVG or image. If not set, the default Payload icon is used. This image is shown in the admin nav (top-left) and as the browser tab favicon.
    */
@@ -3480,59 +4710,6 @@ export interface Footer {
    * Optional site description used as a metadata fallback.
    */
   brandDescription?: string | null;
-  /**
-   * Small uppercase tagline (e.g. "LET'S TALK").
-   */
-  ctaPreHeading?: string | null;
-  /**
-   * First part of the headline (e.g. "THE TIME IS NOW THE PATH IS").
-   */
-  ctaHeading?: string | null;
-  /**
-   * Word displayed in accent color (e.g. "FORWARD").
-   */
-  ctaHeadingAccent?: string | null;
-  /**
-   * Short supporting text below the heading.
-   */
-  ctaDescription?: string | null;
-  /**
-   * Button label and link destination.
-   */
-  ctaButton: {
-    link: {
-      type?: ('reference' | 'custom') | null;
-      newTab?: boolean | null;
-      reference?:
-        | ({
-            relationTo: 'pages';
-            value: string | Page;
-          } | null)
-        | ({
-            relationTo: 'posts';
-            value: string | Post;
-          } | null);
-      url?: string | null;
-      label: string;
-    };
-  };
-  /**
-   * Email, phone, or other contact items shown in cards below the CTA.
-   */
-  contactItems?:
-    | {
-        type: 'email' | 'phone' | 'other';
-        /**
-         * Uppercase label (e.g. "EMAIL US", "CALL US").
-         */
-        label: string;
-        /**
-         * Email address, phone number, or other value.
-         */
-        value: string;
-        id?: string | null;
-      }[]
-    | null;
   /**
    * Logo displayed in the footer. If not set, the default Payload logo will be used.
    */
@@ -3736,9 +4913,42 @@ export interface MigrationTool {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats".
+ */
+export interface PayloadJobsStat {
+  id: string;
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "admin-settings_select".
  */
 export interface AdminSettingsSelect<T extends boolean = true> {
+  businessProfileSync?:
+    | T
+    | {
+        enabledOverride?: T;
+        fetchTransportOverride?: T;
+        googleCookie?: T;
+        firecrawlWaitForMs?: T;
+        firecrawlTimeoutMs?: T;
+        logRawHtmlOverride?: T;
+        maxProfilesPerRun?: T;
+        maxPhotosPerProfile?: T;
+        maxReviewsPerProfile?: T;
+        maxUpdatesPerProfile?: T;
+        autoPublishUpdates?: T;
+      };
   adminIcon?: T;
   loginLogo?: T;
   loginWelcomeContent?: T;
@@ -3788,31 +4998,6 @@ export interface HeaderSelect<T extends boolean = true> {
 export interface FooterSelect<T extends boolean = true> {
   brandName?: T;
   brandDescription?: T;
-  ctaPreHeading?: T;
-  ctaHeading?: T;
-  ctaHeadingAccent?: T;
-  ctaDescription?: T;
-  ctaButton?:
-    | T
-    | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-      };
-  contactItems?:
-    | T
-    | {
-        type?: T;
-        label?: T;
-        value?: T;
-        id?: T;
-      };
   logo?: T;
   jsonLd?: T;
   navItems?:
@@ -3928,6 +5113,16 @@ export interface MigrationToolsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats_select".
+ */
+export interface PayloadJobsStatsSelect<T extends boolean = true> {
+  stats?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -3935,6 +5130,14 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSync-business-profiles".
+ */
+export interface TaskSyncBusinessProfiles {
+  input?: unknown;
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
