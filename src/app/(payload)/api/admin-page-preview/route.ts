@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
+import { resolvePublicSiteURL } from '@/utilities/resolvePublicSiteURL'
 
 export const dynamic = 'force-dynamic'
 
@@ -48,5 +49,5 @@ export async function GET(req: NextRequest): Promise<Response> {
     return Response.json({ message: 'Unable to generate preview URL' }, { status: 400 })
   }
 
-  return NextResponse.redirect(new URL(previewPath, req.nextUrl.origin))
+  return NextResponse.redirect(new URL(previewPath, await resolvePublicSiteURL()))
 }
