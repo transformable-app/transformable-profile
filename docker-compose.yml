@@ -38,6 +38,8 @@ services:
       BUSINESS_PROFILE_LOG_RAW_HTML: ${BUSINESS_PROFILE_LOG_RAW_HTML:-false}
       BUSINESS_PROFILE_MEDIA_IMPORT_TIMEOUT_MS: ${BUSINESS_PROFILE_MEDIA_IMPORT_TIMEOUT_MS:-}
       SHOW_ADMIN_FIX_MISSING_MEDIA_LINK: ${SHOW_ADMIN_FIX_MISSING_MEDIA_LINK:-false}
+    volumes:
+      - media_data:/app/public/media
 
   mongo:
     image: mongo:7.0
@@ -53,4 +55,5 @@ services:
       - mongo_data:/data/db
 
 volumes:
+  media_data:
   mongo_data:
