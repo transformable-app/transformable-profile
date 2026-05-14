@@ -10,19 +10,34 @@ function pickEnv(name: string): string | undefined {
   return typeof value === 'string' ? value.trim() : undefined
 }
 
+function pickFirstEnv(...names: string[]): string | undefined {
+  for (const name of names) {
+    const value = pickEnv(name)
+    if (value) return value
+  }
+}
+
+/**
+ * Public site URL from explicit runtime env only. Lowercase aliases are accepted
+ * for Docker/hosting UIs that preserve the user's typed variable name.
+ */
+export function getConfiguredPublicSiteURL(): string | undefined {
+  return pickFirstEnv(
+    'SERVER_URL',
+    'server_url',
+    'NEXT_PUBLIC_SERVER_URL',
+    'next_public_server_url',
+  )?.replace(/\/+$/, '')
+}
+
 /**
  * Public site URL from runtime environment only (no request headers).
  * Prefer `SERVER_URL`, then `NEXT_PUBLIC_SERVER_URL`, then Vercel, then localhost.
  */
 export function getRuntimePublicSiteURL(): string {
-  const server = pickEnv('SERVER_URL')
-  const nextPublic = pickEnv('NEXT_PUBLIC_SERVER_URL')
+  const configured = getConfiguredPublicSiteURL()
   const vercel = pickEnv('VERCEL_PROJECT_PRODUCTION_URL')
-  const raw =
-    server ||
-    nextPublic ||
-    (vercel ? `https://${vercel}` : '') ||
-    'http://localhost:3000'
+  const raw = configured || (vercel ? `https://${vercel}` : '') || 'http://localhost:3000'
 
   return raw.replace(/\/+$/, '') || 'http://localhost:3000'
 }
@@ -44,5 +59,5 @@ export const getClientSideURL = () => {
     return `https://${vercel}`
   }
 
-  return (pickEnv('SERVER_URL') || pickEnv('NEXT_PUBLIC_SERVER_URL') || '').replace(/\/+$/, '')
+  return getConfiguredPublicSiteURL() || ''
 }

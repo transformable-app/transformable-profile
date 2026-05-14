@@ -81,9 +81,11 @@ const AdminAvatar: React.FC = () => {
   } = useConfig()
 
   const [runtimeLiveSiteUrl, setRuntimeLiveSiteUrl] = useState<string | null>(null)
+  const [browserOrigin, setBrowserOrigin] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
+    setBrowserOrigin(window.location.origin.replace(/\/+$/, ''))
     void fetch('/api/admin-live-site-url', { credentials: 'same-origin', cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { url?: string } | null) => {
@@ -98,7 +100,7 @@ const AdminAvatar: React.FC = () => {
 
   const imageURL = getAvatarURL(user?.profileImage, serverURL)
   const fallback = getAvatarLetter(user?.name || user?.email)
-  const siteURL = runtimeLiveSiteUrl ?? getSiteURL(serverURL)
+  const siteURL = runtimeLiveSiteUrl ?? browserOrigin ?? getSiteURL(serverURL)
   const openSite = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()
     event.stopPropagation()

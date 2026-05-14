@@ -1,6 +1,6 @@
 import { headers } from 'next/headers'
 
-import { getRuntimePublicSiteURL } from './getURL'
+import { getConfiguredPublicSiteURL, getRuntimePublicSiteURL } from './getURL'
 
 function isLocalHost(host: string): boolean {
   const h = host.toLowerCase()
@@ -12,6 +12,9 @@ function isLocalHost(host: string): boolean {
  * otherwise same as {@link getRuntimePublicSiteURL}.
  */
 export async function resolvePublicSiteURL(): Promise<string> {
+  const configured = getConfiguredPublicSiteURL()
+  if (configured) return configured
+
   try {
     const h = await headers()
     const host =

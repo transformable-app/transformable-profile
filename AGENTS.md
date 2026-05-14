@@ -72,8 +72,8 @@ export default buildConfig({
 
 ### Public site URL (`SERVER_URL`, Compose, and reverse proxies)
 
-- **`getRuntimePublicSiteURL()`** (`src/utilities/getURL.ts`) reads `SERVER_URL`, then `NEXT_PUBLIC_SERVER_URL`, then Vercel, using **`Reflect.get(process.env, …)`** so Next.js does not inline build-time `NEXT_PUBLIC_*` literals into server code.
-- **`resolvePublicSiteURL()`** (`src/utilities/resolvePublicSiteURL.ts`) is **async** and prefers **`X-Forwarded-Host`** / **`X-Forwarded-Proto`** (and `Host`) when they are not localhost — typical for Docker behind nginx/Traefik/Caddy. Otherwise it falls back to `getRuntimePublicSiteURL()`.
+- **`getConfiguredPublicSiteURL()` / `getRuntimePublicSiteURL()`** (`src/utilities/getURL.ts`) read `SERVER_URL`, then lowercase `server_url`, then `NEXT_PUBLIC_SERVER_URL`, then lowercase `next_public_server_url`, then Vercel, using **`Reflect.get(process.env, …)`** so Next.js does not inline build-time `NEXT_PUBLIC_*` literals into server code.
+- **`resolvePublicSiteURL()`** (`src/utilities/resolvePublicSiteURL.ts`) is **async** and uses an explicit configured public URL first. If no public URL is configured, it prefers **`X-Forwarded-Host`** / **`X-Forwarded-Proto`** (and `Host`) when they are not localhost — typical for Docker behind nginx/Traefik/Caddy. Otherwise it falls back to `getRuntimePublicSiteURL()`.
 - **`payload.config.ts`** uses `getRuntimePublicSiteURL()` for `serverURL` and CORS at process start (no request headers there).
 - **Before dashboard** and **`GET /api/admin-live-site-url`** use `resolvePublicSiteURL()` so the welcome line and open-site link match the public URL behind a proxy or from env.
 - **Docker Compose** sets `NEXT_PUBLIC_SERVER_URL` from **`SERVER_URL` when set**, so a single `SERVER_URL` in `.env` drives both variables in the container (avoids a leftover `NEXT_PUBLIC_SERVER_URL=http://localhost:3000` shadowing intent).
