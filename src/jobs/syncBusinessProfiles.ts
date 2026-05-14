@@ -482,14 +482,24 @@ export const syncBusinessProfilesTask: TaskConfig = {
     {
       cron: syncCron,
       hooks: {
-        beforeSchedule: async ({ req }) => {
+        beforeSchedule: async ({ defaultBeforeSchedule, jobStats, queueable, req }) => {
           const overrides = await getBusinessProfileSyncOverrides(req)
           const enabled = overrides.enabled ?? getBusinessProfileSyncEnabledFromEnv()
 
-          return {
-            input: {},
-            shouldSchedule: enabled,
+          if (!enabled) {
+            return {
+              input: {},
+              shouldSchedule: false,
+              waitUntil: queueable.waitUntil,
+            }
           }
+
+          return defaultBeforeSchedule({
+            defaultBeforeSchedule,
+            jobStats,
+            queueable,
+            req,
+          })
         },
       },
       queue: 'business-profiles',

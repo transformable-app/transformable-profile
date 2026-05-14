@@ -53,6 +53,12 @@ describe('business profile sync env', () => {
     const beforeSchedule = syncBusinessProfilesTask.schedule?.[0]?.hooks?.beforeSchedule
     try {
       const result = await beforeSchedule?.({
+        defaultBeforeSchedule: vi.fn(),
+        jobStats: null,
+        queueable: {
+          scheduleConfig: syncBusinessProfilesTask.schedule![0]!,
+          taskConfig: syncBusinessProfilesTask,
+        },
         req: {
           payload: {
             findGlobal: async () => ({ businessProfileSync: { enabledOverride: 'env' } }),
@@ -63,6 +69,46 @@ describe('business profile sync env', () => {
       expect(result).toEqual({
         input: {},
         shouldSchedule: false,
+        waitUntil: undefined,
+      })
+    } finally {
+      process.env.BUSINESS_PROFILE_SYNC_ENABLED = originalBusinessProfileSyncEnabled
+    }
+  })
+
+  it('preserves Payload schedule waitUntil when scheduled sync is enabled', async () => {
+    const originalBusinessProfileSyncEnabled = process.env.BUSINESS_PROFILE_SYNC_ENABLED
+    process.env.BUSINESS_PROFILE_SYNC_ENABLED = 'true'
+
+    const waitUntil = new Date('2026-05-13T12:15:00.000Z')
+    const defaultBeforeSchedule = vi.fn(async () => ({
+      input: {},
+      shouldSchedule: true,
+      waitUntil,
+    }))
+
+    const beforeSchedule = syncBusinessProfilesTask.schedule?.[0]?.hooks?.beforeSchedule
+    try {
+      const result = await beforeSchedule?.({
+        defaultBeforeSchedule,
+        jobStats: null,
+        queueable: {
+          scheduleConfig: syncBusinessProfilesTask.schedule![0]!,
+          taskConfig: syncBusinessProfilesTask,
+          waitUntil,
+        },
+        req: {
+          payload: {
+            findGlobal: async () => ({ businessProfileSync: { enabledOverride: 'env' } }),
+          },
+        },
+      } as never)
+
+      expect(defaultBeforeSchedule).toHaveBeenCalledOnce()
+      expect(result).toEqual({
+        input: {},
+        shouldSchedule: true,
+        waitUntil,
       })
     } finally {
       process.env.BUSINESS_PROFILE_SYNC_ENABLED = originalBusinessProfileSyncEnabled
