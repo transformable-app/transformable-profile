@@ -4,7 +4,7 @@ import type { Media, User } from '@/payload-types'
 
 import { useAuth, useConfig } from '@payloadcms/ui'
 import { ExternalLink } from 'lucide-react'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 
 const getAvatarLetter = (value?: string | null) => {
   if (!value) return 'U'
@@ -80,9 +80,25 @@ const AdminAvatar: React.FC = () => {
     config: { serverURL },
   } = useConfig()
 
+  const [runtimeLiveSiteUrl, setRuntimeLiveSiteUrl] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    void fetch('/api/admin-live-site-url', { credentials: 'same-origin' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { url?: string } | null) => {
+        if (cancelled || !data?.url || typeof data.url !== 'string') return
+        setRuntimeLiveSiteUrl(data.url.replace(/\/+$/, ''))
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   const imageURL = getAvatarURL(user?.profileImage, serverURL)
   const fallback = getAvatarLetter(user?.name || user?.email)
-  const siteURL = getSiteURL(serverURL)
+  const siteURL = runtimeLiveSiteUrl ?? getSiteURL(serverURL)
   const openSite = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()
     event.stopPropagation()
