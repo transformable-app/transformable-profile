@@ -7,7 +7,6 @@ import { getPayload } from 'payload'
 import { resolvePublicSiteURL } from '@/utilities/resolvePublicSiteURL'
 import RichText from '@/components/RichText'
 import { SyncBusinessProfilesAllButton } from '@/components/Admin/SyncBusinessProfilesAllButton'
-import { RepairMissingMediaButton } from './RepairMissingMediaButton'
 import './index.scss'
 
 const baseClass = 'before-dashboard'
@@ -30,7 +29,6 @@ const BeforeDashboard: React.FC = async () => {
   })
 
   const siteURL = await resolvePublicSiteURL()
-  const showRepairMissingMediaLink = process.env.SHOW_ADMIN_FIX_MISSING_MEDIA_LINK === 'true'
 
   const bannerStyle: React.CSSProperties & Record<string, string> = {}
   if (adminSettings?.bannerBg) bannerStyle['--banner-bg'] = adminSettings.bannerBg
@@ -69,11 +67,6 @@ const BeforeDashboard: React.FC = async () => {
           <SyncBusinessProfilesAllButton />
         </div>
       </div>
-      {showRepairMissingMediaLink && (
-        <p className={`${baseClass}__seed-link`}>
-          <RepairMissingMediaButton />
-        </p>
-      )}
     </div>
   )
 }
