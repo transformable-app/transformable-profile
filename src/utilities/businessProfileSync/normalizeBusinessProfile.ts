@@ -120,6 +120,14 @@ const buildURLFromWebsite = (website: string | undefined, pathname: string): str
   }
 }
 
+const isGoogleMapsChromeText = (value?: string): boolean =>
+  Boolean(
+    value &&
+      /^(add photos & videos|browse street view images|google account:.*|google apps|learn more about limited view|show imagery|show your location|interactive map|collapse side panel|nearby restaurants|hotels|things to do|bars|coffee|takeout|groceries|saved|recents|get app|search|close|menu|sign in)$/i.test(
+        value.trim(),
+      ),
+  )
+
 const extractKnownUpdates = (
   rawText: string,
   maxUpdates?: number,
@@ -134,6 +142,7 @@ const extractKnownUpdates = (
   for (const match of textMatches) {
     const text = getString(match[1])
     if (!text) continue
+    if (isGoogleMapsChromeText(text)) continue
     if (updates.some((update) => update.text === text)) continue
 
     updates.push({

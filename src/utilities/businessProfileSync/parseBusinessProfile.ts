@@ -86,6 +86,17 @@ const normalizeImageUrl = (value?: string | null): string | undefined => {
   return undefined
 }
 
+const isGoogleUserContentImage = (url?: string): boolean =>
+  Boolean(url && /^https:\/\/lh\d+\.googleusercontent\.com\//i.test(url))
+
+const isGoogleMapsChromeText = (value?: string): boolean =>
+  Boolean(
+    value &&
+      /^(add photos & videos|browse street view images|google account:.*|google apps|learn more about limited view|show imagery|show your location|interactive map|collapse side panel|nearby restaurants|hotels|things to do|bars|coffee|takeout|groceries|saved|recents|get app|search|close|menu|sign in)$/i.test(
+        value.trim(),
+      ),
+  )
+
 const getGooglePhotoKey = (url: string): string =>
   url.replace(/=w\d+-h\d+(?:-[a-z-]+)?$/i, '')
 
@@ -434,6 +445,8 @@ const extractUpdates = (rawText: string, maxUpdates = 10): BusinessProfileUpdate
     )
 
     if (!title && !text && !imageUrl) continue
+    if (isGoogleMapsChromeText(title) || isGoogleMapsChromeText(text)) continue
+    if (!title && !publishedAt && !isGoogleUserContentImage(imageUrl)) continue
 
     const key = [title, publishedAt, text, imageUrl].filter(Boolean).join('|')
     if (seen.has(key)) continue

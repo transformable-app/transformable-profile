@@ -178,6 +178,52 @@ describe('business profile parsing', () => {
     )
   })
 
+  it('does not treat Google Maps controls as owner updates', () => {
+    const parsed = parseBusinessProfile({
+      rawText: `
+        <section>
+          <h2>Updates from the owner</h2>
+          <button class="W7kqEc" aria-label="Add photos & videos"></button>
+          <button class="W7kqEc" aria-label="Learn more about limited view"></button>
+          <button class="W7kqEc" aria-label="Google Account: Formable App (formableapp@gmail.com)"></button>
+          <button class="W7kqEc" aria-label="Browse Street View images">
+            <div style="background-image: url(&quot;//maps.gstatic.com/tactile/pegman_v3/default/runway-2x.png&quot;);"></div>
+          </button>
+          <button class="W7kqEc" aria-label="Fresh seasonal menu is available this week">
+            <div class="ZXMsO">Fresh seasonal menu</div>
+            <div class="jrtH8d">2 days ago</div>
+            <div style="background-image: url(&quot;https://lh3.googleusercontent.com/example=w348-h228-p-k-no&quot;);"></div>
+          </button>
+        </section>
+      `,
+    })
+
+    expect(parsed.updates).toEqual([
+      expect.objectContaining({
+        imageUrl: 'https://lh3.googleusercontent.com/example=w348-h228-p-k-no',
+        publishedAt: '2 days ago',
+        text: 'Fresh seasonal menu is available this week',
+        title: 'Fresh seasonal menu',
+      }),
+    ])
+  })
+
+  it('does not use Google Maps controls as fallback known updates', () => {
+    const normalized = normalizeBusinessProfile({
+      rawText: `
+        <section>
+          <h2>From the owner</h2>
+          <button aria-label="Add photos & videos"></button>
+          <button aria-label="Learn more about limited view"></button>
+          <button aria-label="Google Account: Formable App (formableapp@gmail.com)"></button>
+          <button aria-label="Browse Street View images"></button>
+        </section>
+      `,
+    })
+
+    expect(normalized.updates).toBeUndefined()
+  })
+
   it('normalizes parsed fields into the sync data contract', () => {
     const normalized = normalizeBusinessProfile({
       maxPhotos: 2,
