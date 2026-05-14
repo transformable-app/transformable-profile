@@ -25,9 +25,50 @@ import {
   buildGoogleMapsPlaceUrl,
   resolveGooglePlaceIdForBusinessProfile,
 } from '@/utilities/businessProfileSync/resolveGooglePlaceId'
+import { parseBusinessProfileSyncEnabled } from '@/utilities/businessProfileSync/env'
+import { syncBusinessProfilesTask } from '@/jobs/syncBusinessProfiles'
 
 const fixturePath = resolve(process.cwd(), 'docs/google-business-profile-example.html')
 const originalGoogleMapsAPIKey = process.env.GOOGLE_MAPS_API_KEY
+
+describe('business profile sync env', () => {
+  it('only enables scheduled sync for true-ish Docker env values', () => {
+    expect(parseBusinessProfileSyncEnabled('true')).toBe(true)
+    expect(parseBusinessProfileSyncEnabled('TRUE')).toBe(true)
+    expect(parseBusinessProfileSyncEnabled(' 1 ')).toBe(true)
+    expect(parseBusinessProfileSyncEnabled('yes')).toBe(true)
+    expect(parseBusinessProfileSyncEnabled('on')).toBe(true)
+
+    expect(parseBusinessProfileSyncEnabled(undefined)).toBe(false)
+    expect(parseBusinessProfileSyncEnabled('')).toBe(false)
+    expect(parseBusinessProfileSyncEnabled('false')).toBe(false)
+    expect(parseBusinessProfileSyncEnabled('0')).toBe(false)
+    expect(parseBusinessProfileSyncEnabled('no')).toBe(false)
+  })
+
+  it('does not queue scheduled sync jobs when sync is disabled by env', async () => {
+    const originalBusinessProfileSyncEnabled = process.env.BUSINESS_PROFILE_SYNC_ENABLED
+    process.env.BUSINESS_PROFILE_SYNC_ENABLED = 'false'
+
+    const beforeSchedule = syncBusinessProfilesTask.schedule?.[0]?.hooks?.beforeSchedule
+    try {
+      const result = await beforeSchedule?.({
+        req: {
+          payload: {
+            findGlobal: async () => ({ businessProfileSync: { enabledOverride: 'env' } }),
+          },
+        },
+      } as never)
+
+      expect(result).toEqual({
+        input: {},
+        shouldSchedule: false,
+      })
+    } finally {
+      process.env.BUSINESS_PROFILE_SYNC_ENABLED = originalBusinessProfileSyncEnabled
+    }
+  })
+})
 
 describe('business profile parsing', () => {
   afterEach(() => {

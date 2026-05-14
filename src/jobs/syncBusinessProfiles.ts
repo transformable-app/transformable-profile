@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 
 import type { Media, Page } from '@/payload-types'
 import { fetchBusinessProfile } from '@/utilities/businessProfileSync/fetchBusinessProfile'
+import { getBusinessProfileSyncEnabledFromEnv } from '@/utilities/businessProfileSync/env'
 import { getBusinessProfileSyncOverrides } from '@/utilities/businessProfileSync/getBusinessProfileSyncOverrides'
 import {
   getMaxPhotosToScrapeFromLayout,
@@ -319,11 +320,11 @@ const syncLinkedPageBlocks = async ({
 
 export const syncBusinessProfiles = async ({ req }: { req: PayloadRequest }) => {
   const overrides = await getBusinessProfileSyncOverrides(req)
-  const enabled = overrides.enabled ?? process.env.BUSINESS_PROFILE_SYNC_ENABLED !== 'false'
+  const enabled = overrides.enabled ?? getBusinessProfileSyncEnabledFromEnv()
 
   if (!enabled) {
     return {
-      reason: 'BUSINESS_PROFILE_SYNC_ENABLED=false',
+      reason: 'BUSINESS_PROFILE_SYNC_ENABLED is not true',
       skipped: true,
     }
   }
@@ -480,6 +481,17 @@ export const syncBusinessProfilesTask: TaskConfig = {
   schedule: [
     {
       cron: syncCron,
+      hooks: {
+        beforeSchedule: async ({ req }) => {
+          const overrides = await getBusinessProfileSyncOverrides(req)
+          const enabled = overrides.enabled ?? getBusinessProfileSyncEnabledFromEnv()
+
+          return {
+            input: {},
+            shouldSchedule: enabled,
+          }
+        },
+      },
       queue: 'business-profiles',
     },
   ],

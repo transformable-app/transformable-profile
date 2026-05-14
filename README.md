@@ -119,12 +119,12 @@ Local API calls that pass a user should set `overrideAccess: false`, and nested 
 
 - **sync-business-profiles** - Fetches enabled business profiles, resolves Google Place IDs, retrieves profile data through Firecrawl or direct fetch, imports synced photos to Media, updates linked page business blocks, and syncs owner updates to Posts.
 
-The task uses `BUSINESS_PROFILE_SYNC_CRON` or defaults to `0 */15 * * * *`. The Docker image enables Payload jobs autorun with:
+Payload job schedules are driven by `jobs.autoRun`. The Docker image enables Payload jobs autorun with:
 
 - `PAYLOAD_JOBS_AUTORUN=true`
 - `PAYLOAD_JOBS_AUTORUN_CRON=* * * * *`
 
-In the included Compose setup, business profile sync is disabled unless `BUSINESS_PROFILE_SYNC_ENABLED=true` is provided. Compose also defaults `BUSINESS_PROFILE_SYNC_CRON` to `0 0 * * *`.
+The business profile task uses `BUSINESS_PROFILE_SYNC_CRON` or defaults to `0 */15 * * * *`. Business profile sync is disabled unless `BUSINESS_PROFILE_SYNC_ENABLED` is set to a true-ish value (`true`, `1`, `yes`, or `on`). Compose also defaults `BUSINESS_PROFILE_SYNC_CRON` to `0 */15 * * * *`.
 
 For multiple app replicas, enable jobs autorun on only one instance to avoid duplicate sync work.
 

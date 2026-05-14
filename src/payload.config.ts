@@ -29,6 +29,8 @@ const dirname = path.dirname(filename)
 
 const smtpPort = process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) : 587
 const smtpSecure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : smtpPort === 465
+const jobsAutoRunEnabled = process.env.PAYLOAD_JOBS_AUTORUN === 'true'
+const jobsAutoRunCron = process.env.PAYLOAD_JOBS_AUTORUN_CRON || '* * * * *'
 
 const email =
   process.env.SMTP_HOST && process.env.SMTP_FROM_ADDRESS
@@ -159,6 +161,14 @@ export default buildConfig({
         hidden: ({ user }) => Boolean(user && userHasRestrictedManagerRole(user)),
       },
     }),
+    autoRun: jobsAutoRunEnabled
+      ? [
+          {
+            allQueues: true,
+            cron: jobsAutoRunCron,
+          },
+        ]
+      : undefined,
     tasks,
   },
 })
