@@ -76,6 +76,8 @@ This project sets `serverURL` in `payload.config.ts` via `getServerSideURL()` (`
 
 The admin **Open live site** control (`AdminAvatar`) calls `GET /api/admin-live-site-url`, which returns `getServerSideURL()` on each request, because `useConfig().serverURL` in the admin client can still reflect the URL from **build time**.
 
+`getServerSideURL` reads `NEXT_PUBLIC_SERVER_URL` with bracket notation (`process.env['NEXT_PUBLIC_SERVER_URL']`) so Docker Compose can override the build-time value at **container** runtime (Next otherwise inlines `process.env.NEXT_PUBLIC_*` literals from the image build).
+
 ## Collections
 
 ### Basic Collection

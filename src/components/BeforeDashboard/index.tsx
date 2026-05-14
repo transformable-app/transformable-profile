@@ -1,4 +1,5 @@
 import { Banner } from '@payloadcms/ui/elements/Banner'
+import { unstable_noStore as noStore } from 'next/cache'
 import React from 'react'
 
 import configPromise from '@payload-config'
@@ -20,6 +21,8 @@ function hasLexicalTextContent(node: { children?: unknown[]; text?: string }): b
 }
 
 const BeforeDashboard: React.FC = async () => {
+  noStore()
+
   const payload = await getPayload({ config: configPromise })
   const adminSettings = await payload.findGlobal({
     slug: 'admin-settings',

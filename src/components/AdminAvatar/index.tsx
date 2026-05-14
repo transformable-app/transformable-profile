@@ -84,7 +84,7 @@ const AdminAvatar: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false
-    void fetch('/api/admin-live-site-url', { credentials: 'same-origin' })
+    void fetch('/api/admin-live-site-url', { credentials: 'same-origin', cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { url?: string } | null) => {
         if (cancelled || !data?.url || typeof data.url !== 'string') return
