@@ -51,10 +51,10 @@ const getRelationshipLabel = (value: unknown): string => {
   return page?.title || 'Untitled page'
 }
 
-const getFrontendHref = (slug: string): string => {
-  if (!slug || slug === 'home') return '/'
+const getPagePreviewHref = (slug: string): string => {
+  if (!slug) return '/api/admin-page-preview?slug=home'
 
-  return `/${encodeURIComponent(slug)}`
+  return `/api/admin-page-preview?slug=${encodeURIComponent(slug)}`
 }
 
 const getAPIBase = (config: unknown): string => {
@@ -129,7 +129,7 @@ export const BusinessProfilePageCell = ({ cellData, rowData }: PageCellProps) =>
 
   return (
     <a
-      href={getFrontendHref(page.slug)}
+      href={getPagePreviewHref(page.slug)}
       onClick={(event) => event.stopPropagation()}
       rel="noopener noreferrer"
       target="_blank"

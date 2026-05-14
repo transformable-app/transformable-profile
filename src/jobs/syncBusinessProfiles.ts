@@ -309,6 +309,7 @@ const syncLinkedPageBlocks = async ({
   await req.payload.update({
     collection: 'pages',
     data: {
+      _status: 'published',
       layout: nextLayout,
       ...(nextHero ? { hero: nextHero as never } : {}),
     },

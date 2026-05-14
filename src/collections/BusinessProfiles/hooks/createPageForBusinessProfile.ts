@@ -107,7 +107,7 @@ export const createPageForBusinessProfile: CollectionAfterChangeHook<BusinessPro
   const page = await req.payload.create({
     collection: 'pages',
     data: {
-      _status: 'draft',
+      _status: 'published',
       hero: {
         type: 'none',
       },

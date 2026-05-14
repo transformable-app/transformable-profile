@@ -1,10 +1,11 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, GeneratePreviewURL } from 'payload'
 
 import {
   adminAuthenticatedAndNotContentManager,
   authenticatedAndNotContentManager,
   userHasRestrictedManagerRole,
 } from '@/access/contentManagerRestrictions'
+import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { createPageForBusinessProfile } from './hooks/createPageForBusinessProfile'
 
 const syncStatusOptions = [
@@ -13,6 +14,47 @@ const syncStatusOptions = [
   { label: 'Partial', value: 'partial' },
   { label: 'Failed', value: 'failed' },
 ] as const
+
+const getRelationshipID = (value: unknown): number | string | null => {
+  if (typeof value === 'string' || typeof value === 'number') return value
+
+  if (value && typeof value === 'object' && 'id' in value) {
+    const id = (value as { id?: unknown }).id
+
+    if (typeof id === 'string' || typeof id === 'number') return id
+  }
+
+  return null
+}
+
+const getPageSlug = async (
+  value: unknown,
+  { req }: Parameters<GeneratePreviewURL>[1],
+): Promise<null | string> => {
+  if (value && typeof value === 'object' && 'slug' in value) {
+    const slug = (value as { slug?: unknown }).slug
+
+    if (typeof slug === 'string') return slug
+  }
+
+  const id = getRelationshipID(value)
+
+  if (!id) return null
+
+  const page = await req.payload.findByID({
+    id,
+    collection: 'pages',
+    depth: 0,
+    overrideAccess: false,
+    req,
+    select: {
+      slug: true,
+    },
+    user: req.user,
+  })
+
+  return page.slug
+}
 
 export const BusinessProfiles: CollectionConfig = {
   slug: 'business-profiles',
@@ -23,6 +65,17 @@ export const BusinessProfiles: CollectionConfig = {
     defaultColumns: ['name', 'page', 'enabled', 'syncStatus', 'lastSyncedAt'],
     group: 'Content',
     hidden: ({ user }) => Boolean(user && userHasRestrictedManagerRole(user)),
+    preview: async (data, options) => {
+      const slug = await getPageSlug(data.page, options)
+
+      if (!slug) return null
+
+      return generatePreviewPath({
+        collection: 'pages',
+        req: options.req,
+        slug,
+      })
+    },
     useAsTitle: 'name',
   },
   access: {

@@ -7,8 +7,8 @@ const collectionPrefixMap: Partial<Record<CollectionSlug, string>> = {
 
 type Props = {
   collection: keyof typeof collectionPrefixMap
+  req?: PayloadRequest
   slug: string
-  req: PayloadRequest
 }
 
 export const generatePreviewPath = ({ collection, slug }: Props) => {

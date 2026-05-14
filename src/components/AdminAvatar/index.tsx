@@ -101,10 +101,11 @@ const AdminAvatar: React.FC = () => {
   const imageURL = getAvatarURL(user?.profileImage, serverURL)
   const fallback = getAvatarLetter(user?.name || user?.email)
   const siteURL = runtimeLiveSiteUrl ?? browserOrigin ?? getSiteURL(serverURL)
+  const previewHomeURL = '/api/admin-page-preview?slug=home'
   const openSite = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()
     event.stopPropagation()
-    window.open(siteURL, '_blank', 'noopener,noreferrer')
+    window.open(previewHomeURL, '_blank', 'noopener,noreferrer')
   }
 
   const avatar = imageURL ? (
