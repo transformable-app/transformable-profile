@@ -1,24 +1,34 @@
 import canUseDOM from './canUseDOM'
 
 /**
- * Read public URL env at runtime. Use bracket notation for `NEXT_PUBLIC_*` so Next.js
- * does not replace it with the build-time literal (Docker images are often built with
- * localhost while compose sets the real URL at container start).
+ * Read env without static `process.env.NEXT_PUBLIC_*` access so Next.js does not
+ * replace values with build-time literals (Docker build often uses localhost).
  */
-const envTrim = (key: 'SERVER_URL' | 'NEXT_PUBLIC_SERVER_URL' | 'VERCEL_PROJECT_PRODUCTION_URL') =>
-  process.env[key]?.trim()
+function pickEnv(name: string): string | undefined {
+  if (typeof process === 'undefined') return undefined
+  const value = Reflect.get(process.env, name)
+  return typeof value === 'string' ? value.trim() : undefined
+}
 
-/** Prefer SERVER_URL at runtime (e.g. Docker). */
-export const getServerSideURL = () => {
+/**
+ * Public site URL from runtime environment only (no request headers).
+ * Prefer `SERVER_URL`, then `NEXT_PUBLIC_SERVER_URL`, then Vercel, then localhost.
+ */
+export function getRuntimePublicSiteURL(): string {
+  const server = pickEnv('SERVER_URL')
+  const nextPublic = pickEnv('NEXT_PUBLIC_SERVER_URL')
+  const vercel = pickEnv('VERCEL_PROJECT_PRODUCTION_URL')
   const raw =
-    envTrim('SERVER_URL') ||
-    envTrim('NEXT_PUBLIC_SERVER_URL') ||
-    (envTrim('VERCEL_PROJECT_PRODUCTION_URL')
-      ? `https://${envTrim('VERCEL_PROJECT_PRODUCTION_URL')}`
-      : 'http://localhost:3000')
+    server ||
+    nextPublic ||
+    (vercel ? `https://${vercel}` : '') ||
+    'http://localhost:3000'
 
   return raw.replace(/\/+$/, '') || 'http://localhost:3000'
 }
+
+/** Same as {@link getRuntimePublicSiteURL} — kept for existing imports. */
+export const getServerSideURL = () => getRuntimePublicSiteURL()
 
 export const getClientSideURL = () => {
   if (canUseDOM) {
@@ -29,9 +39,10 @@ export const getClientSideURL = () => {
     return `${protocol}//${domain}${port ? `:${port}` : ''}`
   }
 
-  if (envTrim('VERCEL_PROJECT_PRODUCTION_URL')) {
-    return `https://${envTrim('VERCEL_PROJECT_PRODUCTION_URL')}`
+  const vercel = pickEnv('VERCEL_PROJECT_PRODUCTION_URL')
+  if (vercel) {
+    return `https://${vercel}`
   }
 
-  return (envTrim('SERVER_URL') || envTrim('NEXT_PUBLIC_SERVER_URL') || '').replace(/\/+$/, '')
+  return (pickEnv('SERVER_URL') || pickEnv('NEXT_PUBLIC_SERVER_URL') || '').replace(/\/+$/, '')
 }

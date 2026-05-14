@@ -4,7 +4,7 @@ import React from 'react'
 
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import { getServerSideURL } from '@/utilities/getURL'
+import { resolvePublicSiteURL } from '@/utilities/resolvePublicSiteURL'
 import RichText from '@/components/RichText'
 import { SyncBusinessProfilesAllButton } from '@/components/Admin/SyncBusinessProfilesAllButton'
 import { RepairMissingMediaButton } from './RepairMissingMediaButton'
@@ -29,7 +29,7 @@ const BeforeDashboard: React.FC = async () => {
     depth: 0,
   })
 
-  const siteURL = getServerSideURL()
+  const siteURL = await resolvePublicSiteURL()
   const showRepairMissingMediaLink = process.env.SHOW_ADMIN_FIX_MISSING_MEDIA_LINK === 'true'
 
   const bannerStyle: React.CSSProperties & Record<string, string> = {}

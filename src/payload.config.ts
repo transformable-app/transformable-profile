@@ -19,7 +19,7 @@ import { MigrationTools } from './MigrationTools/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { userHasRestrictedManagerRole } from './access/contentManagerRestrictions'
-import { getServerSideURL } from './utilities/getURL'
+import { getRuntimePublicSiteURL } from './utilities/getURL'
 import { adminMigrationEndpoints } from './endpoints/adminMigration'
 import { businessProfileEndpoints } from './endpoints/businessProfiles'
 import { tasks } from './jobs'
@@ -52,7 +52,7 @@ const email =
 
 export default buildConfig({
   // Exposed to admin UI (e.g. open-site link); reads SERVER_URL at runtime in Docker
-  serverURL: getServerSideURL(),
+  serverURL: getRuntimePublicSiteURL(),
   admin: {
     avatar: {
       Component: '@/components/AdminAvatar',
@@ -119,7 +119,7 @@ export default buildConfig({
     url: process.env.DATABASE_URL || '',
   }),
   collections: [Pages, Posts, BusinessProfiles, Media, Roles, Users],
-  cors: [getServerSideURL(), 'https://payloadcms.3twenty9.com'].filter(
+  cors: [getRuntimePublicSiteURL(), 'https://payloadcms.3twenty9.com'].filter(
     (url): url is string => Boolean(url) && typeof url === 'string',
   ),
   folders: {

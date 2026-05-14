@@ -70,13 +70,14 @@ export default buildConfig({
 })
 ```
 
-### Public site URL (`SERVER_URL` vs `NEXT_PUBLIC_SERVER_URL`)
+### Public site URL (`SERVER_URL`, Compose, and reverse proxies)
 
-This project sets `serverURL` in `payload.config.ts` via `getServerSideURL()` (`src/utilities/getURL.ts`). Prefer **`SERVER_URL`** in Docker or any runtime where the image was built with a different `NEXT_PUBLIC_SERVER_URL` (Next inlines `NEXT_PUBLIC_*` at build time). `SERVER_URL` wins over `NEXT_PUBLIC_SERVER_URL` when both are set. Same-origin admin and storefront API calls use relative `/api/...` paths so they do not depend on a baked public URL.
-
-The admin **Open live site** control (`AdminAvatar`) calls `GET /api/admin-live-site-url`, which returns `getServerSideURL()` on each request, because `useConfig().serverURL` in the admin client can still reflect the URL from **build time**.
-
-`getServerSideURL` reads `NEXT_PUBLIC_SERVER_URL` with bracket notation (`process.env['NEXT_PUBLIC_SERVER_URL']`) so Docker Compose can override the build-time value at **container** runtime (Next otherwise inlines `process.env.NEXT_PUBLIC_*` literals from the image build).
+- **`getRuntimePublicSiteURL()`** (`src/utilities/getURL.ts`) reads `SERVER_URL`, then `NEXT_PUBLIC_SERVER_URL`, then Vercel, using **`Reflect.get(process.env, …)`** so Next.js does not inline build-time `NEXT_PUBLIC_*` literals into server code.
+- **`resolvePublicSiteURL()`** (`src/utilities/resolvePublicSiteURL.ts`) is **async** and prefers **`X-Forwarded-Host`** / **`X-Forwarded-Proto`** (and `Host`) when they are not localhost — typical for Docker behind nginx/Traefik/Caddy. Otherwise it falls back to `getRuntimePublicSiteURL()`.
+- **`payload.config.ts`** uses `getRuntimePublicSiteURL()` for `serverURL` and CORS at process start (no request headers there).
+- **Before dashboard** and **`GET /api/admin-live-site-url`** use `resolvePublicSiteURL()` so the welcome line and open-site link match the public URL behind a proxy or from env.
+- **Docker Compose** sets `NEXT_PUBLIC_SERVER_URL` from **`SERVER_URL` when set**, so a single `SERVER_URL` in `.env` drives both variables in the container (avoids a leftover `NEXT_PUBLIC_SERVER_URL=http://localhost:3000` shadowing intent).
+- Same-origin admin and storefront API calls use relative `/api/...` paths where applicable.
 
 ## Collections
 

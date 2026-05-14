@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server'
 
-import { getServerSideURL } from '@/utilities/getURL'
+import { resolvePublicSiteURL } from '@/utilities/resolvePublicSiteURL'
 
-/** Resolves at request time (Docker `SERVER_URL`); admin client config can be build-inlined. */
+/** Resolves at request time (Docker `SERVER_URL`, proxy headers, or env). */
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  return NextResponse.json({ url: getServerSideURL() })
+  return NextResponse.json({ url: await resolvePublicSiteURL() })
 }
