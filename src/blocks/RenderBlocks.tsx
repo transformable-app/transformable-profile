@@ -14,7 +14,6 @@ import {
   BusinessQABlock,
   BusinessReviewsBlock,
   BusinessServicesBlock,
-  BusinessUpdatesBlock,
 } from '@/blocks/BusinessProfileBlocks/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { CardGridBlock } from '@/blocks/CardGridBlock/Component'
@@ -56,7 +55,6 @@ const blockComponents = {
   businessQA: BusinessQABlock,
   businessReviews: BusinessReviewsBlock,
   businessServices: BusinessServicesBlock,
-  businessUpdates: BusinessUpdatesBlock,
   cardGrid: CardGridBlock,
   carousel: CarouselBlock,
   code: CodeBlock,

@@ -147,7 +147,6 @@ const createBusinessProfileBlock = ({
     | 'businessMap'
     | 'businessPopularTimes'
     | 'businessQA'
-    | 'businessUpdates'
 }): Block => ({
   slug,
   interfaceName,
@@ -333,7 +332,7 @@ export const BusinessReviewsBlock: Block = {
       name: 'items',
       type: 'array',
       admin: {
-        description: 'Synced from the business profile. Toggle visibility per review; sync updates text and ratings.',
+        description: 'Synced from the business profile. Toggle visibility per review; sync refreshes text and ratings.',
         initCollapsed: true,
       },
       fields: reviewItemFields,
@@ -408,12 +407,6 @@ export const BusinessMapBlock = createBusinessProfileBlock({
   slug: 'businessMap',
 })
 
-export const BusinessUpdatesBlock = createBusinessProfileBlock({
-  interfaceName: 'BusinessUpdatesBlock',
-  label: 'Business Updates',
-  slug: 'businessUpdates',
-})
-
 export const businessProfileBlocks = [
   BusinessInfoBlock,
   BusinessHoursBlock,
@@ -423,5 +416,4 @@ export const businessProfileBlocks = [
   BusinessServicesBlock,
   BusinessQABlock,
   BusinessMapBlock,
-  BusinessUpdatesBlock,
 ]

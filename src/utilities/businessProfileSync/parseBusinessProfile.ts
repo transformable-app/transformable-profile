@@ -6,7 +6,6 @@ import type {
   BusinessProfileReview,
   BusinessProfileService,
   BusinessProfileSyncData,
-  BusinessProfileUpdate,
 } from './types'
 
 export type ParsedBusinessProfileData = Partial<Omit<BusinessProfileSyncData, 'fetchedAt'>>
@@ -85,17 +84,6 @@ const normalizeImageUrl = (value?: string | null): string | undefined => {
 
   return undefined
 }
-
-const isGoogleUserContentImage = (url?: string): boolean =>
-  Boolean(url && /^https:\/\/lh\d+\.googleusercontent\.com\//i.test(url))
-
-const isGoogleMapsChromeText = (value?: string): boolean =>
-  Boolean(
-    value &&
-      /^(add photos & videos|browse street view images|google account:.*|google apps|learn more about limited view|show imagery|show your location|interactive map|collapse side panel|nearby restaurants|hotels|things to do|bars|coffee|takeout|groceries|saved|recents|get app|search|close|menu|sign in)$/i.test(
-        value.trim(),
-      ),
-  )
 
 const getGooglePhotoKey = (url: string): string =>
   url.replace(/=w\d+-h\d+(?:-[a-z-]+)?$/i, '')
@@ -419,53 +407,6 @@ const extractReviews = (rawText: string, maxReviews = 10): BusinessProfileReview
   return reviews.length ? reviews : undefined
 }
 
-const extractUpdates = (rawText: string, maxUpdates = 10): BusinessProfileUpdate[] | undefined => {
-  const sectionStart = rawText.search(/Updates from (?:customers|the owner)/i)
-  if (sectionStart < 0) return undefined
-
-  const sectionSource = rawText.slice(sectionStart, sectionStart + 40000)
-  const updates: BusinessProfileUpdate[] = []
-  const seen = new Set<string>()
-  const buttonPattern = /<button\b[\s\S]*?<\/button>/gi
-
-  for (const match of sectionSource.matchAll(buttonPattern)) {
-    const button = match[0] ?? ''
-    if (!/(ZXMsO|jrtH8d|background-image|W7kqEc)/i.test(button)) continue
-
-    const title = cleanText(button.match(/<div class=["'][^"']*\bZXMsO\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i)?.[1])
-    const publishedAt = cleanText(
-      button.match(/<div class=["'][^"']*\bjrtH8d\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i)?.[1],
-    )
-    const text = cleanText(
-      button.match(/\baria-label=["']([^"']{20,500})["']/i)?.[1],
-    )
-    const imageUrl = normalizeImageUrl(
-      button.match(/background-image:\s*url\(&quot;([^&]+)&quot;\)/i)?.[1] ??
-        button.match(/<img\b[^>]*src=["']([^"']+)["']/i)?.[1],
-    )
-
-    if (!title && !text && !imageUrl) continue
-    if (isGoogleMapsChromeText(title) || isGoogleMapsChromeText(text)) continue
-    if (!title && !publishedAt && !isGoogleUserContentImage(imageUrl)) continue
-
-    const key = [title, publishedAt, text, imageUrl].filter(Boolean).join('|')
-    if (seen.has(key)) continue
-    seen.add(key)
-
-    updates.push({
-      imageUrl,
-      publishedAt,
-      text,
-      title,
-      type: 'update',
-    })
-
-    if (updates.length >= maxUpdates) break
-  }
-
-  return updates.length ? updates : undefined
-}
-
 const hasHeading = (headings: string[], pattern: RegExp): boolean =>
   headings.some((heading) => pattern.test(heading))
 
@@ -527,12 +468,10 @@ const extractPopularTimes = (
 export const parseBusinessProfile = ({
   maxPhotos,
   maxReviews,
-  maxUpdates,
   rawText,
 }: {
   maxPhotos?: number
   maxReviews?: number
-  maxUpdates?: number
   rawText: string
 }): ParsedBusinessProfileData => {
   const labels = extractAriaLabels(rawText)
@@ -546,7 +485,6 @@ export const parseBusinessProfile = ({
   const photos = extractPhotos(rawText, maxPhotos)
   const reviews = extractReviews(rawText, maxReviews)
   const services = extractReviewTopics(labels)
-  const updates = extractUpdates(rawText, maxUpdates)
   const popularTimes = extractPopularTimes(rawText, headings)
 
   return {
@@ -562,6 +500,5 @@ export const parseBusinessProfile = ({
     rating,
     reviews,
     services,
-    updates,
   }
 }

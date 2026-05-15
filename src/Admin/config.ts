@@ -131,22 +131,6 @@ export const Admin: GlobalConfig = {
               type: 'number',
               min: 0,
             },
-            {
-              name: 'maxUpdatesPerProfile',
-              label: 'Max updates per profile',
-              type: 'number',
-              min: 0,
-            },
-            {
-              name: 'autoPublishUpdates',
-              label: 'Auto-publish synced updates',
-              type: 'checkbox',
-              defaultValue: false,
-              admin: {
-                description:
-                  'When enabled, newly synced profile updates can be published as posts without editorial review.',
-              },
-            },
           ],
         },
       ],

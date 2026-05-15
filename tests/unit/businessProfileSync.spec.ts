@@ -168,60 +168,6 @@ describe('business profile parsing', () => {
     expect(parsed.photos?.every((photo) => photo.imageUrl)).toBe(true)
     expect(parsed.reviews).toHaveLength(3)
     expect(parsed.services?.map((service) => service.name)).toContain('shrimp tacos')
-    expect(parsed.updates?.[0]).toEqual(
-      expect.objectContaining({
-        imageUrl:
-          'https://lh3.googleusercontent.com/grass-cs/ANxoTn2THV2Na5K6wm0ZeSXYKKwVqV3fMQgSinbNaMT0t-SzDEEA05sXpoCnCMReJkrYjXasaFrAkk7umoCXmcw8jzT9hbFfurqZRWCKhX9kJP6SXHx7IIUEw_ssSMdck1LSQrg0RYoe=w348-h228-p-k-no',
-        publishedAt: 'a year ago',
-        title: 'Chuckawalla Chicken',
-      }),
-    )
-  })
-
-  it('does not treat Google Maps controls as owner updates', () => {
-    const parsed = parseBusinessProfile({
-      rawText: `
-        <section>
-          <h2>Updates from the owner</h2>
-          <button class="W7kqEc" aria-label="Add photos & videos"></button>
-          <button class="W7kqEc" aria-label="Learn more about limited view"></button>
-          <button class="W7kqEc" aria-label="Google Account: Formable App (formableapp@gmail.com)"></button>
-          <button class="W7kqEc" aria-label="Browse Street View images">
-            <div style="background-image: url(&quot;//maps.gstatic.com/tactile/pegman_v3/default/runway-2x.png&quot;);"></div>
-          </button>
-          <button class="W7kqEc" aria-label="Fresh seasonal menu is available this week">
-            <div class="ZXMsO">Fresh seasonal menu</div>
-            <div class="jrtH8d">2 days ago</div>
-            <div style="background-image: url(&quot;https://lh3.googleusercontent.com/example=w348-h228-p-k-no&quot;);"></div>
-          </button>
-        </section>
-      `,
-    })
-
-    expect(parsed.updates).toEqual([
-      expect.objectContaining({
-        imageUrl: 'https://lh3.googleusercontent.com/example=w348-h228-p-k-no',
-        publishedAt: '2 days ago',
-        text: 'Fresh seasonal menu is available this week',
-        title: 'Fresh seasonal menu',
-      }),
-    ])
-  })
-
-  it('does not use Google Maps controls as fallback known updates', () => {
-    const normalized = normalizeBusinessProfile({
-      rawText: `
-        <section>
-          <h2>From the owner</h2>
-          <button aria-label="Add photos & videos"></button>
-          <button aria-label="Learn more about limited view"></button>
-          <button aria-label="Google Account: Formable App (formableapp@gmail.com)"></button>
-          <button aria-label="Browse Street View images"></button>
-        </section>
-      `,
-    })
-
-    expect(normalized.updates).toBeUndefined()
   })
 
   it('normalizes parsed fields into the sync data contract', () => {
@@ -243,7 +189,6 @@ describe('business profile parsing', () => {
     expect(normalized.menus?.[0]?.url).toBe('https://sedonataphouse.com/menu/')
     expect(normalized.photos).toHaveLength(2)
     expect(normalized.reviews).toHaveLength(2)
-    expect(normalized.updates?.[0]?.title).toBe('Chuckawalla Chicken')
   })
 
   it('infers restaurant menu URLs from the profile website when Google omits menu hrefs', () => {
@@ -994,14 +939,6 @@ describe('business profile parsing', () => {
           count: 321,
           value: 4.7,
         },
-        updates: [
-          {
-            imageUrl: 'https://example.com/update.jpg',
-            publishedAt: 'a year ago',
-            title: 'Customer update',
-            type: 'update',
-          },
-        ],
       },
       profileID: 'profile-1',
     })
@@ -1011,7 +948,9 @@ describe('business profile parsing', () => {
     const photos = blocks.find((block) => block.blockType === 'businessPhotos')
     const popularTimes = blocks.find((block) => block.blockType === 'businessPopularTimes')
     const services = blocks.find((block) => block.blockType === 'businessServices')
-    const updates = blocks.find((block) => block.blockType === 'businessUpdates')
+    const updates = blocks.find(
+      (block) => (block as { blockType?: string }).blockType === 'businessUpdates',
+    )
 
     expect(info?.typicalVisit).toEqual(
       expect.objectContaining({ show: true, value: '15-60 min' }),
@@ -1068,15 +1007,7 @@ describe('business profile parsing', () => {
         }),
       ]),
     )
-    expect(updates?.items).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          imageUrl: 'https://example.com/update.jpg',
-          label: 'Customer update',
-          value: 'a year ago',
-        }),
-      ]),
-    )
+    expect(updates).toBeUndefined()
     expect(map?.items).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ label: 'Address' }),

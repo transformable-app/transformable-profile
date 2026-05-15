@@ -221,15 +221,6 @@ export const BusinessProfiles: CollectionConfig = {
                   'Optional per-profile review sync limit. Leave empty to use the global setting.',
               },
             },
-            {
-              name: 'maxUpdates',
-              type: 'number',
-              min: 0,
-              admin: {
-                description:
-                  'Optional per-profile update sync limit. Leave empty to use the global setting.',
-              },
-            },
           ],
         },
         {
@@ -241,15 +232,6 @@ export const BusinessProfiles: CollectionConfig = {
               admin: {
                 description:
                   'Latest normalized business profile snapshot produced by the sync job.',
-                readOnly: true,
-              },
-            },
-            {
-              name: 'rawUpdates',
-              type: 'json',
-              admin: {
-                description:
-                  'Latest normalized owner updates/posts snapshot produced by the sync job.',
                 readOnly: true,
               },
             },

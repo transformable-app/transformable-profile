@@ -15,7 +15,7 @@ This repo already has the right foundation:
 - Payload Jobs access is already configured in `src/payload.config.ts`.
 - Existing blocks can remain available for manually-authored website sections.
 
-The missing pieces are profile-source data, synced profile blocks, scraper utilities, a merge strategy, scheduled tasks, and post upserts for profile updates.
+The missing pieces are profile-source data, synced profile blocks, scraper utilities, a merge strategy, and scheduled tasks.
 
 ## Naming Convention
 
@@ -24,12 +24,11 @@ Use neutral business-profile names for project-owned collections, blocks, jobs, 
 Preferred names:
 
 - Collection: `business-profiles`
-- Blocks: `businessInfo`, `businessHours`, `businessPopularTimes`, `businessPhotos`, `businessReviews`, `businessServices`, `businessQA`, `businessMap`, `businessUpdates`
+- Blocks: `businessInfo`, `businessHours`, `businessPopularTimes`, `businessPhotos`, `businessReviews`, `businessServices`, `businessQA`, `businessMap`
 - Utility module: `src/utilities/businessProfileSync/`
 - Job file: `src/jobs/syncBusinessProfiles.ts`
 - Task slug: `sync-business-profiles`
 - Queue: `business-profiles`
-- Sync source value: `business-profile`
 - Env vars: `BUSINESS_PROFILE_*`
 
 Allowed Google-specific names:
@@ -37,14 +36,6 @@ Allowed Google-specific names:
 - `googleMapsUrl`
 - `googlePlaceId`
 - `googleCookie`
-- `googleUpdateId`
-- `googleUpdateFingerprint`
-- `googlePostType`
-- `googlePublishedAt`
-- `googleUpdatedAt`
-- `googleActionUrl`
-- `googleSourceUrl`
-
 ## Proposed Data Model
 
 Add a `business-profiles` collection.
@@ -62,8 +53,7 @@ Recommended fields:
 - `syncError`
 - `syncTransport`: `firecrawl`, `direct`
 - `rawProfile`, JSON snapshot of the latest normalized profile
-- `rawUpdates`, JSON snapshot of latest profile posts or updates
-- sync controls such as max photos, max reviews, and max updates
+- sync controls such as max photos and max reviews
 
 This collection should own the sync status. The linked Payload page should own the public layout.
 
@@ -81,7 +71,6 @@ Add dedicated neutral synced blocks for each public section that should stay syn
 - `businessServices`: services, amenities, offerings, accessibility, payment options
 - `businessQA`: public questions and answers when available
 - `businessMap`: embedded map or directions CTA
-- `businessUpdates`: recent owner updates sourced from synced Payload posts or snapshot data
 
 Keep existing non-synced blocks available. Hero, form, content, gallery, CTA, FAQ, pricing, team, testimonials, and other manual blocks should not be touched by the sync job.
 
@@ -110,7 +99,6 @@ src/utilities/businessProfileSync/
   normalizeBusinessProfile.ts
   parseBusinessProfile.ts
   mapBusinessProfileBlocks.ts
-  syncBusinessProfileUpdates.ts
   types.ts
 ```
 
@@ -157,7 +145,6 @@ type BusinessProfileSyncData = {
   services?: BusinessProfileService[]
   amenities?: string[]
   questions?: BusinessProfileQuestion[]
-  updates?: BusinessProfileUpdate[]
   fetchedAt: string
 }
 ```
@@ -239,51 +226,9 @@ businessReviews
 businessServices
 businessQA
 businessMap
-businessUpdates
 ```
 
 Scheduled job writes are administrative writes, so use `overrideAccess: true` deliberately and pass `req` to nested Payload operations.
-
-## Syncing Google Business Profile Updates to Payload Posts
-
-Google Business Profile supports owner posts/updates. Google's current help documentation says businesses can post updates, offers, and events to their Business Profile, and those can show in Search and Maps in places such as the Updates or Overview tabs and the From the owner section. Source checked May 2026: <https://support.google.com/business/answer/7342169>.
-
-This means updates can be part of the scraping approach if they are publicly visible in the Google Maps/Search profile HTML returned to Firecrawl. The recommended design is to sync them into Payload `posts`, not only into page blocks.
-
-Recommended mapping:
-
-- Google update -> Payload post
-- Google offer -> Payload post with `googlePostType: 'offer'`
-- Google event -> Payload post with event start/end metadata
-- Google update media -> Payload media item
-- Google update action button -> post CTA/link field
-
-Add sync fields to `posts`:
-
-- `source`: `manual`, `business-profile`
-- `businessProfile`, relationship to `business-profiles`
-- `googleUpdateId` or stable fingerprint
-- `googlePostType`: `update`, `offer`, `event`
-- `googlePublishedAt`
-- `googleUpdatedAt`
-- `googleActionUrl`
-- `googleSourceUrl`
-- `lastSyncedAt`
-- `syncStatus`
-- `syncError`
-
-Use a deterministic external ID when Google exposes one. If there is no stable ID, compute a fingerprint from normalized title/text/media URL/date/type. The job should upsert by `googleUpdateId` or fingerprint so repeated scrapes update the same Payload post instead of creating duplicates.
-
-Recommended behavior:
-
-- Create new Payload posts for new Google updates.
-- Update synced fields on existing Google-sourced posts.
-- Do not overwrite editor-authored fields unless they are explicitly marked as synced.
-- Preserve manually-authored posts.
-- Mark missing Google updates as archived/stale instead of deleting immediately.
-- Do not publish scraped posts blindly if moderation is required; support a setting for `autoPublishGoogleUpdates`.
-
-This can also feed a page block. The `businessUpdates` block can render recent synced posts from the linked profile, while the posts collection stores the canonical synced entries.
 
 ## Limitations and Risks
 
@@ -292,7 +237,6 @@ Scraping Google Maps is inherently less stable than an official API:
 - Google can change DOM structure or embedded data indexes without notice.
 - Auth/cookie behavior can change.
 - Some sections are not consistently exposed across desktop, mobile, region, language, or business category.
-- Older updates may be archived or hidden from the public profile.
 - Photos and reviews may be paginated, lazy-loaded, or partially unavailable.
 - Firecrawl may return different output depending on wait time and region.
 
@@ -307,10 +251,9 @@ The implementation should save raw fixtures for parser tests and record clear sy
 5. Build normalizer and block mapper.
 6. Build the page merge function with tests proving manual blocks are preserved.
 7. Add automatic draft page creation for new profiles that do not already have a linked page.
-8. Add post/update sync fields and upsert logic.
-9. Add scheduled Payload task and optional manual sync endpoint/admin button.
-10. Generate Payload types and import map.
-11. Run TypeScript and integration tests.
+8. Add scheduled Payload task and optional manual sync endpoint/admin button.
+9. Generate Payload types and import map.
+10. Run TypeScript and integration tests.
 
 Validation commands after implementation:
 

@@ -1,4 +1,4 @@
-import type { BusinessProfileSyncData, BusinessProfileUpdate } from './types'
+import type { BusinessProfileSyncData } from './types'
 import { parseBusinessProfile } from './parseBusinessProfile'
 
 type JsonObject = Record<string, unknown>
@@ -120,58 +120,20 @@ const buildURLFromWebsite = (website: string | undefined, pathname: string): str
   }
 }
 
-const isGoogleMapsChromeText = (value?: string): boolean =>
-  Boolean(
-    value &&
-      /^(add photos & videos|browse street view images|google account:.*|google apps|learn more about limited view|show imagery|show your location|interactive map|collapse side panel|nearby restaurants|hotels|things to do|bars|coffee|takeout|groceries|saved|recents|get app|search|close|menu|sign in)$/i.test(
-        value.trim(),
-      ),
-  )
-
-const extractKnownUpdates = (
-  rawText: string,
-  maxUpdates?: number,
-): BusinessProfileUpdate[] | undefined => {
-  const updates: BusinessProfileUpdate[] = []
-  const ownerSectionMatch = rawText.match(/From the owner([\s\S]{0,20000})/i)
-  const source = ownerSectionMatch?.[1]
-
-  if (!source) return undefined
-
-  const textMatches = source.matchAll(/aria-label=["']([^"']{20,500})["']/gi)
-  for (const match of textMatches) {
-    const text = getString(match[1])
-    if (!text) continue
-    if (isGoogleMapsChromeText(text)) continue
-    if (updates.some((update) => update.text === text)) continue
-
-    updates.push({
-      text,
-      type: 'update',
-    })
-
-    if (maxUpdates && updates.length >= maxUpdates) break
-  }
-
-  return updates.length ? updates : undefined
-}
-
 export const normalizeBusinessProfile = ({
   maxPhotos,
   maxReviews,
-  maxUpdates,
   rawText,
   sourceUrl,
 }: {
   maxPhotos?: number
   maxReviews?: number
-  maxUpdates?: number
   rawText: string
   sourceUrl?: string
 }): BusinessProfileSyncData => {
   const schema = extractJsonLdObjects(rawText).find(isBusinessSchema)
   const aggregateRating = getObject(schema?.aggregateRating)
-  const parsed = parseBusinessProfile({ maxPhotos, maxReviews, maxUpdates, rawText })
+  const parsed = parseBusinessProfile({ maxPhotos, maxReviews, rawText })
   const parsedLocation = parsed.location
   const parsedRating = parsed.rating
   const categories = schema ? getCategories(schema) : normalizeCategories(parsed.identity?.categories)
@@ -212,6 +174,5 @@ export const normalizeBusinessProfile = ({
     },
     reviews: parsed.reviews,
     services: parsed.services,
-    updates: parsed.updates ?? extractKnownUpdates(rawText, maxUpdates),
   }
 }

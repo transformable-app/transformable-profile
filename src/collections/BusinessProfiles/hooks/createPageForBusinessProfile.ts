@@ -84,7 +84,6 @@ const getInitialSyncData = (doc: BusinessProfile): BusinessProfileSyncData => {
     rating: rawProfile?.rating,
     reviews: rawProfile?.reviews,
     services: rawProfile?.services,
-    updates: rawProfile?.updates,
   }
 }
 

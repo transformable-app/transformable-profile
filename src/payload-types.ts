@@ -311,7 +311,6 @@ export interface Page {
     | BusinessServicesBlock
     | BusinessQABlock
     | BusinessMapBlock
-    | BusinessUpdatesBlock
     | CodeBlock
   )[];
   meta?: {
@@ -384,27 +383,6 @@ export interface Post {
         | CodeBlock
       )[]
     | null;
-  source?: ('manual' | 'business-profile') | null;
-  /**
-   * Business profile that created or last synced this post.
-   */
-  businessProfile?: (string | null) | BusinessProfile;
-  /**
-   * Stable Google update identifier when available.
-   */
-  googleUpdateId?: string | null;
-  /**
-   * Deterministic fallback key for upserting scraped updates.
-   */
-  googleUpdateFingerprint?: string | null;
-  googlePostType?: ('update' | 'offer' | 'event') | null;
-  googlePublishedAt?: string | null;
-  googleUpdatedAt?: string | null;
-  googleActionUrl?: string | null;
-  googleSourceUrl?: string | null;
-  profileSyncStatus?: ('success' | 'stale' | 'failed') | null;
-  profileLastSyncedAt?: string | null;
-  profileSyncError?: string | null;
   relatedPosts?: (string | Post)[] | null;
   meta?: {
     title?: string | null;
@@ -1640,118 +1618,6 @@ export interface CodeBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "business-profiles".
- */
-export interface BusinessProfile {
-  id: string;
-  name: string;
-  enabled?: boolean | null;
-  /**
-   * Payload page whose synced profile blocks should be refreshed. If empty on create, a page is created automatically.
-   */
-  page?: (string | null) | Page;
-  /**
-   * Google Maps profile URL used as a fallback. Sync stores a Places API URL after resolving the Place ID.
-   */
-  googleMapsUrl?: string | null;
-  /**
-   * Resolved from the Google Places API during sync and used to build a stable Maps URL.
-   */
-  googlePlaceId?: string | null;
-  /**
-   * Latest latitude and longitude resolved from the Google Maps payload.
-   */
-  geocodedLocation?: {
-    lat?: number | null;
-    lng?: number | null;
-  };
-  syncStatus?: ('idle' | 'success' | 'partial' | 'failed') | null;
-  syncTransport?: ('firecrawl' | 'direct') | null;
-  lastSyncedAt?: string | null;
-  syncError?: string | null;
-  /**
-   * Optional per-profile photo sync limit. Leave empty to use the global setting.
-   */
-  maxPhotos?: number | null;
-  /**
-   * Optional per-profile review sync limit. Leave empty to use the global setting.
-   */
-  maxReviews?: number | null;
-  /**
-   * Optional per-profile update sync limit. Leave empty to use the global setting.
-   */
-  maxUpdates?: number | null;
-  /**
-   * Latest normalized business profile snapshot produced by the sync job.
-   */
-  rawProfile?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Latest normalized owner updates/posts snapshot produced by the sync job.
-   */
-  rawUpdates?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Latest normalized Google Maps popular-times data.
-   */
-  popularTimes?: {
-    currentPopularity?: number | null;
-    /**
-     * Estimated visit duration in minutes as [min, max].
-     */
-    timeSpent?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * Seven-day hourly popularity matrix from Google Maps.
-     */
-    weekly?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * Optional seven-day hourly wait-time matrix in minutes.
-     */
-    waitTimes?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -2143,6 +2009,102 @@ export interface BusinessInfoBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "business-profiles".
+ */
+export interface BusinessProfile {
+  id: string;
+  name: string;
+  enabled?: boolean | null;
+  /**
+   * Payload page whose synced profile blocks should be refreshed. If empty on create, a page is created automatically.
+   */
+  page?: (string | null) | Page;
+  /**
+   * Google Maps profile URL used as a fallback. Sync stores a Places API URL after resolving the Place ID.
+   */
+  googleMapsUrl?: string | null;
+  /**
+   * Resolved from the Google Places API during sync and used to build a stable Maps URL.
+   */
+  googlePlaceId?: string | null;
+  /**
+   * Latest latitude and longitude resolved from the Google Maps payload.
+   */
+  geocodedLocation?: {
+    lat?: number | null;
+    lng?: number | null;
+  };
+  syncStatus?: ('idle' | 'success' | 'partial' | 'failed') | null;
+  syncTransport?: ('firecrawl' | 'direct') | null;
+  lastSyncedAt?: string | null;
+  syncError?: string | null;
+  /**
+   * Optional per-profile photo sync limit. Leave empty to use the global setting.
+   */
+  maxPhotos?: number | null;
+  /**
+   * Optional per-profile review sync limit. Leave empty to use the global setting.
+   */
+  maxReviews?: number | null;
+  /**
+   * Latest normalized business profile snapshot produced by the sync job.
+   */
+  rawProfile?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Latest normalized Google Maps popular-times data.
+   */
+  popularTimes?: {
+    currentPopularity?: number | null;
+    /**
+     * Estimated visit duration in minutes as [min, max].
+     */
+    timeSpent?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * Seven-day hourly popularity matrix from Google Maps.
+     */
+    weekly?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * Optional seven-day hourly wait-time matrix in minutes.
+     */
+    waitTimes?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "BusinessHoursBlock".
  */
 export interface BusinessHoursBlock {
@@ -2366,7 +2328,7 @@ export interface BusinessReviewsBlock {
    */
   minimumRating?: number | null;
   /**
-   * Synced from the business profile. Toggle visibility per review; sync updates text and ratings.
+   * Synced from the business profile. Toggle visibility per review; sync refreshes text and ratings.
    */
   items?:
     | {
@@ -2582,67 +2544,6 @@ export interface BusinessMapBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'businessMap';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "BusinessUpdatesBlock".
- */
-export interface BusinessUpdatesBlock {
-  /**
-   * Metadata used by scheduled profile sync jobs to update this block safely.
-   */
-  sync: {
-    profile: string | BusinessProfile;
-    lastSyncedAt?: string | null;
-  };
-  heading: string;
-  /**
-   * Optional introduction below the heading. Leave empty to hide.
-   */
-  summary?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Synced rows for this profile section. The sync job owns these values.
-   */
-  items?:
-    | {
-        label: string;
-        value?: string | null;
-        description?: string | null;
-        url?: string | null;
-        image?: (string | null) | Media;
-        imageUrl?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Normalized source data for troubleshooting and future renderer upgrades.
-   */
-  rawSection?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'businessUpdates';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3023,7 +2924,6 @@ export interface PagesSelect<T extends boolean = true> {
         businessServices?: T | BusinessServicesBlockSelect<T>;
         businessQA?: T | BusinessQABlockSelect<T>;
         businessMap?: T | BusinessMapBlockSelect<T>;
-        businessUpdates?: T | BusinessUpdatesBlockSelect<T>;
         code?: T | CodeBlockSelect<T>;
       };
   meta?:
@@ -3962,34 +3862,6 @@ export interface BusinessMapBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "BusinessUpdatesBlock_select".
- */
-export interface BusinessUpdatesBlockSelect<T extends boolean = true> {
-  sync?:
-    | T
-    | {
-        profile?: T;
-        lastSyncedAt?: T;
-      };
-  heading?: T;
-  summary?: T;
-  items?:
-    | T
-    | {
-        label?: T;
-        value?: T;
-        description?: T;
-        url?: T;
-        image?: T;
-        imageUrl?: T;
-        id?: T;
-      };
-  rawSection?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CodeBlock_select".
  */
 export interface CodeBlockSelect<T extends boolean = true> {
@@ -4035,18 +3907,6 @@ export interface PostsSelect<T extends boolean = true> {
         banner?: T | BannerBlockSelect<T>;
         code?: T | CodeBlockSelect<T>;
       };
-  source?: T;
-  businessProfile?: T;
-  googleUpdateId?: T;
-  googleUpdateFingerprint?: T;
-  googlePostType?: T;
-  googlePublishedAt?: T;
-  googleUpdatedAt?: T;
-  googleActionUrl?: T;
-  googleSourceUrl?: T;
-  profileSyncStatus?: T;
-  profileLastSyncedAt?: T;
-  profileSyncError?: T;
   relatedPosts?: T;
   meta?:
     | T
@@ -4091,9 +3951,7 @@ export interface BusinessProfilesSelect<T extends boolean = true> {
   syncError?: T;
   maxPhotos?: T;
   maxReviews?: T;
-  maxUpdates?: T;
   rawProfile?: T;
-  rawUpdates?: T;
   popularTimes?:
     | T
     | {
@@ -4570,11 +4428,6 @@ export interface AdminSetting {
     maxProfilesPerRun?: number | null;
     maxPhotosPerProfile?: number | null;
     maxReviewsPerProfile?: number | null;
-    maxUpdatesPerProfile?: number | null;
-    /**
-     * When enabled, newly synced profile updates can be published as posts without editorial review.
-     */
-    autoPublishUpdates?: boolean | null;
   };
   /**
    * Upload an SVG or image. If not set, the default Payload icon is used. This image is shown in the admin nav (top-left) and as the browser tab favicon.
@@ -4946,8 +4799,6 @@ export interface AdminSettingsSelect<T extends boolean = true> {
         maxProfilesPerRun?: T;
         maxPhotosPerProfile?: T;
         maxReviewsPerProfile?: T;
-        maxUpdatesPerProfile?: T;
-        autoPublishUpdates?: T;
       };
   adminIcon?: T;
   loginLogo?: T;

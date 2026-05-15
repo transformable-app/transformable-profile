@@ -6,7 +6,6 @@ export type BusinessProfileFetchResult = {
 }
 
 export type BusinessProfileSyncOverrides = {
-  autoPublishUpdates?: boolean
   enabled?: boolean
   fetchTransport?: BusinessProfileFetchTransport
   firecrawlTimeoutMs?: number
@@ -16,19 +15,6 @@ export type BusinessProfileSyncOverrides = {
   maxPhotosPerProfile?: number
   maxProfilesPerRun?: number
   maxReviewsPerProfile?: number
-  maxUpdatesPerProfile?: number
-}
-
-export type BusinessProfileUpdate = {
-  actionUrl?: string
-  id?: string
-  imageUrl?: string
-  publishedAt?: string
-  sourceUrl?: string
-  text?: string
-  title?: string
-  type?: 'event' | 'offer' | 'update'
-  updatedAt?: string
 }
 
 export type BusinessProfileMenu = {
@@ -142,5 +128,4 @@ export type BusinessProfileSyncData = {
   relatedPlaces?: BusinessProfileRelatedPlace[]
   reviews?: BusinessProfileReview[]
   services?: BusinessProfileService[]
-  updates?: BusinessProfileUpdate[]
 }

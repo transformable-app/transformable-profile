@@ -4,7 +4,6 @@ import type { BusinessProfileFetchTransport, BusinessProfileSyncOverrides } from
 
 type AdminSettingsWithBusinessProfileSync = {
   businessProfileSync?: {
-    autoPublishUpdates?: boolean | null
     enabledOverride?: 'env' | 'false' | 'true' | null
     fetchTransportOverride?: 'direct' | 'env' | 'firecrawl' | null
     firecrawlTimeoutMs?: number | null
@@ -14,7 +13,6 @@ type AdminSettingsWithBusinessProfileSync = {
     maxPhotosPerProfile?: number | null
     maxProfilesPerRun?: number | null
     maxReviewsPerProfile?: number | null
-    maxUpdatesPerProfile?: number | null
   }
 }
 
@@ -59,7 +57,6 @@ export const getBusinessProfileSyncOverrides = async (
   const settings = adminSettings.businessProfileSync
 
   return {
-    autoPublishUpdates: settings?.autoPublishUpdates ?? undefined,
     enabled: parseEnabledOverride(settings?.enabledOverride),
     fetchTransport: parseTransportOverride(settings?.fetchTransportOverride),
     firecrawlTimeoutMs: toOptionalFiniteNumber(settings?.firecrawlTimeoutMs),
@@ -69,6 +66,5 @@ export const getBusinessProfileSyncOverrides = async (
     maxPhotosPerProfile: toOptionalFiniteNumber(settings?.maxPhotosPerProfile),
     maxProfilesPerRun: toOptionalFiniteNumber(settings?.maxProfilesPerRun),
     maxReviewsPerProfile: toOptionalFiniteNumber(settings?.maxReviewsPerProfile),
-    maxUpdatesPerProfile: toOptionalFiniteNumber(settings?.maxUpdatesPerProfile),
   }
 }

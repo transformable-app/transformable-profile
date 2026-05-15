@@ -23,7 +23,6 @@ type BusinessProfileBlockType =
   | 'businessQA'
   | 'businessReviews'
   | 'businessServices'
-  | 'businessUpdates'
 
 type BusinessProfilePageBlock = {
   blockType: BusinessProfileBlockType
@@ -533,25 +532,6 @@ export const mapBusinessProfileBlocks = ({
     )
   }
 
-  if (data.updates?.length) {
-    blocks.push(
-      makeBlock({
-        blockType: 'businessUpdates',
-        data,
-        heading: 'Latest Updates',
-        items: data.updates.map((update, index) => ({
-          description: update.text,
-          imageUrl: update.imageUrl,
-          label: update.title || `Update ${index + 1}`,
-          url: update.actionUrl || update.sourceUrl,
-          value: update.publishedAt,
-        })),
-        profileID,
-        rawSection: data.updates,
-      }),
-    )
-  }
-
   if (data.location?.mapsUrl) {
     blocks.push(
       makeBlock({
@@ -651,7 +631,6 @@ const businessProfileBlockTypes = new Set<BusinessProfileBlockType>([
   'businessServices',
   'businessQA',
   'businessMap',
-  'businessUpdates',
 ])
 
 export const mergeBusinessProfileBlocks = ({

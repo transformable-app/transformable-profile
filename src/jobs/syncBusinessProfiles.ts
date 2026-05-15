@@ -14,7 +14,6 @@ import {
   buildGoogleMapsPlaceUrl,
   resolveGooglePlaceIdForBusinessProfile,
 } from '@/utilities/businessProfileSync/resolveGooglePlaceId'
-import { syncBusinessProfileUpdatesToPosts } from '@/utilities/businessProfileSync/syncBusinessProfileUpdatesToPosts'
 import type { BusinessProfilePhoto, BusinessProfileSyncData } from '@/utilities/businessProfileSync/types'
 
 const DEFAULT_SYNC_CRON = '0 */15 * * * *'
@@ -385,7 +384,6 @@ export const syncBusinessProfiles = async ({ req }: { req: PayloadRequest }) => 
       getNumber(profile.maxPhotos) ??
       overrides.maxPhotosPerProfile
     const maxReviews = getNumber(profile.maxReviews) ?? overrides.maxReviewsPerProfile
-    const maxUpdates = getNumber(profile.maxUpdates) ?? overrides.maxUpdatesPerProfile
 
     try {
       const resolvedGooglePlaceId =
@@ -409,7 +407,6 @@ export const syncBusinessProfiles = async ({ req }: { req: PayloadRequest }) => 
         fallbackName: name,
         maxPhotos,
         maxReviews,
-        maxUpdates,
         req,
         url: syncUrl,
       })
@@ -424,14 +421,6 @@ export const syncBusinessProfiles = async ({ req }: { req: PayloadRequest }) => 
         req,
       })
 
-      await syncBusinessProfileUpdatesToPosts({
-        autoPublishUpdates: overrides.autoPublishUpdates === true,
-        profileId: String(profile.id),
-        profileName: name,
-        rawProfile: resultWithMedia,
-        req,
-      })
-
       await req.payload.update({
         collection: 'business-profiles',
         data: {
@@ -441,7 +430,6 @@ export const syncBusinessProfiles = async ({ req }: { req: PayloadRequest }) => 
           lastSyncedAt: resultWithMedia.fetchedAt,
           popularTimes: resultWithMedia.popularTimes,
           rawProfile: resultWithMedia,
-          rawUpdates: resultWithMedia.updates ?? [],
           syncError: null,
           syncStatus: 'success',
           syncTransport: result.transport,

@@ -3,7 +3,6 @@ import type { PayloadRequest } from 'payload'
 import { fetchViaFirecrawl } from './fetchViaFirecrawl'
 import { getBusinessProfileSyncOverrides } from './getBusinessProfileSyncOverrides'
 import { normalizeBusinessProfile } from './normalizeBusinessProfile'
-import { parseBusinessProfile } from './parseBusinessProfile'
 import { parseBusinessProfilePayload } from './parsePopularTimesPayload'
 import { buildGoogleMapsSearchUrl } from './resolveGooglePlaceId'
 import { upgradeSmallGooglePhotosInSyncData } from './upgradeGooglePhotoUrls'
@@ -27,7 +26,6 @@ const fetchStructuredMapProfile = async ({
   address,
   googleCookie,
   logRawHtml,
-  maxUpdates,
   name,
   timeoutMs,
   waitForMs,
@@ -35,7 +33,6 @@ const fetchStructuredMapProfile = async ({
   address?: string
   googleCookie?: string
   logRawHtml?: boolean
-  maxUpdates?: number
   name?: string
   timeoutMs?: number
   waitForMs?: number
@@ -50,17 +47,7 @@ const fetchStructuredMapProfile = async ({
       waitForMs,
     })
 
-    const structured = parseBusinessProfilePayload(result.rawText)
-    const parsed = parseBusinessProfile({
-      maxUpdates,
-      rawText: result.rawText,
-    })
-
-    return {
-      ...structured,
-      // Let the structured pass contribute updates when primary scrape omits them.
-      updates: parsed.updates,
-    }
+    return parseBusinessProfilePayload(result.rawText)
   } catch {
     return undefined
   }
@@ -204,14 +191,6 @@ const mergePhotos = (
   return override.length > fallback.length ? override : fallback
 }
 
-const mergeUpdates = (
-  fallback: BusinessProfileSyncData['updates'],
-  override: BusinessProfileSyncData['updates'],
-): BusinessProfileSyncData['updates'] => {
-  if (override?.length) return override
-  return fallback
-}
-
 export const mergeStructuredProfile = ({
   fallbackName,
   normalized,
@@ -247,7 +226,6 @@ export const mergeStructuredProfile = ({
     relatedPlaces: mergeRelatedPlaces(normalized.relatedPlaces, structured?.relatedPlaces),
     reviews: mergeReviews(normalized.reviews, structured?.reviews),
     services: mergeServices(normalized.services, structured?.services),
-    updates: mergeUpdates(normalized.updates, structured?.updates),
   }
 }
 
@@ -255,14 +233,12 @@ export const fetchBusinessProfile = async ({
   fallbackName,
   maxPhotos,
   maxReviews,
-  maxUpdates,
   req,
   url,
 }: {
   fallbackName?: string
   maxPhotos?: number
   maxReviews?: number
-  maxUpdates?: number
   req: PayloadRequest
   url: string
 }): Promise<BusinessProfileSyncData & { transport: 'direct' | 'firecrawl' }> => {
@@ -284,7 +260,6 @@ export const fetchBusinessProfile = async ({
   const normalized = normalizeBusinessProfile({
     maxPhotos,
     maxReviews,
-    maxUpdates,
     rawText: result.rawText,
     sourceUrl: url,
   })
@@ -294,7 +269,6 @@ export const fetchBusinessProfile = async ({
     logRawHtml: overrides.logRawHtml,
     // Prefer known profile name; parser-derived names can degrade to generic labels like "Menu".
     name: fallbackName || normalized.identity?.name,
-    maxUpdates,
     timeoutMs: overrides.firecrawlTimeoutMs,
     waitForMs: overrides.firecrawlWaitForMs,
   })
