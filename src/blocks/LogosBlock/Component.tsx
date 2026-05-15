@@ -19,7 +19,10 @@ const XL_GRID_COLS: Record<number, string> = {
 
 type LogoItem = {
   id?: string | null
-  logo?: string | { id?: string; url?: string; alt?: string | null; updatedAt?: string | null } | null
+  logo?:
+    | string
+    | { id?: string; url?: string; alt?: string | null; updatedAt?: string | null }
+    | null
   linkUrl?: string | null
   openInNewTab?: boolean | null
 }
@@ -49,15 +52,18 @@ function normalizeLogos(logos: Array<LogoItem> | null | undefined): NormalizedLo
   const result: NormalizedLogo[] = []
   for (const [index, entry] of logos.entries()) {
     const media = entry.logo && typeof entry.logo === 'object' ? entry.logo : null
-    const url = media && typeof media.url === 'string' ? getMediaUrl(media.url, media.updatedAt) : ''
+    const url =
+      media && typeof media.url === 'string' ? getMediaUrl(media.url, media.updatedAt) : ''
     if (!url) continue
     const linkUrl =
-      typeof entry.linkUrl === 'string' && entry.linkUrl.trim() !== '' ? entry.linkUrl.trim() : undefined
+      typeof entry.linkUrl === 'string' && entry.linkUrl.trim() !== ''
+        ? entry.linkUrl.trim()
+        : undefined
     result.push({
       id: String(
         typeof entry.id === 'string'
           ? entry.id
-          : media?.id ?? `${url || 'logo'}-${linkUrl ?? 'nolink'}-${index}`,
+          : (media?.id ?? `${url || 'logo'}-${linkUrl ?? 'nolink'}-${index}`),
       ),
       url,
       alt: media && typeof media.alt === 'string' ? media.alt : undefined,
@@ -95,29 +101,30 @@ export const LogosBlock: React.FC<LogosBlockProps> = (props) => {
               {subtitle}
             </p>
           )}
-          {title && (() => {
-            const words = title.split(/\s+/).filter(Boolean)
-            const firstThree = words.slice(0, 3).join(' ')
-            const rest = words.slice(3).join(' ')
-            return (
-              <h2
-                className="uppercase leading-none"
-                style={{
-                  fontFamily: 'var(--font-anton)',
-                  fontWeight: 400,
-                  fontSize: 'clamp(3rem, 8vw, 100px)',
-                }}
-              >
-                <span className="text-foreground">{firstThree}</span>
-                {rest ? (
-                  <>
-                    <br />
-                    <span className="text-[#F9600B]">{rest}</span>
-                  </>
-                ) : null}
-              </h2>
-            )
-          })()}
+          {title &&
+            (() => {
+              const words = title.split(/\s+/).filter(Boolean)
+              const firstThree = words.slice(0, 3).join(' ')
+              const rest = words.slice(3).join(' ')
+              return (
+                <h2
+                  className="uppercase leading-none"
+                  style={{
+                    fontFamily: 'var(--font-heading)',
+                    fontWeight: 400,
+                    fontSize: 'clamp(3rem, 8vw, 100px)',
+                  }}
+                >
+                  <span className="text-foreground">{firstThree}</span>
+                  {rest ? (
+                    <>
+                      <br />
+                      <span className="text-[#F9600B]">{rest}</span>
+                    </>
+                  ) : null}
+                </h2>
+              )
+            })()}
         </header>
       )}
       {useSlider ? (
@@ -128,12 +135,7 @@ export const LogosBlock: React.FC<LogosBlockProps> = (props) => {
           showArrows={showArrows ?? true}
         />
       ) : (
-        <div
-          className={cn(
-            'grid grid-cols-2 md:grid-cols-3 gap-6',
-            xlColsClass,
-          )}
-        >
+        <div className={cn('grid grid-cols-2 md:grid-cols-3 gap-6', xlColsClass)}>
           {items.map((item) => {
             const cell = (
               <div className="flex items-center justify-center p-4 md:p-6 min-h-[100px] bg-white rounded-lg">

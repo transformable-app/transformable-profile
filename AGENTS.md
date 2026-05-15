@@ -79,6 +79,10 @@ export default buildConfig({
 - **Docker Compose** sets `NEXT_PUBLIC_SERVER_URL` from **`SERVER_URL` when set**, so a single `SERVER_URL` in `.env` drives both variables in the container (avoids a leftover `NEXT_PUBLIC_SERVER_URL=http://localhost:3000` shadowing intent).
 - Same-origin admin and storefront API calls use relative `/api/...` paths where applicable.
 
+### Business profile Firecrawl timeout
+
+- Firecrawl scrape timeouts (`BUSINESS_PROFILE_FIRECRAWL_TIMEOUT_MS` and the admin `firecrawlTimeoutMs` override) may be set as high as 15 minutes (`900000` ms).
+
 ## Collections
 
 ### Basic Collection

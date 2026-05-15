@@ -18,12 +18,14 @@ import { InitTheme } from '@/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { buildDesignCSS } from '@/Design/buildDesignCSS'
 
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { renderHeadMarkup } from '@/utilities/renderHeadMarkup'
 import { skipDockerStaticGeneration } from '@/utilities/skipDockerStaticGeneration'
+import type { Design as DesignType } from '@/payload-types'
 import type { Header as HeaderType } from '@/payload-types'
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -31,9 +33,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   const { isEnabled } = await draftMode()
   const headerData: HeaderType = await getCachedGlobal('header', 1)()
+  const designData: DesignType = await getCachedGlobal('design', 0)()
 
   const metaTags = headerData?.metaTags || null
   const headerScripts = headerData?.headerScripts || null
+  const designCSS = buildDesignCSS(designData)
 
   // Get favicon URL from Header global or fall back to default
   const favicon =
@@ -86,6 +90,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {appleTouchIcon && <link href={appleTouchIcon} rel="apple-touch-icon" />}
         {renderHeadMarkup(metaTags)}
         {renderHeadMarkup(headerScripts)}
+        <style id="design-settings" dangerouslySetInnerHTML={{ __html: designCSS }} />
       </head>
       <body>
         <Script id="userway-widget" strategy="afterInteractive">

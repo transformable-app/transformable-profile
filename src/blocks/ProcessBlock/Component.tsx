@@ -28,29 +28,30 @@ export const ProcessBlock: React.FC<ProcessBlockType> = (props) => {
             {subtitle}
           </p>
         )}
-        {title && (() => {
-          const words = title.split(/\s+/).filter(Boolean)
-          const firstThree = words.slice(0, 3).join(' ')
-          const rest = words.slice(3).join(' ')
-          return (
-            <h2
-              className="uppercase leading-none"
-              style={{
-                fontFamily: 'var(--font-anton)',
-                fontWeight: 400,
-                fontSize: 'clamp(3rem, 8vw, 100px)',
-              }}
-            >
-              <span className="text-foreground">{firstThree}</span>
-              {rest ? (
-                <>
-                  <br />
-                  <span className="text-[#F9600B]">{rest}</span>
-                </>
-              ) : null}
-            </h2>
-          )
-        })()}
+        {title &&
+          (() => {
+            const words = title.split(/\s+/).filter(Boolean)
+            const firstThree = words.slice(0, 3).join(' ')
+            const rest = words.slice(3).join(' ')
+            return (
+              <h2
+                className="uppercase leading-none"
+                style={{
+                  fontFamily: 'var(--font-heading)',
+                  fontWeight: 400,
+                  fontSize: 'clamp(3rem, 8vw, 100px)',
+                }}
+              >
+                <span className="text-foreground">{firstThree}</span>
+                {rest ? (
+                  <>
+                    <br />
+                    <span className="text-[#F9600B]">{rest}</span>
+                  </>
+                ) : null}
+              </h2>
+            )
+          })()}
       </header>
 
       <div className="flex flex-col gap-6">
@@ -78,8 +79,9 @@ export const ProcessBlock: React.FC<ProcessBlockType> = (props) => {
                     typeof step.link.reference.value === 'object' &&
                     step.link.reference.value !== null
                       ? {
-                          relationTo: (step.link.reference.relationTo ||
-                            'pages') as 'pages' | 'posts',
+                          relationTo: (step.link.reference.relationTo || 'pages') as
+                            | 'pages'
+                            | 'posts',
                           value: step.link.reference.value as Page | Post,
                         }
                       : undefined,
@@ -90,7 +92,7 @@ export const ProcessBlock: React.FC<ProcessBlockType> = (props) => {
             <div className="relative z-10 flex flex-1 flex-row items-center justify-start gap-4 sm:gap-6 py-6 pl-3 pr-6 md:py-8 md:pl-4 md:pr-8 text-left">
               <span
                 className="text-5xl md:text-6xl font-medium text-white opacity-40 transition-opacity tabular-nums shrink-0 ml-6 mr-4 group-hover:opacity-80"
-                style={{ fontFamily: 'var(--font-anton)' }}
+                style={{ fontFamily: 'var(--font-heading)' }}
                 aria-hidden
               >
                 {String(step.number).padStart(2, '0')}

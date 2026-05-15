@@ -12,6 +12,7 @@ import { Roles } from './collections/Roles'
 import { Users } from './collections/Users'
 import { BusinessProfiles } from './collections/BusinessProfiles'
 import { Admin } from './Admin/config'
+import { Design } from './Design/config'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
 import { IndexPages } from './IndexPages/config'
@@ -128,7 +129,7 @@ export default buildConfig({
     browseByFolder: false,
   },
   endpoints: [...adminMigrationEndpoints, ...businessProfileEndpoints],
-  globals: [Admin, Header, Footer, IndexPages, MigrationTools],
+  globals: [Admin, Design, Header, Footer, IndexPages, MigrationTools],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

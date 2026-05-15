@@ -113,6 +113,7 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'admin-settings': AdminSetting;
+    design: Design;
     header: Header;
     footer: Footer;
     'index-pages': IndexPage;
@@ -121,6 +122,7 @@ export interface Config {
   };
   globalsSelect: {
     'admin-settings': AdminSettingsSelect<false> | AdminSettingsSelect<true>;
+    design: DesignSelect<false> | DesignSelect<true>;
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'index-pages': IndexPagesSelect<false> | IndexPagesSelect<true>;
@@ -4501,6 +4503,140 @@ export interface AdminSetting {
   createdAt?: string | null;
 }
 /**
+ * Frontend theme colors and font choices.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "design".
+ */
+export interface Design {
+  id: string;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  background?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  foreground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  card?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  cardForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  primary?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  primaryForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  secondary?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  secondaryForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  muted?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  mutedForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  accent?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  accentForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  border?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  input?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  ring?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkBackground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkCard?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkCardForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkPrimary?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkPrimaryForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkSecondary?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkSecondaryForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkMuted?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkMutedForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkAccent?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkAccentForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkBorder?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkInput?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkRing?: string | null;
+  bodyFont?: ('geistSans' | 'inter' | 'anton' | 'geistMono' | 'systemSans' | 'systemSerif') | null;
+  headingFont?: ('geistSans' | 'inter' | 'anton' | 'geistMono' | 'systemSans' | 'systemSerif') | null;
+  accentFont?: ('geistSans' | 'inter' | 'anton' | 'geistMono' | 'systemSans' | 'systemSerif') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header".
  */
@@ -4810,6 +4946,48 @@ export interface AdminSettingsSelect<T extends boolean = true> {
   bannerBgDark?: T;
   bannerTextDark?: T;
   bannerLinkDark?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "design_select".
+ */
+export interface DesignSelect<T extends boolean = true> {
+  background?: T;
+  foreground?: T;
+  card?: T;
+  cardForeground?: T;
+  primary?: T;
+  primaryForeground?: T;
+  secondary?: T;
+  secondaryForeground?: T;
+  muted?: T;
+  mutedForeground?: T;
+  accent?: T;
+  accentForeground?: T;
+  border?: T;
+  input?: T;
+  ring?: T;
+  darkBackground?: T;
+  darkForeground?: T;
+  darkCard?: T;
+  darkCardForeground?: T;
+  darkPrimary?: T;
+  darkPrimaryForeground?: T;
+  darkSecondary?: T;
+  darkSecondaryForeground?: T;
+  darkMuted?: T;
+  darkMutedForeground?: T;
+  darkAccent?: T;
+  darkAccentForeground?: T;
+  darkBorder?: T;
+  darkInput?: T;
+  darkRing?: T;
+  bodyFont?: T;
+  headingFont?: T;
+  accentFont?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

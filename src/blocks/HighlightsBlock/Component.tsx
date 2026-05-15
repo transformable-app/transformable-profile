@@ -47,12 +47,11 @@ export async function HighlightsBlock(props: HighlightsBlockType) {
   const cardsWithMedia = await Promise.all(
     highlights.map(async (card) => {
       const bgMedia = await resolveBackgroundMedia(card.backgroundImage)
-      const backgroundUrl =
-        bgMedia?.url
-          ? getMediaUrl(bgMedia.url, bgMedia.updatedAt)
-          : bgMedia?.filename
-            ? getMediaUrl(`/media/${bgMedia.filename}`, bgMedia.updatedAt)
-            : null
+      const backgroundUrl = bgMedia?.url
+        ? getMediaUrl(bgMedia.url, bgMedia.updatedAt)
+        : bgMedia?.filename
+          ? getMediaUrl(`/media/${bgMedia.filename}`, bgMedia.updatedAt)
+          : null
       return { card, backgroundUrl }
     }),
   )
@@ -64,7 +63,7 @@ export async function HighlightsBlock(props: HighlightsBlockType) {
           <h2
             className="uppercase leading-none"
             style={{
-              fontFamily: 'var(--font-anton)',
+              fontFamily: 'var(--font-heading)',
               fontWeight: 400,
               fontSize: 'clamp(3rem, 7vw, 120px)',
             }}
@@ -107,8 +106,12 @@ export async function HighlightsBlock(props: HighlightsBlockType) {
                 </div>
               )}
               <div className="relative z-10">
-                <h3 className="text-3xl md:text-4xl font-bold uppercase leading-none">{card.title}</h3>
-                <p className="mt-6 text-lg md:text-xl font-semibold leading-tight">{card.description}</p>
+                <h3 className="text-3xl md:text-4xl font-bold uppercase leading-none">
+                  {card.title}
+                </h3>
+                <p className="mt-6 text-lg md:text-xl font-semibold leading-tight">
+                  {card.description}
+                </p>
               </div>
             </article>
           ))}

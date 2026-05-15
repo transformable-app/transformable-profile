@@ -89,7 +89,7 @@ export const Admin: GlobalConfig = {
               label: 'Firecrawl scrape timeout override (ms)',
               type: 'number',
               min: 5000,
-              max: 120000,
+              max: 900000,
               admin: {
                 description:
                   'How long Firecrawl may spend scraping before abandoning the request. Leave empty to use BUSINESS_PROFILE_FIRECRAWL_TIMEOUT_MS or the default.',

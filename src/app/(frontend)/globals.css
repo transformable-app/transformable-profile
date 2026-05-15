@@ -48,6 +48,10 @@
     --success: 196 52% 74%;
     --warning: 34 89% 85%;
     --error: 10 100% 86%;
+
+    --font-body: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+    --font-heading: var(--font-anton), sans-serif;
+    --font-accent: var(--font-inter), Arial, Helvetica, sans-serif;
   }
 
   [data-theme='dark'] {
@@ -97,7 +101,7 @@
 
 /* Hero slider: fonts and sizing for Lexical rich text (prose disabled on this RichText) */
 .hero-slider-content h1 {
-  font-family: var(--font-anton), sans-serif;
+  font-family: var(--font-heading), sans-serif;
   color: #fff5d0;
   font-size: 3.5rem;
   line-height: 1.05;
@@ -109,14 +113,14 @@
   }
 }
 .hero-slider-content p {
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-accent), sans-serif;
   font-weight: 700;
   font-size: 1.5rem;
   color: white;
 }
 
 .index-page-title {
-  font-family: var(--font-anton), sans-serif;
+  font-family: var(--font-heading), sans-serif;
   font-weight: 400;
   font-size: clamp(3rem, 8vw, 100px);
   line-height: 1;

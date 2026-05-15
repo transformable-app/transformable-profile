@@ -61,14 +61,11 @@ export const CountUpNumber: React.FC<CountUpNumberProps> = ({
 
   return (
     <div ref={ref} className="text-left">
-      <div
-        className="mb-3 h-px w-12 bg-white"
-        aria-hidden
-      />
+      <div className="mb-3 h-px w-12 bg-white" aria-hidden />
       <div
         className="text-white font-bold tabular-nums tracking-wider"
         style={{
-          fontFamily: 'var(--font-anton)',
+          fontFamily: 'var(--font-heading)',
           fontSize: 'clamp(2.5rem, 5vw, 4rem)',
           lineHeight: 1,
         }}

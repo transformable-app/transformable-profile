@@ -42,8 +42,7 @@ export const NumbersBlock: React.FC<NumbersBlockProps> = async (props) => {
   }
 
   const numbersList = Array.isArray(numbers) && numbers.length > 0 ? numbers : []
-  const hasBgImage =
-    bgResource && typeof bgResource === 'object' && !Array.isArray(bgResource)
+  const hasBgImage = bgResource && typeof bgResource === 'object' && !Array.isArray(bgResource)
 
   return (
     <section
@@ -52,12 +51,7 @@ export const NumbersBlock: React.FC<NumbersBlockProps> = async (props) => {
     >
       {hasBgImage && (
         <div className="absolute inset-0 z-0">
-          <Media
-            fill
-            imgClassName="object-cover"
-            priority={false}
-            resource={bgResource as never}
-          />
+          <Media fill imgClassName="object-cover" priority={false} resource={bgResource as never} />
         </div>
       )}
 
@@ -68,41 +62,38 @@ export const NumbersBlock: React.FC<NumbersBlockProps> = async (props) => {
               {subtitle}
             </p>
           )}
-          {title && (() => {
-            const words = title.split(/\s+/).filter(Boolean)
-            const firstTwo = words.slice(0, 2).join(' ')
-            const rest = words.slice(2).join(' ')
-            return (
-              <h2
-                className="uppercase leading-none"
-                style={{
-                  fontFamily: 'var(--font-anton)',
-                  fontWeight: 400,
-                  fontSize: 'clamp(2.5rem, 6vw, 80px)',
-                }}
-              >
-                <span className="text-black">{firstTwo}</span>
-                {rest ? (
-                  <>
-                    <br />
-                    <span className="text-[#FFF5D0]">{rest}</span>
-                  </>
-                ) : null}
-              </h2>
-            )
-          })()}
+          {title &&
+            (() => {
+              const words = title.split(/\s+/).filter(Boolean)
+              const firstTwo = words.slice(0, 2).join(' ')
+              const rest = words.slice(2).join(' ')
+              return (
+                <h2
+                  className="uppercase leading-none"
+                  style={{
+                    fontFamily: 'var(--font-heading)',
+                    fontWeight: 400,
+                    fontSize: 'clamp(2.5rem, 6vw, 80px)',
+                  }}
+                >
+                  <span className="text-black">{firstTwo}</span>
+                  {rest ? (
+                    <>
+                      <br />
+                      <span className="text-[#FFF5D0]">{rest}</span>
+                    </>
+                  ) : null}
+                </h2>
+              )
+            })()}
         </header>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8">
           {numbersList.map((item, index) => {
-            const value =
-              typeof item.value === 'number' ? item.value : Number(item.value) || 0
-            const itemSubtitle =
-              typeof item.subtitle === 'string' ? item.subtitle : ''
+            const value = typeof item.value === 'number' ? item.value : Number(item.value) || 0
+            const itemSubtitle = typeof item.subtitle === 'string' ? item.subtitle : ''
             const itemSuffix =
-              typeof item.suffix === 'string' && item.suffix !== ''
-                ? item.suffix
-                : null
+              typeof item.suffix === 'string' && item.suffix !== '' ? item.suffix : null
 
             return (
               <CountUpNumber

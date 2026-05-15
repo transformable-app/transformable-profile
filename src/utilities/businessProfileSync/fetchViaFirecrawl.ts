@@ -16,6 +16,7 @@ type FirecrawlResponse = {
 const DEFAULT_FIRECRAWL_TIMEOUT_MS = 60_000
 const DEFAULT_FIRECRAWL_WAIT_FOR_MS = 3000
 const FIRECRAWL_CLIENT_TIMEOUT_BUFFER_MS = 10_000
+const MAX_FIRECRAWL_TIMEOUT_MS = 15 * 60 * 1000
 const RAW_HTML_LOG_DIR = join(process.cwd(), 'docs', 'business-profile-firecrawl')
 
 const getFirecrawlScrapeUrl = (): string | null => {
@@ -38,7 +39,7 @@ const getFirecrawlWaitForMsFromEnv = (): number => {
 const normalizeFirecrawlTimeoutMs = (value: unknown): number | undefined => {
   if (typeof value !== 'number' || !Number.isFinite(value)) return undefined
 
-  return Math.max(5000, Math.min(120_000, Math.round(value)))
+  return Math.max(5000, Math.min(MAX_FIRECRAWL_TIMEOUT_MS, Math.round(value)))
 }
 
 const getFirecrawlTimeoutMsFromEnv = (): number => {

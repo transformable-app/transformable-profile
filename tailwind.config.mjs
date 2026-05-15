@@ -104,10 +104,10 @@ const config = {
         warning: 'hsl(var(--warning))',
       },
       fontFamily: {
-        anton: ['var(--font-anton)'],
-        inter: ['var(--font-inter)'],
+        anton: ['var(--font-heading)'],
+        inter: ['var(--font-accent)'],
         mono: ['var(--font-geist-mono)'],
-        sans: ['var(--font-geist-sans)'],
+        sans: ['var(--font-body)'],
       },
       keyframes: {
         'accordion-down': {
