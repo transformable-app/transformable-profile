@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Script from 'next/script'
 
-import { Anton, Inter } from 'next/font/google'
+import { Anton, Inter, Roboto } from 'next/font/google'
 import { cn } from '@/utilities/ui'
 import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
@@ -9,6 +9,11 @@ import React from 'react'
 
 const anton = Anton({ weight: '400', subsets: ['latin'], variable: '--font-anton' })
 const inter = Inter({ weight: ['600', '700'], subsets: ['latin'], variable: '--font-inter' })
+const roboto = Roboto({
+  weight: ['400', '500', '700'],
+  subsets: ['latin'],
+  variable: '--font-roboto',
+})
 
 import { AdminBar } from '@/components/AdminBar'
 import { Footer } from '@/Footer/Component'
@@ -67,7 +72,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html
-      className={cn(GeistSans.variable, GeistMono.variable, anton.variable, inter.variable)}
+      className={cn(
+        GeistSans.variable,
+        GeistMono.variable,
+        anton.variable,
+        inter.variable,
+        roboto.variable,
+      )}
       lang="en"
       suppressHydrationWarning
     >

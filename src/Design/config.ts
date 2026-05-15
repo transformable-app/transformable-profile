@@ -34,10 +34,18 @@ const colorField = (name: string, label: string, defaultValue: string) => ({
 const fontOptions = [
   { label: 'Geist Sans', value: 'geistSans' },
   { label: 'Inter', value: 'inter' },
+  { label: 'Roboto', value: 'roboto' },
   { label: 'Anton', value: 'anton' },
   { label: 'Geist Mono', value: 'geistMono' },
   { label: 'System sans', value: 'systemSans' },
   { label: 'System serif', value: 'systemSerif' },
+  { label: 'Arial', value: 'arial' },
+  { label: 'Helvetica', value: 'helvetica' },
+  { label: 'Verdana', value: 'verdana' },
+  { label: 'Trebuchet MS', value: 'trebuchet' },
+  { label: 'Georgia', value: 'georgia' },
+  { label: 'Times New Roman', value: 'timesNewRoman' },
+  { label: 'Courier New', value: 'courierNew' },
 ]
 
 export const Design: GlobalConfig = {
@@ -66,7 +74,7 @@ export const Design: GlobalConfig = {
       fields: [
         colorField('background', 'Background', '#fff5d0'),
         colorField('foreground', 'Foreground', '222.2 84% 4.9%'),
-        colorField('card', 'Card', '240 5% 96%'),
+        colorField('card', 'Card', '#fff9e6'),
         colorField('cardForeground', 'Card foreground', '222.2 84% 4.9%'),
         colorField('primary', 'Primary', '222.2 47.4% 11.2%'),
         colorField('primaryForeground', 'Primary foreground', '210 40% 98%'),
@@ -111,8 +119,7 @@ export const Design: GlobalConfig = {
       label: 'Typography',
       admin: {
         initCollapsed: false,
-        description:
-          'Choose from fonts already bundled by the frontend. Arbitrary runtime font loading is intentionally not supported here.',
+        description: 'Choose from fonts already bundled by the frontend.',
       },
       fields: [
         {
@@ -136,6 +143,57 @@ export const Design: GlobalConfig = {
           defaultValue: 'inter',
           options: fontOptions,
         },
+      ],
+    },
+    {
+      type: 'collapsible',
+      label: 'Header colors',
+      admin: {
+        initCollapsed: false,
+        description: 'Frontend header and navigation color tokens.',
+      },
+      fields: [
+        colorField('headerBackground', 'Header background', '#fe8735'),
+        colorField('headerForeground', 'Header foreground', '#ffffff'),
+        colorField('headerLink', 'Header link', '#fff5d0'),
+        colorField('headerLinkHover', 'Header link hover', '#fff5d0'),
+        colorField('headerAccent', 'Header accent strip', '#fe8735'),
+      ],
+    },
+    {
+      type: 'collapsible',
+      label: 'Block colors',
+      admin: {
+        initCollapsed: false,
+        description: 'Shared frontend block colors for cards, CTA sections, tabs, and accents.',
+      },
+      fields: [
+        colorField('blockSurface', 'Block surface', '#EFDDB7'),
+        colorField('blockSurfaceForeground', 'Block surface foreground', '#1E1A0F'),
+        colorField('blockCardBackground', 'Block card background', '#F9600B'),
+        colorField('blockCardForeground', 'Block card foreground', '#ffffff'),
+        colorField('blockAccent', 'Block accent', '#F9600B'),
+        colorField('blockAccentForeground', 'Block accent foreground', '#FFF5D0'),
+        colorField('blockBorder', 'Block border', '#c8b38a'),
+        colorField('blockTabActive', 'Tab active background', '#ff5a00'),
+        colorField('blockTabInactive', 'Tab inactive background', '#221900'),
+        colorField('blockTabForeground', 'Tab foreground', '#f2e8cd'),
+        colorField('blockStepOrange', 'Process step orange', '#E85D04'),
+        colorField('blockStepTeal', 'Process step teal', '#0D9488'),
+        colorField('blockStepGreen', 'Process step green', '#4D7C0F'),
+      ],
+    },
+    {
+      type: 'collapsible',
+      label: 'Dark block colors',
+      admin: {
+        initCollapsed: true,
+        description: 'Dark-mode overrides for shared frontend block colors.',
+      },
+      fields: [
+        colorField('darkBlockSurface', 'Block surface', '#281d02'),
+        colorField('darkBlockSurfaceForeground', 'Block surface foreground', '#fff5d0'),
+        colorField('darkBlockBorder', 'Block border', '#3d3520'),
       ],
     },
   ],

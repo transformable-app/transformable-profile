@@ -18,7 +18,7 @@
     --background: 47 100% 91%;
     --foreground: 222.2 84% 4.9%;
 
-    --card: 240 5% 96%;
+    --card: 45 100% 95%;
     --card-foreground: 222.2 84% 4.9%;
 
     --popover: 0 0% 100%;
@@ -52,6 +52,26 @@
     --font-body: var(--font-geist-sans), Arial, Helvetica, sans-serif;
     --font-heading: var(--font-anton), sans-serif;
     --font-accent: var(--font-inter), Arial, Helvetica, sans-serif;
+
+    --header-background: 22 99% 60%;
+    --header-foreground: 0 0% 100%;
+    --header-link: 47 100% 91%;
+    --header-link-hover: 47 100% 91%;
+    --header-accent: 22 99% 60%;
+
+    --block-surface: 39 62% 83%;
+    --block-surface-foreground: 45 33% 9%;
+    --block-card-background: 22 95% 51%;
+    --block-card-foreground: 0 0% 100%;
+    --block-accent: 22 95% 51%;
+    --block-accent-foreground: 47 100% 91%;
+    --block-border: 38 35% 66%;
+    --block-tab-active: 21 100% 50%;
+    --block-tab-inactive: 44 100% 7%;
+    --block-tab-foreground: 42 50% 88%;
+    --block-step-orange: 23 96% 46%;
+    --block-step-teal: 175 84% 32%;
+    --block-step-green: 82 78% 27%;
   }
 
   [data-theme='dark'] {
@@ -87,6 +107,10 @@
     --success: 196 100% 14%;
     --warning: 34 51% 25%;
     --error: 10 39% 43%;
+
+    --block-surface: 39 88% 8%;
+    --block-surface-foreground: 47 100% 91%;
+    --block-border: 41 32% 18%;
   }
 }
 
@@ -102,7 +126,7 @@
 /* Hero slider: fonts and sizing for Lexical rich text (prose disabled on this RichText) */
 .hero-slider-content h1 {
   font-family: var(--font-heading), sans-serif;
-  color: #fff5d0;
+  color: hsl(var(--block-accent-foreground));
   font-size: 3.5rem;
   line-height: 1.05;
   text-transform: uppercase;

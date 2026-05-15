@@ -56,7 +56,14 @@ type HeroSliderBlockProps = {
 }
 
 export const HeroSliderBlock: React.FC<HeroSliderBlockProps> = (props) => {
-  const { id, slides, showNavigation = true, loop = true, autoPlay = true, autoplayDelay = 5000 } = props
+  const {
+    id,
+    slides,
+    showNavigation = true,
+    loop = true,
+    autoPlay = true,
+    autoplayDelay = 5000,
+  } = props
 
   const slideList = Array.isArray(slides) && slides.length > 0 ? slides : []
 
@@ -68,7 +75,11 @@ export const HeroSliderBlock: React.FC<HeroSliderBlockProps> = (props) => {
   if (slideList.length === 0) return null
 
   return (
-    <div className="relative flex min-h-[80vh] items-center text-white" id={id ? `block-${id}` : undefined} data-theme="dark">
+    <div
+      className="relative flex min-h-[80vh] items-center text-white"
+      id={id ? `block-${id}` : undefined}
+      data-theme="dark"
+    >
       <Carousel
         className="w-full"
         opts={{
@@ -83,7 +94,7 @@ export const HeroSliderBlock: React.FC<HeroSliderBlockProps> = (props) => {
             <CarouselItem key={slide.id ?? index} className="relative min-h-[70vh] pl-0">
               <div className="relative flex min-h-[70vh] w-full items-center">
                 <div className="container relative z-10 mb-4 flex w-full flex-col items-center gap-8 pt-[12rem] lg:pt-0 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="hero-slider-content min-w-0 flex-shrink-0 text-center lg:flex-[1.2] lg:max-w-none lg:text-left [&_h1]:font-anton [&_h1]:text-[#FFF5D0] [&_h1]:text-[3.5rem] [&_h1]:leading-[1.05] [&_h1]:uppercase lg:[&_h1]:text-[7.5rem] [&_p]:font-inter [&_p]:font-bold [&_p]:text-2xl [&_p]:text-white">
+                  <div className="hero-slider-content min-w-0 flex-shrink-0 text-center lg:flex-[1.2] lg:max-w-none lg:text-left [&_h1]:font-anton [&_h1]:text-[hsl(var(--block-accent-foreground))] [&_h1]:text-[3.5rem] [&_h1]:leading-[1.05] [&_h1]:uppercase lg:[&_h1]:text-[7.5rem] [&_p]:font-inter [&_p]:font-bold [&_p]:text-2xl [&_p]:text-[hsl(var(--block-card-foreground))]">
                     {slide.richText ? (
                       <RichText
                         className="mb-6"
@@ -93,15 +104,21 @@ export const HeroSliderBlock: React.FC<HeroSliderBlockProps> = (props) => {
                       />
                     ) : null}
                     {Array.isArray(slide.links) && slide.links.length > 0 && (
-                      <ul className="hero-slider-buttons flex flex-wrap justify-center gap-4 [&_.hero-slider-btn-default]:rounded-2xl [&_.hero-slider-btn-default]:bg-[#FFF5D0] [&_.hero-slider-btn-default]:font-inter [&_.hero-slider-btn-default]:font-bold [&_.hero-slider-btn-default]:text-base [&_.hero-slider-btn-default]:text-[#F9600B] [&_.hero-slider-btn-outline]:rounded-2xl [&_.hero-slider-btn-outline]:border [&_.hero-slider-btn-outline]:border-[#FFF5D0] [&_.hero-slider-btn-outline]:bg-[#F9600B] [&_.hero-slider-btn-outline]:font-inter [&_.hero-slider-btn-outline]:font-bold [&_.hero-slider-btn-outline]:text-base [&_.hero-slider-btn-outline]:text-[#FFF5D0] lg:justify-start">
+                      <ul className="hero-slider-buttons flex flex-wrap justify-center gap-4 [&_.hero-slider-btn-default]:rounded-2xl [&_.hero-slider-btn-default]:bg-[hsl(var(--block-accent-foreground))] [&_.hero-slider-btn-default]:font-inter [&_.hero-slider-btn-default]:font-bold [&_.hero-slider-btn-default]:text-base [&_.hero-slider-btn-default]:text-[hsl(var(--block-accent))] [&_.hero-slider-btn-outline]:rounded-2xl [&_.hero-slider-btn-outline]:border [&_.hero-slider-btn-outline]:border-[hsl(var(--block-accent-foreground))] [&_.hero-slider-btn-outline]:bg-[hsl(var(--block-accent))] [&_.hero-slider-btn-outline]:font-inter [&_.hero-slider-btn-outline]:font-bold [&_.hero-slider-btn-outline]:text-base [&_.hero-slider-btn-outline]:text-[hsl(var(--block-accent-foreground))] lg:justify-start">
                         {slide.links.map(({ link }, i) => {
                           const linkObj = typeof link === 'object' && link !== null ? link : {}
-                          const isOutline = linkObj && typeof linkObj === 'object' && 'appearance' in linkObj && linkObj.appearance === 'outline'
+                          const isOutline =
+                            linkObj &&
+                            typeof linkObj === 'object' &&
+                            'appearance' in linkObj &&
+                            linkObj.appearance === 'outline'
                           return (
                             <li key={i}>
                               <CMSLink
                                 {...linkObj}
-                                className={isOutline ? 'hero-slider-btn-outline' : 'hero-slider-btn-default'}
+                                className={
+                                  isOutline ? 'hero-slider-btn-outline' : 'hero-slider-btn-default'
+                                }
                               />
                             </li>
                           )

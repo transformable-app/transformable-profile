@@ -53,20 +53,24 @@ export const TabsBlock: React.FC<TabsBlockProps> = (props) => {
               </h2>
             )}
             {highlightedHeading && (
-              <p className="text-4xl font-anton font-normal uppercase leading-[0.95] tracking-tight text-[#ff5a00] md:text-7xl">
+              <p className="text-4xl font-anton font-normal uppercase leading-[0.95] tracking-tight text-[hsl(var(--block-accent))] md:text-7xl">
                 {highlightedHeading}
               </p>
             )}
           </div>
         )}
 
-        <Tabs defaultValue={initialTab} orientation="vertical" className="grid gap-8 lg:grid-cols-[30rem_minmax(0,1fr)]">
+        <Tabs
+          defaultValue={initialTab}
+          orientation="vertical"
+          className="grid gap-8 lg:grid-cols-[30rem_minmax(0,1fr)]"
+        >
           <TabsList className="h-auto w-full flex-col gap-4 bg-transparent p-0">
             {tabItems.map((item) => (
               <TabsTrigger
                 key={item.id}
                 value={item.id}
-                className="group w-full items-start justify-start rounded-[2rem] px-8 py-7 text-left uppercase tracking-[0.08em] text-[#f2e8cd] data-[state=active]:bg-[#ff5a00] data-[state=inactive]:bg-[#221900] data-[state=active]:text-[#f2e8cd]"
+                className="group w-full items-start justify-start rounded-[2rem] px-8 py-7 text-left uppercase tracking-[0.08em] text-[hsl(var(--block-tab-foreground))] data-[state=active]:bg-[hsl(var(--block-tab-active))] data-[state=inactive]:bg-[hsl(var(--block-tab-inactive))] data-[state=active]:text-[hsl(var(--block-tab-foreground))]"
               >
                 <div className="w-full">
                   <div className="flex items-center gap-3 text-[1.75rem] font-semibold leading-none md:text-[2rem]">
@@ -75,7 +79,7 @@ export const TabsBlock: React.FC<TabsBlockProps> = (props) => {
                     <span>{item.title}</span>
                   </div>
                   {item.summary && (
-                    <p className="mt-3 hidden text-base normal-case tracking-normal text-[#f2e8cd] group-data-[state=active]:block">
+                    <p className="mt-3 hidden text-base normal-case tracking-normal text-[hsl(var(--block-tab-foreground))] group-data-[state=active]:block">
                       {item.summary}
                     </p>
                   )}
@@ -87,7 +91,9 @@ export const TabsBlock: React.FC<TabsBlockProps> = (props) => {
           <div>
             {tabItems.map((item) => (
               <TabsContent key={item.id} value={item.id} className="mt-0">
-                <div className="text-lg leading-relaxed md:text-2xl md:leading-[1.45]">{item.content}</div>
+                <div className="text-lg leading-relaxed md:text-2xl md:leading-[1.45]">
+                  {item.content}
+                </div>
               </TabsContent>
             ))}
           </div>

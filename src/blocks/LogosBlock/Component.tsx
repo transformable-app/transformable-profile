@@ -97,7 +97,7 @@ export const LogosBlock: React.FC<LogosBlockProps> = (props) => {
       {(subtitle || title) && (
         <header className="mb-10">
           {subtitle && (
-            <p className="font-inter text-base font-semibold text-[#F9600B] mb-2 uppercase">
+            <p className="font-inter text-base font-semibold text-[hsl(var(--block-accent))] mb-2 uppercase">
               {subtitle}
             </p>
           )}
@@ -119,7 +119,7 @@ export const LogosBlock: React.FC<LogosBlockProps> = (props) => {
                   {rest ? (
                     <>
                       <br />
-                      <span className="text-[#F9600B]">{rest}</span>
+                      <span className="text-[hsl(var(--block-accent))]">{rest}</span>
                     </>
                   ) : null}
                 </h2>

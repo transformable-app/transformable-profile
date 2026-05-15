@@ -8,9 +8,9 @@ import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { cn } from '@/utilities/ui'
 
 const ACCENT_COLORS: Record<string, string> = {
-  orange: 'bg-[#E85D04]',
-  teal: 'bg-[#0D9488]',
-  green: 'bg-[#4D7C0F]',
+  orange: 'bg-[hsl(var(--block-step-orange))]',
+  teal: 'bg-[hsl(var(--block-step-teal))]',
+  green: 'bg-[hsl(var(--block-step-green))]',
 }
 
 export const ProcessBlock: React.FC<ProcessBlockType> = (props) => {
@@ -24,7 +24,7 @@ export const ProcessBlock: React.FC<ProcessBlockType> = (props) => {
     <section className="my-16 container" id={id ? `block-${id}` : undefined}>
       <header className="mb-10">
         {subtitle && (
-          <p className="font-inter text-base font-semibold text-[#F9600B] mb-2 uppercase">
+          <p className="font-inter text-base font-semibold text-[hsl(var(--block-accent))] mb-2 uppercase">
             {subtitle}
           </p>
         )}
@@ -46,7 +46,7 @@ export const ProcessBlock: React.FC<ProcessBlockType> = (props) => {
                 {rest ? (
                   <>
                     <br />
-                    <span className="text-[#F9600B]">{rest}</span>
+                    <span className="text-[hsl(var(--block-accent))]">{rest}</span>
                   </>
                 ) : null}
               </h2>
@@ -91,18 +91,18 @@ export const ProcessBlock: React.FC<ProcessBlockType> = (props) => {
           const content = (
             <div className="relative z-10 flex flex-1 flex-row items-center justify-start gap-4 sm:gap-6 py-6 pl-3 pr-6 md:py-8 md:pl-4 md:pr-8 text-left">
               <span
-                className="text-5xl md:text-6xl font-medium text-white opacity-40 transition-opacity tabular-nums shrink-0 ml-6 mr-4 group-hover:opacity-80"
+                className="text-5xl md:text-6xl font-medium text-[hsl(var(--block-card-foreground))] opacity-40 transition-opacity tabular-nums shrink-0 ml-6 mr-4 group-hover:opacity-80"
                 style={{ fontFamily: 'var(--font-heading)' }}
                 aria-hidden
               >
                 {String(step.number).padStart(2, '0')}
               </span>
               <div className="min-w-0 flex-1 sm:flex-initial">
-                <h3 className="text-xl md:text-2xl font-bold text-white uppercase tracking-wide mb-2">
+                <h3 className="text-xl md:text-2xl font-bold text-[hsl(var(--block-card-foreground))] uppercase tracking-wide mb-2">
                   {step.title}
                 </h3>
                 {step.description && (
-                  <p className="text-white/95 text-sm md:text-base leading-relaxed">
+                  <p className="text-[hsl(var(--block-card-foreground)/0.95)] text-sm md:text-base leading-relaxed">
                     {step.description}
                   </p>
                 )}

@@ -49,7 +49,10 @@ function getRelationTo(searchDoc: Record<string, unknown>): RelationTo {
   return 'posts'
 }
 
-function getImageData(image: unknown, fallbackAlt: string): { imageUrl?: string; imageAlt?: string } {
+function getImageData(
+  image: unknown,
+  fallbackAlt: string,
+): { imageUrl?: string; imageAlt?: string } {
   if (!image || typeof image !== 'object') {
     return {}
   }
@@ -170,7 +173,7 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
                       )}
 
                       <span
-                        className="absolute top-3 right-3 w-10 h-10 rounded-full bg-orange-500 text-white flex items-center justify-center shadow-md transition-transform duration-200 group-hover:scale-105"
+                        className="absolute top-3 right-3 w-10 h-10 rounded-full bg-[hsl(var(--block-accent))] text-[hsl(var(--block-accent-foreground))] flex items-center justify-center shadow-md transition-transform duration-200 group-hover:scale-105"
                         aria-hidden
                       >
                         <svg
@@ -192,13 +195,12 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
 
                     <div
                       className={cn(
-                        'flex flex-1 flex-col border-2 border-[#F9600B]/30 bg-white p-6',
-                        'dark:bg-[#281d02] dark:border-[#3d3520]',
-                        'transition-colors duration-200 group-hover:border-[#F9600B]/60 dark:group-hover:border-[#F9600B]/50',
+                        'flex flex-1 flex-col border-2 border-[hsl(var(--block-border)/0.3)] bg-[hsl(var(--block-surface))] p-6 text-[hsl(var(--block-surface-foreground))]',
+                        'transition-colors duration-200 group-hover:border-[hsl(var(--block-accent)/0.6)]',
                       )}
                     >
                       {card.title && (
-                        <h3 className="text-lg font-bold uppercase tracking-wide text-[#F9600B] mb-2">
+                        <h3 className="text-lg font-bold uppercase tracking-wide text-[hsl(var(--block-accent))] mb-2">
                           {card.title}
                         </h3>
                       )}

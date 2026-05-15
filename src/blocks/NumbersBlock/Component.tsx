@@ -80,7 +80,7 @@ export const NumbersBlock: React.FC<NumbersBlockProps> = async (props) => {
                   {rest ? (
                     <>
                       <br />
-                      <span className="text-[#FFF5D0]">{rest}</span>
+                      <span className="text-[hsl(var(--block-accent-foreground))]">{rest}</span>
                     </>
                   ) : null}
                 </h2>

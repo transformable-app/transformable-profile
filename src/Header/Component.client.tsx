@@ -32,12 +32,9 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
   }, [headerTheme])
 
   return (
-    <header
-      className="w-full text-white relative z-20"
-      {...(theme ? { 'data-theme': theme } : {})}
-    >
-      <div className="w-full bg-[#fe8735]">
-        <div className="container py-8 flex flex-col md:flex-row md:justify-between items-center gap-4 text-white [&_.text-foreground]:text-white">
+    <header className="w-full text-white relative z-20" {...(theme ? { 'data-theme': theme } : {})}>
+      <div className="w-full bg-[hsl(var(--header-background))] text-[hsl(var(--header-foreground))]">
+        <div className="container py-8 flex flex-col md:flex-row md:justify-between items-center gap-4 [&_.text-foreground]:text-[hsl(var(--header-foreground))]">
           <Link href="/" className="flex justify-center md:justify-start">
             {data?.logo && typeof data.logo === 'object' ? (
               <Media
@@ -54,14 +51,14 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
             <div className="flex items-center gap-4 flex-shrink-0">
               <Link href="/search" title="Search">
                 <span className="sr-only">Search</span>
-                <SearchIcon className="w-5 h-5 text-white" />
+                <SearchIcon className="w-5 h-5 text-[hsl(var(--header-foreground))]" />
               </Link>
               <ThemeSelector />
             </div>
           </div>
         </div>
       </div>
-      <div className="w-full h-2.5 bg-[#fe8735]/80" aria-hidden />
+      <div className="w-full h-2.5 bg-[hsl(var(--header-accent)/0.8)]" aria-hidden />
     </header>
   )
 }

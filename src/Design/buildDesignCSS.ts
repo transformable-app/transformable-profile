@@ -21,6 +21,24 @@ const lightColorTokens: ColorToken[] = [
   { cssName: 'border', fieldName: 'border' },
   { cssName: 'input', fieldName: 'input' },
   { cssName: 'ring', fieldName: 'ring' },
+  { cssName: 'header-background', fieldName: 'headerBackground' },
+  { cssName: 'header-foreground', fieldName: 'headerForeground' },
+  { cssName: 'header-link', fieldName: 'headerLink' },
+  { cssName: 'header-link-hover', fieldName: 'headerLinkHover' },
+  { cssName: 'header-accent', fieldName: 'headerAccent' },
+  { cssName: 'block-surface', fieldName: 'blockSurface' },
+  { cssName: 'block-surface-foreground', fieldName: 'blockSurfaceForeground' },
+  { cssName: 'block-card-background', fieldName: 'blockCardBackground' },
+  { cssName: 'block-card-foreground', fieldName: 'blockCardForeground' },
+  { cssName: 'block-accent', fieldName: 'blockAccent' },
+  { cssName: 'block-accent-foreground', fieldName: 'blockAccentForeground' },
+  { cssName: 'block-border', fieldName: 'blockBorder' },
+  { cssName: 'block-tab-active', fieldName: 'blockTabActive' },
+  { cssName: 'block-tab-inactive', fieldName: 'blockTabInactive' },
+  { cssName: 'block-tab-foreground', fieldName: 'blockTabForeground' },
+  { cssName: 'block-step-orange', fieldName: 'blockStepOrange' },
+  { cssName: 'block-step-teal', fieldName: 'blockStepTeal' },
+  { cssName: 'block-step-green', fieldName: 'blockStepGreen' },
 ]
 
 const darkColorTokens: ColorToken[] = [
@@ -39,6 +57,9 @@ const darkColorTokens: ColorToken[] = [
   { cssName: 'border', fieldName: 'darkBorder' },
   { cssName: 'input', fieldName: 'darkInput' },
   { cssName: 'ring', fieldName: 'darkRing' },
+  { cssName: 'block-surface', fieldName: 'darkBlockSurface' },
+  { cssName: 'block-surface-foreground', fieldName: 'darkBlockSurfaceForeground' },
+  { cssName: 'block-border', fieldName: 'darkBlockBorder' },
 ]
 
 const fontStacks = {
@@ -47,8 +68,16 @@ const fontStacks = {
     'var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
   geistSans: 'var(--font-geist-sans), Arial, Helvetica, sans-serif',
   inter: 'var(--font-inter), Arial, Helvetica, sans-serif',
+  roboto: 'var(--font-roboto), Arial, Helvetica, sans-serif',
   systemSans: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
   systemSerif: 'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
+  arial: 'Arial, Helvetica, sans-serif',
+  helvetica: 'Helvetica, Arial, sans-serif',
+  verdana: 'Verdana, Geneva, sans-serif',
+  trebuchet: '"Trebuchet MS", Arial, sans-serif',
+  georgia: 'Georgia, Cambria, "Times New Roman", Times, serif',
+  timesNewRoman: '"Times New Roman", Times, serif',
+  courierNew: '"Courier New", Courier, monospace',
 } as const
 
 type FontKey = keyof typeof fontStacks

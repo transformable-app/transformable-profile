@@ -64,7 +64,7 @@ export const ContentTestimonials: React.FC<ContentTestimonialsProps> = ({
   return (
     <section
       className={cn(
-        'relative overflow-hidden rounded-[28px] bg-[#f97316] px-6 py-10 text-white md:px-12 md:py-14',
+        'relative overflow-hidden rounded-[28px] bg-[hsl(var(--block-accent))] px-6 py-10 text-[hsl(var(--block-accent-foreground))] md:px-12 md:py-14',
         squareBottom && 'rounded-b-none',
         className,
       )}

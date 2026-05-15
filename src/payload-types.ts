@@ -4630,9 +4630,144 @@ export interface Design {
    * Hex colors are converted to the HSL triplets used by the frontend theme.
    */
   darkRing?: string | null;
-  bodyFont?: ('geistSans' | 'inter' | 'anton' | 'geistMono' | 'systemSans' | 'systemSerif') | null;
-  headingFont?: ('geistSans' | 'inter' | 'anton' | 'geistMono' | 'systemSans' | 'systemSerif') | null;
-  accentFont?: ('geistSans' | 'inter' | 'anton' | 'geistMono' | 'systemSans' | 'systemSerif') | null;
+  bodyFont?:
+    | (
+        | 'geistSans'
+        | 'inter'
+        | 'roboto'
+        | 'anton'
+        | 'geistMono'
+        | 'systemSans'
+        | 'systemSerif'
+        | 'arial'
+        | 'helvetica'
+        | 'verdana'
+        | 'trebuchet'
+        | 'georgia'
+        | 'timesNewRoman'
+        | 'courierNew'
+      )
+    | null;
+  headingFont?:
+    | (
+        | 'geistSans'
+        | 'inter'
+        | 'roboto'
+        | 'anton'
+        | 'geistMono'
+        | 'systemSans'
+        | 'systemSerif'
+        | 'arial'
+        | 'helvetica'
+        | 'verdana'
+        | 'trebuchet'
+        | 'georgia'
+        | 'timesNewRoman'
+        | 'courierNew'
+      )
+    | null;
+  accentFont?:
+    | (
+        | 'geistSans'
+        | 'inter'
+        | 'roboto'
+        | 'anton'
+        | 'geistMono'
+        | 'systemSans'
+        | 'systemSerif'
+        | 'arial'
+        | 'helvetica'
+        | 'verdana'
+        | 'trebuchet'
+        | 'georgia'
+        | 'timesNewRoman'
+        | 'courierNew'
+      )
+    | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  headerBackground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  headerForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  headerLink?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  headerLinkHover?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  headerAccent?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  blockSurface?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  blockSurfaceForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  blockCardBackground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  blockCardForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  blockAccent?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  blockAccentForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  blockBorder?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  blockTabActive?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  blockTabInactive?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  blockTabForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  blockStepOrange?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  blockStepTeal?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  blockStepGreen?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkBlockSurface?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkBlockSurfaceForeground?: string | null;
+  /**
+   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   */
+  darkBlockBorder?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -4988,6 +5123,27 @@ export interface DesignSelect<T extends boolean = true> {
   bodyFont?: T;
   headingFont?: T;
   accentFont?: T;
+  headerBackground?: T;
+  headerForeground?: T;
+  headerLink?: T;
+  headerLinkHover?: T;
+  headerAccent?: T;
+  blockSurface?: T;
+  blockSurfaceForeground?: T;
+  blockCardBackground?: T;
+  blockCardForeground?: T;
+  blockAccent?: T;
+  blockAccentForeground?: T;
+  blockBorder?: T;
+  blockTabActive?: T;
+  blockTabInactive?: T;
+  blockTabForeground?: T;
+  blockStepOrange?: T;
+  blockStepTeal?: T;
+  blockStepGreen?: T;
+  darkBlockSurface?: T;
+  darkBlockSurfaceForeground?: T;
+  darkBlockBorder?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

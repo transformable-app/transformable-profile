@@ -22,7 +22,7 @@ export default async function AccountPage() {
   }
 
   return (
-    <div className="border border-[#c8b38a] p-8 rounded-lg bg-[#EFDDB7] text-[#271d02]">
+    <div className="border border-[hsl(var(--block-border))] p-8 rounded-lg bg-[hsl(var(--block-surface))] text-[hsl(var(--block-surface-foreground))]">
       <h1 className="text-3xl font-medium mb-8">Account settings</h1>
       <AccountForm />
     </div>

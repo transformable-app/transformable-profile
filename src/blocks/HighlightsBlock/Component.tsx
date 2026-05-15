@@ -59,7 +59,7 @@ export async function HighlightsBlock(props: HighlightsBlockType) {
   return (
     <section className="my-16 container" id={id ? `block-${id}` : undefined}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 rounded-[2rem] bg-[#EFDDB7] p-8 md:p-10 lg:py-12 lg:pr-12 lg:pl-8">
+        <div className="lg:col-span-6 rounded-[2rem] bg-[hsl(var(--block-surface))] p-8 text-[hsl(var(--block-surface-foreground))] md:p-10 lg:py-12 lg:pr-12 lg:pl-8">
           <h2
             className="uppercase leading-none"
             style={{
@@ -68,18 +68,18 @@ export async function HighlightsBlock(props: HighlightsBlockType) {
               fontSize: 'clamp(3rem, 7vw, 120px)',
             }}
           >
-            <span className="block text-[#1E1A0F]">{titleTop}</span>
-            <span className="block text-[#F9600B]">{titleBottom}</span>
+            <span className="block text-[hsl(var(--block-surface-foreground))]">{titleTop}</span>
+            <span className="block text-[hsl(var(--block-accent))]">{titleBottom}</span>
           </h2>
 
           {details && details.length > 0 && (
             <div className="mt-10 space-y-5">
               {details.map((item, index) => (
                 <div key={item.id || index}>
-                  <p className="text-[#F9600B] text-sm md:text-base font-semibold uppercase tracking-wide">
+                  <p className="text-[hsl(var(--block-accent))] text-sm md:text-base font-semibold uppercase tracking-wide">
                     {item.label}
                   </p>
-                  <p className="text-[#1E1A0F] mt-1 text-3xl md:text-5xl font-semibold uppercase leading-tight tracking-wide">
+                  <p className="text-[hsl(var(--block-surface-foreground))] mt-1 text-3xl md:text-5xl font-semibold uppercase leading-tight tracking-wide">
                     {item.value}
                   </p>
                 </div>
@@ -92,7 +92,7 @@ export async function HighlightsBlock(props: HighlightsBlockType) {
           {cardsWithMedia.map(({ card, backgroundUrl }, index) => (
             <article
               key={card.id || index}
-              className="relative rounded-[1.75rem] bg-[#F9600B] text-white p-6 md:p-8 flex flex-col min-h-[220px] overflow-hidden"
+              className="relative rounded-[1.75rem] bg-[hsl(var(--block-card-background))] text-[hsl(var(--block-card-foreground))] p-6 md:p-8 flex flex-col min-h-[220px] overflow-hidden"
             >
               {backgroundUrl && (
                 <div className="absolute inset-0 z-0">
