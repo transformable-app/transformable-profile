@@ -47,6 +47,13 @@ const getRelationID = (value: unknown): string | null => {
 
 const toErrorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err))
 
+const getPagePath = (page: Pick<Page, 'slug'>): string | null => {
+  const slug = getString(page.slug)
+  if (!slug) return null
+
+  return slug === 'home' ? '/' : `/${slug}`
+}
+
 const extensionByContentType: Record<string, string> = {
   'image/gif': 'gif',
   'image/jpeg': 'jpg',
@@ -277,11 +284,11 @@ const syncLinkedPageBlocks = async ({
   profile: Record<string, unknown>
   rawProfile: BusinessProfileSyncData
   req: PayloadRequest
-}) => {
+}): Promise<string | null> => {
   const pageID = getRelationID(profile.page)
   const profileID = getRelationID(profile.id)
 
-  if (!pageID || !profileID) return
+  if (!pageID || !profileID) return null
 
   const page = await req.payload.findByID({
     collection: 'pages',
@@ -307,6 +314,10 @@ const syncLinkedPageBlocks = async ({
 
   await req.payload.update({
     collection: 'pages',
+    context: {
+      ...req.context,
+      disableRevalidate: true,
+    },
     data: {
       _status: 'published',
       layout: nextLayout,
@@ -316,6 +327,8 @@ const syncLinkedPageBlocks = async ({
     overrideAccess: true,
     req,
   })
+
+  return getPagePath(page)
 }
 
 export const syncBusinessProfiles = async ({ req }: { req: PayloadRequest }) => {
@@ -324,6 +337,7 @@ export const syncBusinessProfiles = async ({ req }: { req: PayloadRequest }) => 
 
   if (!enabled) {
     return {
+      revalidatePaths: [],
       reason: 'BUSINESS_PROFILE_SYNC_ENABLED is not true',
       skipped: true,
     }
@@ -349,6 +363,7 @@ export const syncBusinessProfiles = async ({ req }: { req: PayloadRequest }) => 
   })
 
   let failed = 0
+  const revalidatePaths = new Set<string>()
   let succeeded = 0
 
   for (const profile of profiles.docs) {
@@ -415,11 +430,12 @@ export const syncBusinessProfiles = async ({ req }: { req: PayloadRequest }) => 
         req,
       })
 
-      await syncLinkedPageBlocks({
+      const pagePath = await syncLinkedPageBlocks({
         profile: profile as unknown as Record<string, unknown>,
         rawProfile: resultWithMedia,
         req,
       })
+      if (pagePath) revalidatePaths.add(pagePath)
 
       await req.payload.update({
         collection: 'business-profiles',
@@ -460,6 +476,7 @@ export const syncBusinessProfiles = async ({ req }: { req: PayloadRequest }) => 
   return {
     candidates: profiles.docs.length,
     failed,
+    revalidatePaths: Array.from(revalidatePaths),
     succeeded,
   }
 }

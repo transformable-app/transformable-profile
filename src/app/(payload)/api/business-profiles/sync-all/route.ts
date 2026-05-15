@@ -17,9 +17,18 @@ export async function POST(): Promise<Response> {
   const req = await createLocalReq({ user }, payload)
   const result = await syncBusinessProfiles({ req })
 
+  if ('revalidatePaths' in result && Array.isArray(result.revalidatePaths)) {
+    for (const path of result.revalidatePaths) {
+      if (typeof path === 'string' && path.startsWith('/')) {
+        revalidatePath(path)
+      }
+    }
+  }
+
   if ('succeeded' in result && typeof result.succeeded === 'number' && result.succeeded > 0) {
     revalidatePath('/posts')
     revalidateTag('posts-sitemap', 'max')
+    revalidateTag('pages-sitemap', 'max')
   }
 
   return Response.json({
