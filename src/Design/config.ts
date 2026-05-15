@@ -32,20 +32,20 @@ const colorField = (name: string, label: string, defaultValue: string) => ({
 })
 
 const fontOptions = [
+  { label: 'Anton', value: 'anton' },
+  { label: 'Arial', value: 'arial' },
+  { label: 'Courier New', value: 'courierNew' },
+  { label: 'Geist Mono', value: 'geistMono' },
   { label: 'Geist Sans', value: 'geistSans' },
+  { label: 'Georgia', value: 'georgia' },
+  { label: 'Helvetica', value: 'helvetica' },
   { label: 'Inter', value: 'inter' },
   { label: 'Roboto', value: 'roboto' },
-  { label: 'Anton', value: 'anton' },
-  { label: 'Geist Mono', value: 'geistMono' },
   { label: 'System sans', value: 'systemSans' },
   { label: 'System serif', value: 'systemSerif' },
-  { label: 'Arial', value: 'arial' },
-  { label: 'Helvetica', value: 'helvetica' },
-  { label: 'Verdana', value: 'verdana' },
-  { label: 'Trebuchet MS', value: 'trebuchet' },
-  { label: 'Georgia', value: 'georgia' },
   { label: 'Times New Roman', value: 'timesNewRoman' },
-  { label: 'Courier New', value: 'courierNew' },
+  { label: 'Trebuchet MS', value: 'trebuchet' },
+  { label: 'Verdana', value: 'verdana' },
 ]
 
 export const Design: GlobalConfig = {
