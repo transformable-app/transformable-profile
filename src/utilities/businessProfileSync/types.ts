@@ -14,6 +14,7 @@ export type BusinessProfileSyncOverrides = {
   maxPhotosPerProfile?: number
   maxProfilesPerRun?: number
   maxReviewsPerProfile?: number
+  scrapeRequestDelayMs?: number
 }
 
 export type BusinessProfileMenu = {

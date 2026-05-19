@@ -25,7 +25,10 @@ import {
   buildGoogleMapsPlaceUrl,
   resolveGooglePlaceIdForBusinessProfile,
 } from '@/utilities/businessProfileSync/resolveGooglePlaceId'
-import { parseBusinessProfileSyncEnabled } from '@/utilities/businessProfileSync/env'
+import {
+  parseBusinessProfileScrapeRequestDelayMs,
+  parseBusinessProfileSyncEnabled,
+} from '@/utilities/businessProfileSync/env'
 import { syncBusinessProfilesTask } from '@/jobs/syncBusinessProfiles'
 
 const fixturePath = resolve(process.cwd(), 'docs/google-business-profile-example.html')
@@ -44,6 +47,17 @@ describe('business profile sync env', () => {
     expect(parseBusinessProfileSyncEnabled('false')).toBe(false)
     expect(parseBusinessProfileSyncEnabled('0')).toBe(false)
     expect(parseBusinessProfileSyncEnabled('no')).toBe(false)
+  })
+
+  it('normalizes scrape request delay overrides', () => {
+    expect(parseBusinessProfileScrapeRequestDelayMs('30000')).toBe(30000)
+    expect(parseBusinessProfileScrapeRequestDelayMs(1500.4)).toBe(1500)
+    expect(parseBusinessProfileScrapeRequestDelayMs('0')).toBe(0)
+    expect(parseBusinessProfileScrapeRequestDelayMs('-500')).toBe(0)
+
+    expect(parseBusinessProfileScrapeRequestDelayMs('')).toBeUndefined()
+    expect(parseBusinessProfileScrapeRequestDelayMs('abc')).toBeUndefined()
+    expect(parseBusinessProfileScrapeRequestDelayMs(undefined)).toBeUndefined()
   })
 
   it('does not queue scheduled sync jobs when sync is disabled by env', async () => {

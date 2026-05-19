@@ -186,6 +186,7 @@ Set these only when profile syncing should run:
 - `FIRECRAWL_API_KEY` and optionally `FIRECRAWL_BASE_URL` for Firecrawl profile scraping.
 - `BUSINESS_PROFILE_FETCH_TRANSPORT=firecrawl` or `direct`.
 - `BUSINESS_PROFILE_GOOGLE_COOKIE` when Google Maps scraping needs a cookie header.
+- `BUSINESS_PROFILE_SCRAPE_REQUEST_DELAY_MS` to space Firecrawl scrape requests. Defaults to `30000`.
 - `BUSINESS_PROFILE_MEDIA_IMPORT_TIMEOUT_MS` to tune photo import timeouts.
 
 ## Production

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
+import { getBusinessProfileScrapeRequestDelayMsFromEnv } from './env'
 import type { BusinessProfileFetchResult } from './types'
 
 type FirecrawlResponse = {
@@ -17,6 +18,9 @@ const DEFAULT_FIRECRAWL_TIMEOUT_MS = 60_000
 const FIRECRAWL_CLIENT_TIMEOUT_BUFFER_MS = 10_000
 const MAX_FIRECRAWL_TIMEOUT_MS = 15 * 60 * 1000
 const RAW_HTML_LOG_DIR = join(process.cwd(), 'docs', 'business-profile-firecrawl')
+
+let nextScrapeRequestAt = 0
+let scrapeRequestDelayQueue = Promise.resolve()
 
 const getFirecrawlScrapeUrl = (): string | null => {
   const baseURL = process.env.FIRECRAWL_BASE_URL?.trim()
@@ -38,6 +42,33 @@ const getFirecrawlTimeoutMsFromEnv = (): number => {
   const ms = Number(raw)
 
   return normalizeFirecrawlTimeoutMs(ms) ?? DEFAULT_FIRECRAWL_TIMEOUT_MS
+}
+
+const normalizeScrapeRequestDelayMs = (value: unknown): number | undefined => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined
+
+  return Math.max(0, Math.round(value))
+}
+
+const sleep = (delayMs: number): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, delayMs)
+  })
+
+const waitForScrapeRequestSlot = async (delayMs: number): Promise<void> => {
+  const previousQueue = scrapeRequestDelayQueue
+
+  scrapeRequestDelayQueue = previousQueue.then(async () => {
+    const waitMs = Math.max(0, nextScrapeRequestAt - Date.now())
+
+    if (waitMs > 0) {
+      await sleep(waitMs)
+    }
+
+    nextScrapeRequestAt = Date.now() + delayMs
+  })
+
+  return scrapeRequestDelayQueue
 }
 
 const getFirecrawlLogSlug = (url: string): string => {
@@ -207,6 +238,7 @@ export const fetchViaFirecrawl = async (
   overrides?: {
     googleCookie?: string
     logRawHtml?: boolean
+    requestDelayMs?: number
     timeoutMs?: number
   },
 ): Promise<BusinessProfileFetchResult> => {
@@ -215,10 +247,15 @@ export const fetchViaFirecrawl = async (
   const googleCookie = overrides?.googleCookie ?? process.env.BUSINESS_PROFILE_GOOGLE_COOKIE?.trim()
   const timeout =
     normalizeFirecrawlTimeoutMs(overrides?.timeoutMs) ?? getFirecrawlTimeoutMsFromEnv()
+  const requestDelay =
+    normalizeScrapeRequestDelayMs(overrides?.requestDelayMs) ??
+    getBusinessProfileScrapeRequestDelayMsFromEnv()
 
   if (!scrapeURL || !apiKey) {
     throw new Error('Firecrawl is not configured')
   }
+
+  await waitForScrapeRequestSlot(requestDelay)
 
   const response = await fetch(scrapeURL, {
     body: JSON.stringify({

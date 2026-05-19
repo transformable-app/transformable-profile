@@ -85,6 +85,16 @@ export const Admin: GlobalConfig = {
               },
             },
             {
+              name: 'scrapeRequestDelayMs',
+              label: 'Scrape request delay override (ms)',
+              type: 'number',
+              min: 0,
+              admin: {
+                description:
+                  'Delay between Firecrawl scrape request starts. Leave empty to use BUSINESS_PROFILE_SCRAPE_REQUEST_DELAY_MS or the 30000 ms default.',
+              },
+            },
+            {
               name: 'logRawHtmlOverride',
               label: 'Log raw Firecrawl HTML',
               type: 'select',

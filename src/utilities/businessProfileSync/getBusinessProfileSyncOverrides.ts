@@ -12,6 +12,7 @@ type AdminSettingsWithBusinessProfileSync = {
     maxPhotosPerProfile?: number | null
     maxProfilesPerRun?: number | null
     maxReviewsPerProfile?: number | null
+    scrapeRequestDelayMs?: number | null
   }
 }
 
@@ -64,5 +65,6 @@ export const getBusinessProfileSyncOverrides = async (
     maxPhotosPerProfile: toOptionalFiniteNumber(settings?.maxPhotosPerProfile),
     maxProfilesPerRun: toOptionalFiniteNumber(settings?.maxProfilesPerRun),
     maxReviewsPerProfile: toOptionalFiniteNumber(settings?.maxReviewsPerProfile),
+    scrapeRequestDelayMs: toOptionalFiniteNumber(settings?.scrapeRequestDelayMs),
   }
 }
