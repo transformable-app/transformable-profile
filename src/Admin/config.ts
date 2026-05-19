@@ -74,17 +74,6 @@ export const Admin: GlobalConfig = {
               },
             },
             {
-              name: 'firecrawlWaitForMs',
-              label: 'Firecrawl waitFor override (ms)',
-              type: 'number',
-              min: 0,
-              max: 30000,
-              admin: {
-                description:
-                  'How long Firecrawl should wait for Google Maps profile content to hydrate before returning HTML.',
-              },
-            },
-            {
               name: 'firecrawlTimeoutMs',
               label: 'Firecrawl scrape timeout override (ms)',
               type: 'number',

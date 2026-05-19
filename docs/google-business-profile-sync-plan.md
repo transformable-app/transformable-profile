@@ -107,7 +107,6 @@ Use Firecrawl as the default transport because Google Maps profile pages depend 
 - `FIRECRAWL_BASE_URL`
 - `FIRECRAWL_API_KEY`
 - `BUSINESS_PROFILE_GOOGLE_COOKIE`
-- `BUSINESS_PROFILE_FIRECRAWL_WAIT_FOR_MS`
 - region/language settings such as US and `en-US`
 
 The parser should return raw extracted data. A separate normalizer should convert that into a stable project-owned shape:

@@ -4413,10 +4413,6 @@ export interface AdminSetting {
      */
     googleCookie?: string | null;
     /**
-     * How long Firecrawl should wait for Google Maps profile content to hydrate before returning HTML.
-     */
-    firecrawlWaitForMs?: number | null;
-    /**
      * How long Firecrawl may spend scraping before abandoning the request. Leave empty to use BUSINESS_PROFILE_FIRECRAWL_TIMEOUT_MS or the default.
      */
     firecrawlTimeoutMs?: number | null;
@@ -5064,7 +5060,6 @@ export interface AdminSettingsSelect<T extends boolean = true> {
         enabledOverride?: T;
         fetchTransportOverride?: T;
         googleCookie?: T;
-        firecrawlWaitForMs?: T;
         firecrawlTimeoutMs?: T;
         logRawHtmlOverride?: T;
         maxProfilesPerRun?: T;

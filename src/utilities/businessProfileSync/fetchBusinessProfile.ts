@@ -28,14 +28,12 @@ const fetchStructuredMapProfile = async ({
   logRawHtml,
   name,
   timeoutMs,
-  waitForMs,
 }: {
   address?: string
   googleCookie?: string
   logRawHtml?: boolean
   name?: string
   timeoutMs?: number
-  waitForMs?: number
 }): Promise<Partial<BusinessProfileSyncData> | undefined> => {
   if (!name) return undefined
 
@@ -44,7 +42,6 @@ const fetchStructuredMapProfile = async ({
       googleCookie,
       logRawHtml,
       timeoutMs,
-      waitForMs,
     })
 
     return parseBusinessProfilePayload(result.rawText)
@@ -254,7 +251,6 @@ export const fetchBusinessProfile = async ({
     googleCookie: overrides.googleCookie,
     logRawHtml: overrides.logRawHtml,
     timeoutMs: overrides.firecrawlTimeoutMs,
-    waitForMs: overrides.firecrawlWaitForMs,
   })
 
   const normalized = normalizeBusinessProfile({
@@ -270,7 +266,6 @@ export const fetchBusinessProfile = async ({
     // Prefer known profile name; parser-derived names can degrade to generic labels like "Menu".
     name: fallbackName || normalized.identity?.name,
     timeoutMs: overrides.firecrawlTimeoutMs,
-    waitForMs: overrides.firecrawlWaitForMs,
   })
   const merged = mergeStructuredProfile({
     fallbackName,

@@ -14,7 +14,6 @@ type FirecrawlResponse = {
 }
 
 const DEFAULT_FIRECRAWL_TIMEOUT_MS = 60_000
-const DEFAULT_FIRECRAWL_WAIT_FOR_MS = 3000
 const FIRECRAWL_CLIENT_TIMEOUT_BUFFER_MS = 10_000
 const MAX_FIRECRAWL_TIMEOUT_MS = 15 * 60 * 1000
 const RAW_HTML_LOG_DIR = join(process.cwd(), 'docs', 'business-profile-firecrawl')
@@ -24,16 +23,6 @@ const getFirecrawlScrapeUrl = (): string | null => {
   if (!baseURL) return null
 
   return new URL('/v2/scrape', baseURL.endsWith('/') ? baseURL : `${baseURL}/`).toString()
-}
-
-const getFirecrawlWaitForMsFromEnv = (): number => {
-  const raw = process.env.BUSINESS_PROFILE_FIRECRAWL_WAIT_FOR_MS?.trim()
-  if (!raw) return DEFAULT_FIRECRAWL_WAIT_FOR_MS
-
-  const ms = Number(raw)
-  if (!Number.isFinite(ms)) return DEFAULT_FIRECRAWL_WAIT_FOR_MS
-
-  return Math.max(0, Math.min(30_000, Math.round(ms)))
 }
 
 const normalizeFirecrawlTimeoutMs = (value: unknown): number | undefined => {
@@ -219,7 +208,6 @@ export const fetchViaFirecrawl = async (
     googleCookie?: string
     logRawHtml?: boolean
     timeoutMs?: number
-    waitForMs?: number
   },
 ): Promise<BusinessProfileFetchResult> => {
   const scrapeURL = getFirecrawlScrapeUrl()
@@ -227,7 +215,6 @@ export const fetchViaFirecrawl = async (
   const googleCookie = overrides?.googleCookie ?? process.env.BUSINESS_PROFILE_GOOGLE_COOKIE?.trim()
   const timeout =
     normalizeFirecrawlTimeoutMs(overrides?.timeoutMs) ?? getFirecrawlTimeoutMsFromEnv()
-  const waitFor = overrides?.waitForMs ?? getFirecrawlWaitForMsFromEnv()
 
   if (!scrapeURL || !apiKey) {
     throw new Error('Firecrawl is not configured')
@@ -245,7 +232,6 @@ export const fetchViaFirecrawl = async (
       storeInCache: false,
       timeout,
       url,
-      waitFor,
     }),
     headers: {
       Authorization: `Bearer ${apiKey}`,
