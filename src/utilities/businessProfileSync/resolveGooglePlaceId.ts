@@ -56,7 +56,7 @@ export const buildGoogleMapsSearchUrl = ({
   )
 
   return [
-    'https://www.google.de/search?',
+    'https://www.google.com/search?',
     'tbm=map',
     'tch=1',
     'hl=en',
