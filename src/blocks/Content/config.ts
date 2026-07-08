@@ -8,6 +8,8 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
+import { contentLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
 import { link } from '@/fields/link'
 
 const columnFields: Field[] = [
@@ -77,5 +79,6 @@ export const Content: Block = {
       },
       fields: columnFields,
     },
+    ...blockPresentationFields(contentLayoutOptions),
   ],
 }

@@ -1,11 +1,21 @@
 import React from 'react'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
-import { cn } from '@/utilities/ui'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { ContentFeatures, type ContentFeatureItem } from '@/components/Content/ContentFeatures'
 import RichText from '@/components/RichText'
+import {
+  getBlockColumns,
+  getBlockVariant,
+  type BlockLayoutSettingsInput, type BlockPresentationProps,
+} from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type FeaturesBlockProps = {
+  appearance?: BlockAppearanceInput | null
+  blockType?: 'features'
+  columns?: string | number
+  disableInnerContainer?: boolean
   id?: string
   items?: Array<{
     id?: string
@@ -14,13 +24,13 @@ type FeaturesBlockProps = {
     icon?: string
   }>
   layout?: 'grid' | 'list'
-  columns?: string | number
+  layoutSettings?: BlockLayoutSettingsInput | null
   width?: 'content' | 'full'
-  blockType?: 'features'
 }
 
 export const FeaturesBlock: React.FC<FeaturesBlockProps> = (props) => {
-  const { id, items, layout, columns, width = 'content' } = props
+  const { disableInnerContainer, id, items, layoutSettings } = props
+  const layout = getBlockVariant(props as BlockPresentationProps, 'grid') as 'grid' | 'list'
 
   if (!items || items.length === 0) {
     return null
@@ -39,13 +49,17 @@ export const FeaturesBlock: React.FC<FeaturesBlockProps> = (props) => {
     return null
   }
 
-  const columnsNum = typeof columns === 'string' ? parseInt(columns, 10) : columns || 3
+  const columnsNum = parseInt(getBlockColumns(props as BlockPresentationProps), 10)
   const validColumns = (columnsNum >= 2 && columnsNum <= 4 ? columnsNum : 3) as 2 | 3 | 4
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <ContentFeatures items={featureItems} layout={layout} columns={validColumns} />
-    </div>
+    </BlockContentWrapper>
   )
 }
 

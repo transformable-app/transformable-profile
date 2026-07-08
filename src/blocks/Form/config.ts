@@ -8,6 +8,9 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
+import { formLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 export const FormBlock: Block = {
   slug: 'formBlock',
   interfaceName: 'FormBlock',
@@ -42,6 +45,7 @@ export const FormBlock: Block = {
       }),
       label: 'Intro Content',
     },
+    ...blockPresentationFields(formLayoutOptions),
   ],
   graphQL: {
     singularName: 'FormBlock',

@@ -1,11 +1,22 @@
 import React from 'react'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
-import { cn } from '@/utilities/ui'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { ContentCardGrid, type ContentCardGridItem } from '@/components/Content/ContentCardGrid'
 import RichText from '@/components/RichText'
+import {
+  getBlockColumns,
+  getBlockGap,
+  type BlockLayoutSettingsInput, type BlockPresentationProps,
+} from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type CardGridBlockProps = {
+  appearance?: BlockAppearanceInput | null
+  blockType?: 'cardGrid'
+  columns?: string | number
+  disableInnerContainer?: boolean
+  gap?: 'sm' | 'md' | 'lg'
   id?: string
   items?: Array<{
     id?: string
@@ -15,14 +26,13 @@ type CardGridBlockProps = {
     image?: string | { url?: string }
     footer?: string
   }>
-  columns?: string | number
-  gap?: 'sm' | 'md' | 'lg'
+  layoutSettings?: BlockLayoutSettingsInput | null
   width?: 'content' | 'full'
-  blockType?: 'cardGrid'
 }
 
 export const CardGridBlock: React.FC<CardGridBlockProps> = (props) => {
-  const { id, items, columns, gap, width = 'content' } = props
+  const { disableInnerContainer, id, items, layoutSettings } = props
+  const gap = getBlockGap(props as BlockPresentationProps)
 
   if (!items || items.length === 0) {
     return null
@@ -40,13 +50,16 @@ export const CardGridBlock: React.FC<CardGridBlockProps> = (props) => {
     footer: typeof item.footer === 'string' ? item.footer : undefined,
   }))
 
-  const columnsNum = typeof columns === 'string' ? parseInt(columns, 10) : columns || 3
+  const columnsNum = parseInt(getBlockColumns(props as BlockPresentationProps), 10)
   const validColumns = (columnsNum >= 1 && columnsNum <= 4 ? columnsNum : 3) as 1 | 2 | 3 | 4
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <ContentCardGrid items={cardItems} columns={validColumns} gap={gap} />
-    </div>
+    </BlockContentWrapper>
   )
 }
-

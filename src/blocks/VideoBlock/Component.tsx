@@ -1,37 +1,46 @@
 import React from 'react'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
-import { cn } from '@/utilities/ui'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { ContentVideo } from '@/components/Content/ContentVideo'
 import RichText from '@/components/RichText'
+import {
+  getBlockAspectRatio,
+  type BlockLayoutSettingsInput, type BlockPresentationProps,
+} from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type VideoBlockProps = {
-  id?: string
-  videoType?: 'youtube' | 'vimeo' | 'direct'
-  videoId?: string
-  videoUrl?: string
-  videoFile?: string | { url?: string | null; filename?: string | null; updatedAt?: string | null }
-  title?: string
-  description?: DefaultTypedEditorState
+  appearance?: BlockAppearanceInput | null
   aspectRatio?: '16:9' | '4:3' | '1:1'
   autoplay?: boolean
-  width?: 'content' | 'full'
   blockType?: 'video'
+  description?: DefaultTypedEditorState
+  disableInnerContainer?: boolean
+  id?: string
+  layoutSettings?: BlockLayoutSettingsInput | null
+  title?: string
+  videoFile?: string | { url?: string | null; filename?: string | null; updatedAt?: string | null }
+  videoId?: string
+  videoType?: 'youtube' | 'vimeo' | 'direct'
+  videoUrl?: string
+  width?: 'content' | 'full'
 }
 
 export const VideoBlock: React.FC<VideoBlockProps> = (props) => {
   const {
+    disableInnerContainer,
     id,
+    layoutSettings,
     videoType,
     videoId,
     videoUrl,
     videoFile,
     title,
     description,
-    aspectRatio,
     autoplay,
-    width = 'content',
   } = props
+  const aspectRatio = getBlockAspectRatio(props as BlockPresentationProps) as VideoBlockProps['aspectRatio']
 
   if (!videoType) {
     return null
@@ -46,7 +55,11 @@ export const VideoBlock: React.FC<VideoBlockProps> = (props) => {
   }
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <ContentVideo
         videoType={videoType}
         videoId={videoId}
@@ -57,6 +70,6 @@ export const VideoBlock: React.FC<VideoBlockProps> = (props) => {
         aspectRatio={aspectRatio}
         autoplay={autoplay}
       />
-    </div>
+    </BlockContentWrapper>
   )
 }

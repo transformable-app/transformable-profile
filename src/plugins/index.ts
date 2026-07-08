@@ -9,6 +9,7 @@ import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/
 import { searchFields } from '@/search/fieldOverrides'
 import { beforeSyncWithSearch } from '@/search/beforeSync'
 import { recaptchaField } from '@/forms/fields/recaptcha'
+import { sendDittofeedFormSubmission } from '@/hooks/sendDittofeedFormSubmission'
 import { verifyRecaptchaSubmission } from '@/hooks/verifyRecaptchaSubmission'
 import {
   adminAuthenticatedAndNotPostsManager,
@@ -77,7 +78,7 @@ export const plugins: Plugin[] = [
         hidden: ({ user }) => Boolean(user && userHasPostsManagerRole(user)),
       },
       fields: ({ defaultFields }) => {
-        return defaultFields.map((field) => {
+        const fields = defaultFields.map((field) => {
           if ('name' in field && field.name === 'confirmationMessage') {
             return {
               ...field,
@@ -94,6 +95,104 @@ export const plugins: Plugin[] = [
           }
           return field
         })
+
+        return [
+          ...fields,
+          {
+            type: 'collapsible',
+            label: 'Dittofeed',
+            admin: {
+              description: 'Optional Dittofeed event tracking for this form.',
+              initCollapsed: true,
+            },
+            fields: [
+              {
+                name: 'dittofeed',
+                type: 'group',
+                fields: [
+                  {
+                    name: 'enabled',
+                    type: 'checkbox',
+                    label: 'Send submissions to Dittofeed',
+                  },
+                  {
+                    name: 'eventName',
+                    type: 'text',
+                    defaultValue: 'Form Submitted',
+                    admin: {
+                      condition: (_, siblingData) => Boolean(siblingData?.enabled),
+                    },
+                    label: 'Track event name',
+                  },
+                  {
+                    name: 'userIdField',
+                    type: 'text',
+                    admin: {
+                      condition: (_, siblingData) => Boolean(siblingData?.enabled),
+                      description:
+                        'Optional form field name to use as the Dittofeed userId. If blank, email field is used when available.',
+                    },
+                    label: 'User ID field name',
+                  },
+                  {
+                    name: 'emailField',
+                    type: 'text',
+                    admin: {
+                      condition: (_, siblingData) => Boolean(siblingData?.enabled),
+                    },
+                    label: 'Email field name',
+                  },
+                  {
+                    name: 'nameField',
+                    type: 'text',
+                    admin: {
+                      condition: (_, siblingData) => Boolean(siblingData?.enabled),
+                    },
+                    label: 'Name field name',
+                  },
+                  {
+                    name: 'includeAllFieldsAsProperties',
+                    type: 'checkbox',
+                    admin: {
+                      condition: (_, siblingData) => Boolean(siblingData?.enabled),
+                    },
+                    defaultValue: true,
+                    label: 'Include all submitted fields as event properties',
+                  },
+                  {
+                    name: 'propertyFields',
+                    type: 'array',
+                    admin: {
+                      condition: (_, siblingData) =>
+                        Boolean(siblingData?.enabled) &&
+                        siblingData?.includeAllFieldsAsProperties === false,
+                      description: 'Specific form field names to include as event properties.',
+                      initCollapsed: true,
+                    },
+                    fields: [
+                      {
+                        name: 'field',
+                        type: 'text',
+                        required: true,
+                      },
+                    ],
+                    label: 'Property fields',
+                  },
+                  {
+                    name: 'excludeFields',
+                    type: 'text',
+                    admin: {
+                      condition: (_, siblingData) => Boolean(siblingData?.enabled),
+                      description:
+                        'Comma-separated field names to exclude from properties. reCAPTCHA fields are always excluded.',
+                    },
+                    label: 'Excluded field names',
+                  },
+                ],
+              },
+            ],
+          },
+        ]
       },
     },
     formSubmissionOverrides: {
@@ -104,6 +203,7 @@ export const plugins: Plugin[] = [
         hidden: ({ user }) => Boolean(user && userHasPostsManagerRole(user)),
       },
       hooks: {
+        afterChange: [sendDittofeedFormSubmission],
         beforeChange: [verifyRecaptchaSubmission],
       },
     },

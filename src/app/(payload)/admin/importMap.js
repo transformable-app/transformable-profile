@@ -22,6 +22,7 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { ColorPickerFieldComponent as ColorPickerFieldComponent_3ba95457d33fc98649aaefb42b51c20e } from '@/components/Admin/ColorPickerField'
 import { default as default_d3b164e8db5f5d2b61047462eed56157 } from '@/components/Admin/CarouselBlockPreview'
 import { default as default_25eea41af1c5c3da3d4bb102ded9ae8c } from '@/components/Admin/TabsBlockPreview'
 import { default as default_d22bc5744e12eb962b79b2cfd3e683b6 } from '@/components/Admin/CardGridBlockPreview'
@@ -88,6 +89,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@/components/Admin/ColorPickerField#ColorPickerFieldComponent": ColorPickerFieldComponent_3ba95457d33fc98649aaefb42b51c20e,
   "@/components/Admin/CarouselBlockPreview#default": default_d3b164e8db5f5d2b61047462eed56157,
   "@/components/Admin/TabsBlockPreview#default": default_25eea41af1c5c3da3d4bb102ded9ae8c,
   "@/components/Admin/CardGridBlockPreview#default": default_d22bc5744e12eb962b79b2cfd3e683b6,

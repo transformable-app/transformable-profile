@@ -4,9 +4,12 @@ import React from 'react'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import type { HighlightsBlock as HighlightsBlockType, Media } from '@/payload-types'
 
 import { getMediaUrl } from '@/utilities/getMediaUrl'
+import type { BlockLayoutSettingsInput } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 async function resolveBackgroundMedia(
   backgroundImage: string | Media | null | undefined,
@@ -37,8 +40,14 @@ async function resolveBackgroundMedia(
   return doc ? (doc as Media) : null
 }
 
-export async function HighlightsBlock(props: HighlightsBlockType) {
-  const { id, titleTop, titleBottom, details, highlights } = props
+export async function HighlightsBlock(
+  props: HighlightsBlockType & {
+    appearance?: BlockAppearanceInput | null
+    disableInnerContainer?: boolean
+    layoutSettings?: BlockLayoutSettingsInput | null
+  },
+) {
+  const { disableInnerContainer, id, layoutSettings, titleTop, titleBottom, details, highlights } = props
 
   if (!highlights || highlights.length === 0) {
     return null
@@ -57,7 +66,11 @@ export async function HighlightsBlock(props: HighlightsBlockType) {
   )
 
   return (
-    <section className="my-16 container" id={id ? `block-${id}` : undefined}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-6 rounded-[2rem] bg-[hsl(var(--block-surface))] p-8 text-[hsl(var(--block-surface-foreground))] md:p-10 lg:py-12 lg:pr-12 lg:pl-8">
           <h2
@@ -117,6 +130,6 @@ export async function HighlightsBlock(props: HighlightsBlockType) {
           ))}
         </div>
       </div>
-    </section>
+    </BlockContentWrapper>
   )
 }

@@ -1,11 +1,22 @@
 import React from 'react'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
-import { cn } from '@/utilities/ui'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { ContentColumns, type ContentColumnItem } from '@/components/Content/ContentColumns'
 import RichText from '@/components/RichText'
+import {
+  getBlockColumns,
+  getBlockGap,
+  type BlockLayoutSettingsInput, type BlockPresentationProps,
+} from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type ColumnsBlockProps = {
+  appearance?: BlockAppearanceInput | null
+  blockType?: 'columns'
+  columns?: string | number
+  disableInnerContainer?: boolean
+  gap?: 'sm' | 'md' | 'lg'
   id?: string
   items?: Array<{
     id?: string
@@ -14,14 +25,13 @@ type ColumnsBlockProps = {
     content?: DefaultTypedEditorState
     image?: string | { url?: string }
   }>
-  columns?: string | number
-  gap?: 'sm' | 'md' | 'lg'
+  layoutSettings?: BlockLayoutSettingsInput | null
   width?: 'content' | 'full'
-  blockType?: 'columns'
 }
 
 export const ColumnsBlock: React.FC<ColumnsBlockProps> = (props) => {
-  const { id, items, columns, gap, width = 'content' } = props
+  const { disableInnerContainer, id, items, layoutSettings } = props
+  const gap = getBlockGap(props as BlockPresentationProps)
 
   if (!items || items.length === 0) {
     return null
@@ -38,13 +48,16 @@ export const ColumnsBlock: React.FC<ColumnsBlockProps> = (props) => {
         : undefined,
   }))
 
-  const columnsNum = typeof columns === 'string' ? parseInt(columns, 10) : columns || 3
+  const columnsNum = parseInt(getBlockColumns(props as BlockPresentationProps), 10)
   const validColumns = (columnsNum >= 1 && columnsNum <= 4 ? columnsNum : 3) as 1 | 2 | 3 | 4
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <ContentColumns items={columnItems} columns={validColumns} gap={gap} />
-    </div>
+    </BlockContentWrapper>
   )
 }
-

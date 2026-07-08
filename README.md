@@ -12,7 +12,7 @@ Built with [Payload CMS](https://payloadcms.com), [Next.js](https://nextjs.org),
 - **Synced profile blocks** - Render business information, hours, popular times, photos, reviews, services, maps, questions, and owner updates as page blocks.
 - **Business profile jobs** - Fetch profile data through Firecrawl or direct fetch, resolve Places API IDs, import photos into Payload media, and refresh linked pages.
 - **Admin customization** - Manage admin branding, login copy, dashboard content, header/footer navigation, index pages, and migration tools.
-- **Production tooling** - Docker image, Compose stack, Payload jobs autorun, Sentry hooks, SMTP email support, reCAPTCHA form validation, and sitemap/LLM text routes.
+- **Production tooling** - Docker image, Compose stack, Payload jobs autorun, Sentry hooks, SMTP email support, reCAPTCHA form validation, Dittofeed tracking, and sitemap/LLM text routes.
 
 ## Quick Start
 
@@ -21,7 +21,7 @@ Built with [Payload CMS](https://payloadcms.com), [Next.js](https://nextjs.org),
    - `NEXT_PUBLIC_SERVER_URL` - public URL of the app, such as `http://localhost:3000`.
    - `CRON_SECRET` - secret for cron/job endpoints.
    - `PREVIEW_SECRET` - secret for draft preview requests.
-   Optional: `SMTP_*` for email, `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` for forms, `NEXT_PUBLIC_SENTRY_DSN` for Sentry, `GOOGLE_MAPS_API_KEY`, `FIRECRAWL_API_KEY`, `FIRECRAWL_BASE_URL`, and `BUSINESS_PROFILE_*` settings for profile sync. MongoDB credentials default in Compose; override with `MONGO_INITDB_ROOT_USERNAME`, `MONGO_INITDB_ROOT_PASSWORD`, and `MONGO_DATABASE` if needed.
+   Optional: `SMTP_*` for email, `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` for forms, `NEXT_PUBLIC_SENTRY_DSN` for Sentry, `DITTOFEED_ENABLED`, `DITTOFEED_WRITE_KEY`, `DITTOFEED_AUTH_HEADER`, and `DITTOFEED_API_BASE_URL` for Dittofeed tracking, `GOOGLE_MAPS_API_KEY`, `FIRECRAWL_API_KEY`, `FIRECRAWL_BASE_URL`, and `BUSINESS_PROFILE_*` settings for profile sync. MongoDB credentials default in Compose; override with `MONGO_INITDB_ROOT_USERNAME`, `MONGO_INITDB_ROOT_PASSWORD`, and `MONGO_DATABASE` if needed.
 2. Start the stack with Docker Compose using this project's [docker-compose.yml](docker-compose.yml):
    ```bash
    docker-compose up

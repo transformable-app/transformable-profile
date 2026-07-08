@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { archiveLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 import {
   FixedToolbarFeature,
   HeadingFeature,
@@ -81,6 +84,7 @@ export const Archive: Block = {
       label: 'Selection',
       relationTo: COLLECTIONS_WITH_INDEX_PAGES.map((collection) => collection.value),
     },
+    ...blockPresentationFields(archiveLayoutOptions),
   ],
   labels: {
     plural: 'Archives',

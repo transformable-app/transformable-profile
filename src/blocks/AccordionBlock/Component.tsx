@@ -1,11 +1,17 @@
 import React from 'react'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
-import { cn } from '@/utilities/ui'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { ContentAccordion, type ContentAccordionItem } from '@/components/Content/ContentAccordion'
 import RichText from '@/components/RichText'
+import type { BlockLayoutSettingsInput } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type AccordionBlockProps = {
+  appearance?: BlockAppearanceInput | null
+  blockType?: 'accordion'
+  collapsible?: boolean
+  disableInnerContainer?: boolean
   id?: string
   items?: Array<{
     id?: string
@@ -13,14 +19,13 @@ type AccordionBlockProps = {
     description?: string
     content?: DefaultTypedEditorState
   }>
+  layoutSettings?: BlockLayoutSettingsInput | null
   type?: 'single' | 'multiple'
-  collapsible?: boolean
   width?: 'content' | 'full'
-  blockType?: 'accordion'
 }
 
 export const AccordionBlock: React.FC<AccordionBlockProps> = (props) => {
-  const { id, items, type, collapsible, width = 'content' } = props
+  const { disableInnerContainer, id, items, type, collapsible, layoutSettings } = props
 
   if (!items || items.length === 0) {
     return null
@@ -34,9 +39,12 @@ export const AccordionBlock: React.FC<AccordionBlockProps> = (props) => {
   }))
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <ContentAccordion items={accordionItems} type={type} collapsible={collapsible} />
-    </div>
+    </BlockContentWrapper>
   )
 }
-

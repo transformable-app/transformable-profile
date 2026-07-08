@@ -1,23 +1,33 @@
 import NextImage from 'next/image'
 import React from 'react'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import type { CallToActionBlock as CTABlockProps, Media } from '@/payload-types'
 
 import { CMSLink } from '@/components/Link'
 import RichText from '@/components/RichText'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
-import { cn } from '@/utilities/ui'
+import type { BlockLayoutSettingsInput } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
-export const CallToActionBlock: React.FC<CTABlockProps> = ({
-  id,
-  preHeading,
-  heading,
-  headingAccent,
-  description,
-  backgroundImage,
-  width = 'content',
-  links,
-}) => {
+type Props = CTABlockProps & {
+  appearance?: BlockAppearanceInput | null
+  disableInnerContainer?: boolean
+  layoutSettings?: BlockLayoutSettingsInput | null
+}
+
+export const CallToActionBlock: React.FC<Props> = (props) => {
+  const {
+    disableInnerContainer,
+    id,
+    layoutSettings,
+    preHeading,
+    heading,
+    headingAccent,
+    description,
+    backgroundImage,
+    links,
+  } = props
   if (!heading && !headingAccent && !description) {
     return null
   }
@@ -30,7 +40,12 @@ export const CallToActionBlock: React.FC<CTABlockProps> = ({
       : null
 
   return (
-    <section id={id ? `block-${id}` : undefined} className={cn(width === 'content' && 'container')}>
+    <BlockContentWrapper
+      className="!my-0"
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <div className="relative overflow-hidden bg-[hsl(var(--block-accent))] text-[hsl(var(--block-accent-foreground))]">
         {backgroundUrl && (
           <div className="absolute inset-0">
@@ -98,6 +113,6 @@ export const CallToActionBlock: React.FC<CTABlockProps> = ({
           </div>
         </div>
       </div>
-    </section>
+    </BlockContentWrapper>
   )
 }

@@ -23,6 +23,7 @@ import { userHasRestrictedManagerRole } from './access/contentManagerRestriction
 import { getRuntimePublicSiteURL } from './utilities/getURL'
 import { adminMigrationEndpoints } from './endpoints/adminMigration'
 import { businessProfileEndpoints } from './endpoints/businessProfiles'
+import { dittofeedEndpoints } from './endpoints/dittofeed'
 import { tasks } from './jobs'
 
 const filename = fileURLToPath(import.meta.url)
@@ -128,7 +129,7 @@ export default buildConfig({
   folders: {
     browseByFolder: false,
   },
-  endpoints: [...adminMigrationEndpoints, ...businessProfileEndpoints],
+  endpoints: [...adminMigrationEndpoints, ...businessProfileEndpoints, ...dittofeedEndpoints],
   globals: [Admin, Design, Header, Footer, IndexPages, MigrationTools],
   plugins,
   secret: process.env.PAYLOAD_SECRET,

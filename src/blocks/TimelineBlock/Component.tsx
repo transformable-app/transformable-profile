@@ -1,11 +1,16 @@
 import React from 'react'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
-import { cn } from '@/utilities/ui'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { ContentTimeline, type ContentTimelineItem } from '@/components/Content/ContentTimeline'
 import RichText from '@/components/RichText'
+import type { BlockLayoutSettingsInput } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type TimelineBlockProps = {
+  appearance?: BlockAppearanceInput | null
+  blockType?: 'timeline'
+  disableInnerContainer?: boolean
   id?: string
   items?: Array<{
     id?: string
@@ -14,13 +19,13 @@ type TimelineBlockProps = {
     description?: DefaultTypedEditorState
     icon?: string
   }>
+  layoutSettings?: BlockLayoutSettingsInput | null
   orientation?: 'vertical' | 'horizontal'
   width?: 'content' | 'full'
-  blockType?: 'timeline'
 }
 
 export const TimelineBlock: React.FC<TimelineBlockProps> = (props) => {
-  const { id, items, orientation, width = 'content' } = props
+  const { disableInnerContainer, id, items, orientation, layoutSettings } = props
 
   if (!items || items.length === 0) {
     return null
@@ -41,9 +46,12 @@ export const TimelineBlock: React.FC<TimelineBlockProps> = (props) => {
   }
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <ContentTimeline items={timelineItems} orientation={orientation} />
-    </div>
+    </BlockContentWrapper>
   )
 }
-

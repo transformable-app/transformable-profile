@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { featuresLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 import {
   FixedToolbarFeature,
   HeadingFeature,
@@ -51,61 +54,7 @@ export const FeaturesBlock: Block = {
         },
       ],
     },
-    {
-      name: 'layout',
-      type: 'select',
-      label: 'Layout',
-      defaultValue: 'grid',
-      options: [
-        {
-          label: 'Grid',
-          value: 'grid',
-        },
-        {
-          label: 'List',
-          value: 'list',
-        },
-      ],
-    },
-    {
-      name: 'columns',
-      type: 'select',
-      label: 'Number of Columns',
-      defaultValue: '3',
-      options: [
-        {
-          label: '2 Columns',
-          value: '2',
-        },
-        {
-          label: '3 Columns',
-          value: '3',
-        },
-        {
-          label: '4 Columns',
-          value: '4',
-        },
-      ],
-      admin: {
-        condition: (_, siblingData) => siblingData.layout === 'grid',
-      },
-    },
-    {
-      name: 'width',
-      type: 'select',
-      label: 'Width',
-      defaultValue: 'content',
-      options: [
-        {
-          label: 'Content Width',
-          value: 'content',
-        },
-        {
-          label: 'Full Width',
-          value: 'full',
-        },
-      ],
-    },
+    ...blockPresentationFields(featuresLayoutOptions),
   ],
   admin: {
     components: {

@@ -1,12 +1,24 @@
 import React from 'react'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
-import { cn } from '@/utilities/ui'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { ContentTeam, type ContentTeamMember } from '@/components/Content/ContentTeam'
 import RichText from '@/components/RichText'
+import {
+  getBlockColumns,
+  getBlockVariant,
+  type BlockLayoutSettingsInput, type BlockPresentationProps,
+} from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type TeamBlockProps = {
+  appearance?: BlockAppearanceInput | null
+  blockType?: 'team'
+  columns?: string | number
+  disableInnerContainer?: boolean
   id?: string
+  layout?: 'grid' | 'list'
+  layoutSettings?: BlockLayoutSettingsInput | null
   members?: Array<{
     id?: string
     name?: string
@@ -19,14 +31,12 @@ type TeamBlockProps = {
       url?: string
     }>
   }>
-  columns?: string | number
-  layout?: 'grid' | 'list'
   width?: 'content' | 'full'
-  blockType?: 'team'
 }
 
 export const TeamBlock: React.FC<TeamBlockProps> = (props) => {
-  const { id, members, columns, layout, width = 'content' } = props
+  const { disableInnerContainer, id, members, layoutSettings } = props
+  const layout = getBlockVariant(props as BlockPresentationProps, 'grid') as 'grid' | 'list'
 
   if (!members || members.length === 0) {
     return null
@@ -63,13 +73,16 @@ export const TeamBlock: React.FC<TeamBlockProps> = (props) => {
     return null
   }
 
-  const columnsNum = typeof columns === 'string' ? parseInt(columns, 10) : columns || 3
+  const columnsNum = parseInt(getBlockColumns(props as BlockPresentationProps), 10)
   const validColumns = (columnsNum >= 2 && columnsNum <= 4 ? columnsNum : 3) as 2 | 3 | 4
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <ContentTeam members={teamMembers} columns={validColumns} layout={layout} />
-    </div>
+    </BlockContentWrapper>
   )
 }
-

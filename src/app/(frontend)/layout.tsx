@@ -16,6 +16,7 @@ const roboto = Roboto({
 })
 
 import { AdminBar } from '@/components/AdminBar'
+import { DittofeedPageTracker } from '@/components/DittofeedPageTracker'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
 import { Providers } from '@/providers'
@@ -30,14 +31,14 @@ import { getServerSideURL } from '@/utilities/getURL'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { renderHeadMarkup } from '@/utilities/renderHeadMarkup'
 import { skipDockerStaticGeneration } from '@/utilities/skipDockerStaticGeneration'
-import type { Design as DesignType } from '@/payload-types'
-import type { Header as HeaderType } from '@/payload-types'
+import type { Design as DesignType, Footer as FooterType, Header as HeaderType } from '@/payload-types'
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   await skipDockerStaticGeneration()
 
   const { isEnabled } = await draftMode()
   const headerData: HeaderType = await getCachedGlobal('header', 1)()
+  const footerData = (await getCachedGlobal('footer', 1)()) as FooterType
   const designData: DesignType = await getCachedGlobal('design', 0)()
 
   const metaTags = headerData?.metaTags || null
@@ -104,6 +105,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <style id="design-settings" dangerouslySetInnerHTML={{ __html: designCSS }} />
       </head>
       <body>
+        <React.Suspense fallback={null}>
+          <DittofeedPageTracker settings={footerData?.dittofeedTracking} />
+        </React.Suspense>
         <Script id="userway-widget" strategy="afterInteractive">
           {`(function(d){var s = d.createElement("script");s.setAttribute("data-account", "Zn38D2Kjxx");s.setAttribute("data-position", 5);s.setAttribute("src", "https://cdn.userway.org/widget.js");(d.body || d.head).appendChild(s);})(document)`}
         </Script>

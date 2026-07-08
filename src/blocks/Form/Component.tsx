@@ -10,6 +10,9 @@ import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
 
 import { fields } from './fields'
 import { getClientSideURL } from '@/utilities/getURL'
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
+import type { BlockLayoutSettingsInput } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type BaseNamedField = {
   name: string
@@ -35,10 +38,16 @@ export type FormBlockType = {
 
 export const FormBlock: React.FC<
   {
+    appearance?: BlockAppearanceInput | null
+    disableInnerContainer?: boolean
     id?: string
+    layoutSettings?: BlockLayoutSettingsInput | null
   } & FormBlockType
 > = (props) => {
   const {
+    disableInnerContainer,
+    id,
+    layoutSettings,
     enableIntro,
     form: formFromProps,
     form: { id: formID, confirmationMessage, confirmationType, redirect, submitButtonLabel } = {},
@@ -183,7 +192,12 @@ export const FormBlock: React.FC<
   )
 
   return (
-    <div className="container lg:max-w-[48rem]">
+    <BlockContentWrapper
+      className="lg:max-w-[48rem]"
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       {enableIntro && introContent && !hasSubmitted && (
         <RichText className="mb-8 lg:mb-12" data={introContent} enableGutter={false} />
       )}
@@ -226,6 +240,6 @@ export const FormBlock: React.FC<
           )}
         </FormProvider>
       </div>
-    </div>
+    </BlockContentWrapper>
   )
 }

@@ -1,35 +1,16 @@
-import type { GlobalConfig, TextFieldValidation } from 'payload'
+import type { GlobalConfig } from 'payload'
 
 import {
   authenticatedAndNotContentManager,
   publicReadUnlessContentManager,
   userHasRestrictedManagerRole,
 } from '@/access/contentManagerRestrictions'
+import { createColorField } from '@/utilities/colorValueValidation'
 
 import { revalidateDesign } from './hooks/revalidateDesign'
 
-const colorValueValidation: TextFieldValidation = (value) => {
-  if (!value) return true
-
-  const colorValue = String(value).trim()
-  const isHex = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(colorValue)
-  const isHslTriplet = /^\d{1,3}(?:\.\d+)?\s+\d{1,3}(?:\.\d+)?%\s+\d{1,3}(?:\.\d+)?%$/.test(
-    colorValue,
-  )
-
-  return isHex || isHslTriplet || 'Use a hex color like #fff5d0 or an HSL triplet like 47 100% 91%.'
-}
-
-const colorField = (name: string, label: string, defaultValue: string) => ({
-  name,
-  label,
-  type: 'text' as const,
-  defaultValue,
-  validate: colorValueValidation,
-  admin: {
-    description: 'Hex colors are converted to the HSL triplets used by the frontend theme.',
-  },
-})
+const colorField = (name: string, label: string, defaultValue: string) =>
+  createColorField(name, label, defaultValue)
 
 const fontOptions = [
   { label: 'Anton', value: 'anton' },

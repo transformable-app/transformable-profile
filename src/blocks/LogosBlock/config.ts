@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { logosLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 export const LogosBlock: Block = {
   slug: 'logos',
   interfaceName: 'LogosBlock',
@@ -98,5 +101,6 @@ export const LogosBlock: Block = {
         condition: (_, siblingData) => siblingData.useSlider === true,
       },
     },
+    ...blockPresentationFields(logosLayoutOptions),
   ],
 }

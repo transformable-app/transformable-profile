@@ -129,7 +129,7 @@ const normalizeHex = (value: string): string | null => {
   return `${Math.round(hue)} ${Math.round(saturation * 100)}% ${Math.round(lightness * 100)}%`
 }
 
-const normalizeColorValue = (value: unknown): string | null => {
+export const normalizeColorValue = (value: unknown): string | null => {
   if (typeof value !== 'string') return null
 
   const trimmed = value.trim()

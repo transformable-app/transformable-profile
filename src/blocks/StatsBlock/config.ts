@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { statsLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 export const StatsBlock: Block = {
   slug: 'stats',
   interfaceName: 'StatsBlock',
@@ -37,62 +40,7 @@ export const StatsBlock: Block = {
         },
       ],
     },
-    {
-      name: 'columns',
-      type: 'select',
-      label: 'Number of Columns',
-      defaultValue: '3',
-      options: [
-        {
-          label: '2 Columns',
-          value: '2',
-        },
-        {
-          label: '3 Columns',
-          value: '3',
-        },
-        {
-          label: '4 Columns',
-          value: '4',
-        },
-      ],
-    },
-    {
-      name: 'gap',
-      type: 'select',
-      label: 'Gap Size',
-      defaultValue: 'md',
-      options: [
-        {
-          label: 'Small',
-          value: 'sm',
-        },
-        {
-          label: 'Medium',
-          value: 'md',
-        },
-        {
-          label: 'Large',
-          value: 'lg',
-        },
-      ],
-    },
-    {
-      name: 'width',
-      type: 'select',
-      label: 'Width',
-      defaultValue: 'content',
-      options: [
-        {
-          label: 'Content Width',
-          value: 'content',
-        },
-        {
-          label: 'Full Width',
-          value: 'full',
-        },
-      ],
-    },
+    ...blockPresentationFields(statsLayoutOptions),
   ],
   admin: {
     components: {

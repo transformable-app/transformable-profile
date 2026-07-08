@@ -1,25 +1,30 @@
 import React from 'react'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
-import { cn } from '@/utilities/ui'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { ContentFAQ, type ContentFAQItem } from '@/components/Content/ContentFAQ'
 import RichText from '@/components/RichText'
+import type { BlockLayoutSettingsInput } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type FAQBlockProps = {
+  appearance?: BlockAppearanceInput | null
+  blockType?: 'faq'
+  collapsible?: boolean
+  disableInnerContainer?: boolean
   id?: string
   items?: Array<{
     id?: string
     question?: string
     answer?: DefaultTypedEditorState
   }>
+  layoutSettings?: BlockLayoutSettingsInput | null
   type?: 'single' | 'multiple'
-  collapsible?: boolean
   width?: 'content' | 'full'
-  blockType?: 'faq'
 }
 
 export const FAQBlock: React.FC<FAQBlockProps> = (props) => {
-  const { id, items, type, collapsible, width = 'content' } = props
+  const { disableInnerContainer, id, items, type, collapsible, layoutSettings } = props
 
   if (!items || items.length === 0) {
     return null
@@ -38,9 +43,12 @@ export const FAQBlock: React.FC<FAQBlockProps> = (props) => {
   }
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <ContentFAQ items={faqItems} type={type} collapsible={collapsible} />
-    </div>
+    </BlockContentWrapper>
   )
 }
-

@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { highlightsLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 export const HighlightsBlock: Block = {
   slug: 'highlights',
   interfaceName: 'HighlightsBlock',
@@ -67,6 +70,7 @@ export const HighlightsBlock: Block = {
         },
       ],
     },
+    ...blockPresentationFields(highlightsLayoutOptions),
   ],
   labels: {
     plural: 'Highlights Blocks',

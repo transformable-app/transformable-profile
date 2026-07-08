@@ -14,14 +14,37 @@ import {
 } from './BusinessServicesTabs'
 import { BusinessLeafletMap } from './BusinessLeafletMap'
 import { BusinessPhotosGrid, type BusinessPhotosGridItem } from './BusinessPhotosGrid'
+import { blockPresentationStyles } from '@/blocks/BlockPresentationShell'
+import {
+  BusinessProfileSectionShell,
+  getBusinessProfileGridColumns,
+  getBusinessProfileVariant,
+  type BusinessProfileLayoutSettingsInput,
+} from './BusinessProfileSectionShell'
 import { Media } from '@/components/Media'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 import type { Media as MediaType } from '@/payload-types'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { cn } from '@/utilities/ui'
 import { Star } from 'lucide-react'
 
 type BusinessSectionBlockProps = {
   aboutBusiness?: unknown
+  appearance?: BlockAppearanceInput | null
   heading?: string
   id?: string
   items?: Array<{
@@ -37,6 +60,7 @@ type BusinessSectionBlockProps = {
     url?: string | null
     value?: string | null
   }> | null
+  layoutSettings?: BusinessProfileLayoutSettingsInput | null
   minimumRating?: number | null
   /** Business Photos: caps scrape count and public grid (first N visible photos) */
   maxPhotosToScrape?: number | null
@@ -242,39 +266,57 @@ const hasRenderableSummary = (summary: unknown): boolean =>
 const renderSummaryBody = (summary: unknown): React.ReactNode => {
   if (isLexicalRichText(summary)) {
     return (
-      <div className="text-base leading-7 text-muted-foreground [&_.prose]:max-w-none">
+      <div className={cn('text-base leading-7 [&_.prose]:max-w-none', blockPresentationStyles.mutedText)}>
         <RichText data={summary as never} enableGutter={false} enableProse />
       </div>
     )
   }
   if (typeof summary === 'string' && summary.trim()) {
-    return <p className="text-base leading-7 text-muted-foreground">{summary}</p>
+    return <p className={cn('text-base leading-7', blockPresentationStyles.mutedText)}>{summary}</p>
   }
   return null
 }
 
-const SectionShell: React.FC<{
-  children?: React.ReactNode
-  heading?: string
-  id?: string
-  lede?: React.ReactNode
-  summary?: unknown
-}> = ({ children, heading, id, lede, summary }) => {
-  const introContent = lede ?? renderSummaryBody(summary)
-  if (!heading && !introContent && !children) return null
+const renderItemCardContent = (
+  item: NonNullable<BusinessSectionBlockProps['items']>[number],
+  index: number,
+) => {
+  const content = (
+    <div className={cn('h-full', blockPresentationStyles.card)}>
+      {item.image || item.imageUrl ? (
+        <div className={cn('mb-4 overflow-hidden rounded-md', blockPresentationStyles.cardBorder)}>
+          <ItemImage
+            alt={item.label}
+            className="aspect-video w-full object-cover"
+            image={item.image}
+            imageUrl={item.imageUrl}
+          />
+        </div>
+      ) : null}
+      {item.label ? <h3 className="text-base font-semibold">{item.label}</h3> : null}
+      {item.value ? (
+        <p className={cn('mt-2 text-sm font-medium', item.url ? blockPresentationStyles.accentLink : undefined)}>
+          {item.value}
+        </p>
+      ) : null}
+      {item.description ? (
+        <p className={cn('mt-2 text-sm leading-6', blockPresentationStyles.mutedText)}>{item.description}</p>
+      ) : null}
+    </div>
+  )
 
-  return (
-    <section className="container" id={id ? `block-${id}` : undefined}>
-      <div className="space-y-8">
-        {(heading || introContent) && (
-          <div className="max-w-3xl space-y-3">
-            {heading ? <h2 className="text-3xl font-semibold tracking-normal">{heading}</h2> : null}
-            {introContent}
-          </div>
-        )}
-        {children}
-      </div>
-    </section>
+  return item.url ? (
+    <a
+      className="block h-full focus:outline-none focus:ring-2 focus:ring-ring"
+      href={item.url}
+      key={`${item.label}-${index}`}
+      rel="noreferrer"
+      target="_blank"
+    >
+      {content}
+    </a>
+  ) : (
+    <div key={`${item.label}-${index}`}>{content}</div>
   )
 }
 
@@ -347,68 +389,98 @@ const groupNonMenuByDescription = (
 }
 
 const BusinessSectionBlock: React.FC<BusinessSectionBlockProps> = ({
+  appearance,
   heading,
   id,
   items,
+  layoutSettings,
   summary,
 }) => {
   const visibleItems = items?.filter((item) => item.show !== false && (item.label || item.value || item.description)) ?? []
+  const variant = getBusinessProfileVariant('cards', layoutSettings)
 
   if (!heading && !hasRenderableSummary(summary) && visibleItems.length === 0) {
     return null
   }
 
-  return (
-    <SectionShell heading={heading} id={id} summary={summary}>
-      {visibleItems.length > 0 ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {visibleItems.map((item, index) => {
-            const content = (
-              <div className="h-full rounded-lg border border-border bg-card p-5 text-card-foreground">
-                {item.image || item.imageUrl ? (
-                  <div className="mb-4 overflow-hidden rounded-md border border-border">
-                    <ItemImage
-                      alt={item.label}
-                      className="aspect-video w-full object-cover"
-                      image={item.image}
-                      imageUrl={item.imageUrl}
-                    />
-                  </div>
-                ) : null}
-                {item.label ? <h3 className="text-base font-semibold">{item.label}</h3> : null}
-                {item.value ? (
-                  <p
-                    className={cn(
-                      'mt-2 text-sm font-medium',
-                      item.url ? 'text-primary' : undefined,
-                    )}
-                  >
-                    {item.value}
-                  </p>
+  const renderItems = () => {
+    if (visibleItems.length === 0) return null
+
+    if (variant === 'accordion') {
+      return (
+        <Accordion className="w-full" type="single" collapsible>
+          {visibleItems.map((item, index) => (
+            <AccordionItem key={`${item.label}-${index}`} value={`qa-${index}`}>
+              <AccordionTrigger>{item.label || item.value || 'Question'}</AccordionTrigger>
+              <AccordionContent>
+                {item.value && item.label ? (
+                  <p className={cn('text-sm font-medium', blockPresentationStyles.accentText)}>{item.value}</p>
                 ) : null}
                 {item.description ? (
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.description}</p>
+                  <p className={cn('mt-2 text-sm leading-6', blockPresentationStyles.mutedText)}>
+                    {item.description}
+                  </p>
                 ) : null}
-              </div>
-            )
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      )
+    }
 
-            return item.url ? (
-              <a
-                className={cn('block h-full focus:outline-none focus:ring-2 focus:ring-ring')}
-                href={item.url}
-                key={`${item.label}-${index}`}
-                rel="noreferrer"
-                target="_blank"
-              >
-                {content}
-              </a>
-            ) : (
-              <div key={`${item.label}-${index}`}>{content}</div>
-            )
-          })}
+    if (variant === 'list') {
+      return (
+        <div className="space-y-4">
+          {visibleItems.map((item, index) => renderItemCardContent(item, index))}
         </div>
-      ) : null}
-    </SectionShell>
+      )
+    }
+
+    if (variant === 'compact') {
+      return (
+        <dl className="space-y-3">
+          {visibleItems.map((item, index) => (
+            <div
+              className="flex flex-col gap-1 border-b border-border pb-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4 [border-color:hsl(var(--bp-border))]"
+              key={`${item.label}-${index}`}
+            >
+              {item.label ? (
+                <dt className="text-sm font-medium">{item.label}</dt>
+              ) : null}
+              <dd className={cn('text-sm sm:text-right', blockPresentationStyles.mutedText)}>
+                {item.value || item.description}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+
+    if (variant === 'twoColumn') {
+      return (
+        <div className="grid gap-4 md:grid-cols-2">
+          {visibleItems.map((item, index) => renderItemCardContent(item, index))}
+        </div>
+      )
+    }
+
+    return (
+      <div className={cn('grid gap-4', getBusinessProfileGridColumns(layoutSettings?.columns))}>
+        {visibleItems.map((item, index) => renderItemCardContent(item, index))}
+      </div>
+    )
+  }
+
+  return (
+    <BusinessProfileSectionShell
+      appearance={appearance}
+      heading={heading}
+      id={id}
+      layoutSettings={layoutSettings}
+      summary={summary}
+    >
+      {renderItems()}
+    </BusinessProfileSectionShell>
   )
 }
 
@@ -416,23 +488,35 @@ const hasStructuredBusinessInfo = (bag: Record<string, unknown>): boolean =>
   BUSINESS_INFO_ROW_KEYS.some((key) => bag[key] != null)
 
 export const BusinessInfoBlock: React.FC<BusinessSectionBlockProps> = (props) => {
-  const { aboutBusiness, heading, id, items, summary, ...rest } = props
+  const { aboutBusiness, appearance, heading, id, items, layoutSettings, summary, ...rest } = props
   const bag = rest as Record<string, unknown>
   const aboutRichText = aboutBusiness ?? bag.content
+  const variant = getBusinessProfileVariant('cards', layoutSettings)
 
   if (!hasStructuredBusinessInfo(bag) && (items?.length ?? 0) > 0) {
-    return <BusinessSectionBlock heading={heading} id={id} items={items} summary={summary} />
+    return (
+      <BusinessSectionBlock
+        appearance={appearance}
+        heading={heading}
+        id={id}
+        items={items}
+        layoutSettings={layoutSettings}
+        summary={summary}
+      />
+    )
   }
 
   const intro = isLexicalRichText(aboutRichText) ? (
-    <div className="text-base leading-7 text-muted-foreground [&_.prose]:max-w-none">
+    <div className={cn('text-base leading-7 [&_.prose]:max-w-none', blockPresentationStyles.mutedText)}>
       <RichText data={aboutRichText as never} enableGutter={false} enableProse />
     </div>
   ) : (
     renderSummaryBody(summary)
   )
 
-  const cards: React.ReactNode[] = []
+  type InfoRow = { key: BusinessInfoRowKey; label: string; linkText?: string; url?: string; value?: string }
+
+  const rows: InfoRow[] = []
 
   for (const key of BUSINESS_INFO_ROW_KEYS) {
     const row = bag[key]
@@ -447,60 +531,112 @@ export const BusinessInfoBlock: React.FC<BusinessSectionBlockProps> = (props) =>
     if (BUSINESS_INFO_LINK_ROWS.has(key as BusinessInfoRowKey)) {
       const url = typeof record.url === 'string' ? record.url.trim() : ''
       if (!url) continue
-
       const linkText = (typeof record.linkText === 'string' && record.linkText.trim()) || url
-
-      const cardInner = (
-        <div className="h-full rounded-lg border border-border bg-card p-5 text-card-foreground">
-          <h3 className="text-base font-semibold">{label}</h3>
-          <p className="mt-2 text-sm font-medium text-primary">{linkText}</p>
-        </div>
-      )
-
-      cards.push(
-        <a
-          className={cn('block h-full focus:outline-none focus:ring-2 focus:ring-ring')}
-          href={url}
-          key={key}
-          rel="noreferrer"
-          target="_blank"
-        >
-          {cardInner}
-        </a>,
-      )
+      rows.push({ key: key as BusinessInfoRowKey, label, linkText, url })
     } else {
       const value = typeof record.value === 'string' ? record.value.trim() : ''
       if (!value) continue
-
-      cards.push(
-        <div
-          className="h-full rounded-lg border border-border bg-card p-5 text-card-foreground"
-          key={key}
-        >
-          <h3 className="text-base font-semibold">{label}</h3>
-          <p className="mt-2 text-sm font-medium">{value}</p>
-        </div>,
-      )
+      rows.push({ key: key as BusinessInfoRowKey, label, value })
     }
   }
 
-  if (!heading && !intro && cards.length === 0) {
+  if (!heading && !intro && rows.length === 0) {
     return null
   }
 
+  const renderRows = () => {
+    if (rows.length === 0) return null
+
+    if (variant === 'list') {
+      return (
+        <div className="space-y-4">
+          {rows.map((row) => {
+            const inner = (
+              <div className={blockPresentationStyles.card}>
+                <h3 className="text-base font-semibold">{row.label}</h3>
+                <p className={cn('mt-2 text-sm font-medium', row.url ? blockPresentationStyles.accentLink : undefined)}>
+                  {row.linkText || row.value}
+                </p>
+              </div>
+            )
+            return row.url ? (
+              <a className="block h-full focus:outline-none focus:ring-2 focus:ring-ring" href={row.url} key={row.key} rel="noreferrer" target="_blank">
+                {inner}
+              </a>
+            ) : (
+              <div key={row.key}>{inner}</div>
+            )
+          })}
+        </div>
+      )
+    }
+
+    if (variant === 'compact') {
+      return (
+        <dl className="space-y-3">
+          {rows.map((row) => (
+            <div
+              className="flex flex-col gap-1 border-b border-border pb-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4 [border-color:hsl(var(--bp-border))]"
+              key={row.key}
+            >
+              <dt className="text-sm font-medium">{row.label}</dt>
+              <dd className={cn('text-sm sm:text-right', row.url ? blockPresentationStyles.accentLink : blockPresentationStyles.mutedText)}>
+                {row.url ? (
+                  <a href={row.url} rel="noreferrer" target="_blank">
+                    {row.linkText}
+                  </a>
+                ) : (
+                  row.value
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+
+    return (
+      <div className={cn('grid gap-4', getBusinessProfileGridColumns(layoutSettings?.columns))}>
+        {rows.map((row) => {
+          const inner = (
+            <div className={cn('h-full', blockPresentationStyles.card)}>
+              <h3 className="text-base font-semibold">{row.label}</h3>
+              <p className={cn('mt-2 text-sm font-medium', row.url ? blockPresentationStyles.accentLink : undefined)}>
+                {row.linkText || row.value}
+              </p>
+            </div>
+          )
+          return row.url ? (
+            <a className="block h-full focus:outline-none focus:ring-2 focus:ring-ring" href={row.url} key={row.key} rel="noreferrer" target="_blank">
+              {inner}
+            </a>
+          ) : (
+            <div key={row.key}>{inner}</div>
+          )
+        })}
+      </div>
+    )
+  }
+
   return (
-    <SectionShell heading={heading} id={id} lede={intro}>
-      {cards.length > 0 ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{cards}</div>
-      ) : null}
-    </SectionShell>
+    <BusinessProfileSectionShell
+      appearance={appearance}
+      heading={heading}
+      id={id}
+      layoutSettings={layoutSettings}
+      lede={intro}
+    >
+      {renderRows()}
+    </BusinessProfileSectionShell>
   )
 }
 
 export const BusinessMapBlock: React.FC<BusinessSectionBlockProps> = ({
+  appearance,
   heading,
   id,
   items,
+  layoutSettings,
   rawSection,
   summary,
 }) => {
@@ -509,71 +645,94 @@ export const BusinessMapBlock: React.FC<BusinessSectionBlockProps> = ({
   const address = getString(raw?.address)
   const actionLinks = items?.filter((item) => item.url) ?? []
   const details = items?.filter((item) => !item.url && (item.label || item.value)) ?? []
+  const variant = getBusinessProfileVariant('stacked', layoutSettings)
 
   if (!heading && !hasRenderableSummary(summary) && !coordinates && actionLinks.length === 0 && details.length === 0) {
     return null
   }
 
-  return (
-    <SectionShell heading={heading} id={id} summary={summary}>
-      <div className="overflow-hidden rounded-lg border border-border bg-card text-card-foreground">
-        {coordinates ? (
-          <div className="aspect-[16/9] w-full bg-muted">
-            <BusinessLeafletMap
-              address={address}
-              latitude={coordinates.lat}
-              longitude={coordinates.lng}
-              name={heading}
-            />
+  const mapElement = coordinates ? (
+    <div className={cn('w-full bg-muted', variant === 'mapOnly' ? 'aspect-[21/9]' : 'aspect-[16/9]', blockPresentationStyles.surfaceMuted)}>
+      <BusinessLeafletMap
+        address={address}
+        latitude={coordinates.lat}
+        longitude={coordinates.lng}
+        name={heading}
+      />
+    </div>
+  ) : null
+
+  const detailsElement =
+    variant !== 'mapOnly' ? (
+      <div className="p-5">
+        {details.length > 0 ? (
+          <div className="space-y-3">
+            {details.map((item, index) => (
+              <div
+                className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
+                key={`${item.label}-${index}`}
+              >
+                {item.label ? <span className="text-sm font-medium">{item.label}</span> : null}
+                {item.value ? (
+                  <span className={cn('text-sm sm:text-right', blockPresentationStyles.mutedText)}>
+                    {item.value}
+                  </span>
+                ) : null}
+              </div>
+            ))}
           </div>
         ) : null}
 
-        <div className="p-5">
-          {details.length > 0 ? (
-            <div className="space-y-3">
-              {details.map((item, index) => (
-                <div
-                  className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
-                  key={`${item.label}-${index}`}
-                >
-                  {item.label ? <span className="text-sm font-medium">{item.label}</span> : null}
-                  {item.value ? (
-                    <span className="text-sm text-muted-foreground sm:text-right">
-                      {item.value}
-                    </span>
-                  ) : null}
-                </div>
-              ))}
-            </div>
-          ) : null}
-
-          {actionLinks.length > 0 ? (
-            <div className="mt-5 flex flex-wrap gap-3">
-              {actionLinks.map((link, index) => (
-                <a
-                  className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring"
-                  href={link.url || '#'}
-                  key={`${link.label}-${index}`}
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  {link.value || link.label || 'Open map'}
-                </a>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        {actionLinks.length > 0 ? (
+          <div className="mt-5 flex flex-wrap gap-3">
+            {actionLinks.map((link, index) => (
+              <a
+                className={blockPresentationStyles.accentButton}
+                href={link.url || '#'}
+                key={`${link.label}-${index}`}
+                rel="noreferrer"
+                target="_blank"
+              >
+                {link.value || link.label || 'Open map'}
+              </a>
+            ))}
+          </div>
+        ) : null}
       </div>
-    </SectionShell>
+    ) : null
+
+  return (
+    <BusinessProfileSectionShell
+      appearance={appearance}
+      heading={heading}
+      id={id}
+      layoutSettings={layoutSettings}
+      summary={summary}
+    >
+      <div className={cn('overflow-hidden rounded-lg', blockPresentationStyles.card, 'p-0')}>
+        {variant === 'sideBySide' && coordinates ? (
+          <div className="grid gap-0 lg:grid-cols-2">
+            {mapElement}
+            {detailsElement}
+          </div>
+        ) : (
+          <>
+            {mapElement}
+            {detailsElement}
+          </>
+        )}
+      </div>
+    </BusinessProfileSectionShell>
   )
 }
 
 export const BusinessHoursBlock: React.FC<BusinessSectionBlockProps> = (props) => {
-  const { heading, id, items, rawSection, summary } = props
+  const { appearance, heading, id, items, layoutSettings, rawSection, summary } = props
   const raw = getObject(rawSection)
   const openNow = getBoolean(raw?.openNow)
   const regular = sortHoursEntries(getStringArray(raw?.regular))
   const todayName = getTodayName()
+  const variant = getBusinessProfileVariant('split', layoutSettings)
   const visibleItems =
     items?.filter(
       (item) =>
@@ -584,66 +743,106 @@ export const BusinessHoursBlock: React.FC<BusinessSectionBlockProps> = (props) =
 
   if (!heading && !hasRenderableSummary(summary) && regular.length === 0 && visibleItems.length === 0) return null
 
-  return (
-    <SectionShell heading={heading} id={id} summary={summary}>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1fr)]">
-        {openNow !== undefined ? (
-          <div className="rounded-lg border border-border bg-card p-5 text-card-foreground">
-            <p className="text-sm font-medium text-muted-foreground">Current status</p>
-            <p
-              className={cn(
-                'mt-2 text-2xl font-semibold',
-                openNow ? 'text-emerald-700' : 'text-destructive',
-              )}
-            >
-              {openNow ? 'Open now' : 'Closed now'}
-            </p>
-          </div>
-        ) : null}
-
-        <div className="rounded-lg border border-border bg-card p-5 text-card-foreground">
-          <div className="space-y-3">
-            {regular.map((entry, index) => {
-              const isToday = isTodayHoursEntry(entry, todayName)
-
-              return (
-                <div
-                  className={cn(
-                    'flex items-start justify-between gap-4 rounded-md text-sm leading-6 text-muted-foreground',
-                    isToday && 'border border-primary/20 bg-primary/5 px-3 py-2 text-foreground',
-                  )}
-                  key={`${entry}-${index}`}
-                >
-                  <span>{entry}</span>
-                  {isToday ? (
-                    <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-                      Today
-                    </span>
-                  ) : null}
-                </div>
-              )
-            })}
-            {visibleItems.map((item, index) => (
-              <div
-                className="flex items-start justify-between gap-4"
-                key={`${item.label}-${index}`}
-              >
-                <span className="text-sm font-medium">{item.label}</span>
-                {item.value ? (
-                  <span className="text-right text-sm text-muted-foreground">{item.value}</span>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        </div>
+  const statusCard =
+    openNow !== undefined ? (
+      <div className={blockPresentationStyles.card}>
+        <p className={cn('text-sm font-medium', blockPresentationStyles.mutedText)}>Current status</p>
+        <p
+          className={cn(
+            'mt-2 text-2xl font-semibold',
+            openNow ? 'text-emerald-700' : 'text-destructive',
+          )}
+        >
+          {openNow ? 'Open now' : 'Closed now'}
+        </p>
       </div>
-    </SectionShell>
+    ) : null
+
+  const hoursList = (
+    <div className={blockPresentationStyles.card}>
+      <div className="space-y-3">
+        {regular.map((entry, index) => {
+          const isToday = isTodayHoursEntry(entry, todayName)
+
+          return (
+            <div
+              className={cn(
+                'flex items-start justify-between gap-4 rounded-md text-sm leading-6',
+                blockPresentationStyles.mutedText,
+                isToday && 'border border-primary/20 bg-primary/5 px-3 py-2 text-foreground',
+              )}
+              key={`${entry}-${index}`}
+            >
+              <span>{entry}</span>
+              {isToday ? (
+                <span className={cn('shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium', blockPresentationStyles.accentText)}>
+                  Today
+                </span>
+              ) : null}
+            </div>
+          )
+        })}
+        {visibleItems.map((item, index) => (
+          <div className="flex items-start justify-between gap-4" key={`${item.label}-${index}`}>
+            <span className="text-sm font-medium">{item.label}</span>
+            {item.value ? (
+              <span className={cn('text-right text-sm', blockPresentationStyles.mutedText)}>{item.value}</span>
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+
+  const renderContent = () => {
+    if (variant === 'compact') {
+      return openNow !== undefined ? (
+        <span
+          className={cn(
+            'inline-flex rounded-full px-3 py-1 text-sm font-semibold',
+            openNow ? 'bg-emerald-100 text-emerald-800' : 'bg-destructive/10 text-destructive',
+          )}
+        >
+          {openNow ? 'Open now' : 'Closed now'}
+        </span>
+      ) : null
+    }
+
+    if (variant === 'stacked') {
+      return (
+        <div className="space-y-4">
+          {statusCard}
+          {hoursList}
+        </div>
+      )
+    }
+
+    return (
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1fr)]">
+        {statusCard}
+        {hoursList}
+      </div>
+    )
+  }
+
+  return (
+    <BusinessProfileSectionShell
+      appearance={appearance}
+      heading={heading}
+      id={id}
+      layoutSettings={layoutSettings}
+      summary={summary}
+    >
+      {renderContent()}
+    </BusinessProfileSectionShell>
   )
 }
 
 export const BusinessPopularTimesBlock: React.FC<BusinessSectionBlockProps> = ({
+  appearance,
   heading,
   id,
+  layoutSettings,
   rawSection,
   summary,
   sync,
@@ -667,98 +866,135 @@ export const BusinessPopularTimesBlock: React.FC<BusinessSectionBlockProps> = ({
   const maxPopularity = Math.max(...weekly.flatMap((day) => day.data), currentPopularity ?? 0, 1)
   const hasWeeklyData = weekly.some((day) => day.data.some((value) => value > 0))
   const isAvailable = Boolean(hasWeeklyData || currentPopularity !== undefined)
+  const variant = getBusinessProfileVariant('chart', layoutSettings)
 
   if (!heading && !hasRenderableSummary(summary) && !isAvailable) return null
 
-  return (
-    <SectionShell heading={heading} id={id} summary={summary}>
-      <div className="rounded-lg border border-border bg-card p-5 text-card-foreground">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-          <div className="space-y-2">
-            <p className="text-sm font-medium text-muted-foreground">Live busyness</p>
-            <p className="mt-2 text-2xl font-semibold">
-              {currentPopularity !== undefined
-                ? `${currentPopularity}% busy`
-                : 'Popular times available'}
-            </p>
-            {lastUpdatedLabel ? (
-              <p className="text-xs text-muted-foreground">
-                <time dateTime={lastUpdatedAt ?? undefined}>Last updated {lastUpdatedLabel}</time>
-              </p>
-            ) : null}
-            {popularityComparisonLabel ? (
-              <p className="text-sm font-medium text-emerald-700">{popularityComparisonLabel}</p>
-            ) : null}
-            {currentPopularity !== undefined && typicalPopularityNow !== undefined ? (
-              <p className="text-sm text-muted-foreground">
-                Usually {typicalPopularityNow}% busy around {formatHour(currentHour)}.
-              </p>
-            ) : null}
-          </div>
+  const summaryBlock = (
+    <div className="space-y-2">
+      <p className={cn('text-sm font-medium', blockPresentationStyles.mutedText)}>Live busyness</p>
+      <p className="mt-2 text-2xl font-semibold">
+        {currentPopularity !== undefined ? `${currentPopularity}% busy` : 'Popular times available'}
+      </p>
+      {lastUpdatedLabel ? (
+        <p className={cn('text-xs', blockPresentationStyles.mutedText)}>
+          <time dateTime={lastUpdatedAt ?? undefined}>Last updated {lastUpdatedLabel}</time>
+        </p>
+      ) : null}
+      {popularityComparisonLabel ? (
+        <p className="text-sm font-medium text-emerald-700">{popularityComparisonLabel}</p>
+      ) : null}
+      {currentPopularity !== undefined && typicalPopularityNow !== undefined ? (
+        <p className={cn('text-sm', blockPresentationStyles.mutedText)}>
+          Usually {typicalPopularityNow}% busy around {formatHour(currentHour)}.
+        </p>
+      ) : null}
+    </div>
+  )
 
-          {hasWeeklyData ? (
-            <div className="w-full max-w-3xl space-y-4">
-              <div className="grid grid-cols-[6.5rem_repeat(4,minmax(0,1fr))] gap-2 text-xs text-muted-foreground">
-                <span />
-                {[0, 6, 12, 18].map((hour) => (
-                  <span key={hour}>{formatHour(hour)}</span>
-                ))}
-              </div>
+  const renderDayChart = (day: PopularTimesDay) => {
+    const isToday = day.name === todayName
 
-              <div className="space-y-3">
-                {weekly.map((day) => {
-                  const isToday = day.name === todayName
-
-                  return (
-                    <div
-                      className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3"
-                      key={day.name}
-                    >
-                      <span className="flex items-center gap-2 text-sm font-medium">
-                        {day.name.slice(0, 3)}
-                        {isToday ? (
-                          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                            Today
-                          </span>
-                        ) : null}
-                      </span>
-                      <div
-                        aria-label={`${day.name} popular times by hour`}
-                        className="grid h-16 items-end gap-1"
-                        role="img"
-                        style={{ gridTemplateColumns: 'repeat(24, minmax(0, 1fr))' }}
-                      >
-                        {day.data.map((value, hour) => (
-                          <div
-                            className={cn(
-                              'min-h-1 rounded-t',
-                              isToday ? 'bg-emerald-600' : 'bg-primary/80',
-                            )}
-                            key={`${day.name}-${hour}`}
-                            title={`${day.name} ${formatHour(hour)}: ${value}% busy`}
-                            style={{
-                              height: `${Math.max(4, (value / maxPopularity) * 100)}%`,
-                              opacity: value > 0 ? 1 : 0.18,
-                            }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
+    return (
+      <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3" key={day.name}>
+        <span className="flex items-center gap-2 text-sm font-medium">
+          {day.name.slice(0, 3)}
+          {isToday ? (
+            <span className={cn('rounded-full bg-primary/10 px-2 py-0.5 text-xs', blockPresentationStyles.accentText)}>
+              Today
+            </span>
           ) : null}
+        </span>
+        <div
+          aria-label={`${day.name} popular times by hour`}
+          className="grid h-16 items-end gap-1"
+          role="img"
+          style={{ gridTemplateColumns: 'repeat(24, minmax(0, 1fr))' }}
+        >
+          {day.data.map((value, hour) => (
+            <div
+              className={cn('min-h-1 rounded-t', isToday ? 'bg-emerald-600' : 'bg-primary/80')}
+              key={`${day.name}-${hour}`}
+              title={`${day.name} ${formatHour(hour)}: ${value}% busy`}
+              style={{
+                height: `${Math.max(4, (value / maxPopularity) * 100)}%`,
+                opacity: value > 0 ? 1 : 0.18,
+              }}
+            />
+          ))}
         </div>
       </div>
-    </SectionShell>
+    )
+  }
+
+  const fullChart = hasWeeklyData ? (
+    <div className="w-full max-w-3xl space-y-4">
+      <div className={cn('grid grid-cols-[6.5rem_repeat(4,minmax(0,1fr))] gap-2 text-xs', blockPresentationStyles.mutedText)}>
+        <span />
+        {[0, 6, 12, 18].map((hour) => (
+          <span key={hour}>{formatHour(hour)}</span>
+        ))}
+      </div>
+      <div className="space-y-3">{weekly.map((day) => renderDayChart(day))}</div>
+    </div>
+  ) : null
+
+  const renderContent = () => {
+    if (variant === 'summaryOnly') {
+      return summaryBlock
+    }
+
+    if (variant === 'dayTabs' && hasWeeklyData) {
+      const defaultDay = weekly.find((day) => day.name === todayName)?.name ?? weekly[0]?.name
+
+      return (
+        <div className="space-y-6">
+          {summaryBlock}
+          <Tabs className="w-full" defaultValue={defaultDay}>
+            <TabsList className="flex h-auto w-full flex-wrap justify-start gap-2 bg-transparent p-0">
+              {weekly.map((day) => (
+                <TabsTrigger className="px-3 py-2 text-sm font-medium" key={day.name} value={day.name}>
+                  {day.name.slice(0, 3)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            {weekly.map((day) => (
+              <TabsContent className="mt-6" key={day.name} value={day.name}>
+                {renderDayChart(day)}
+              </TabsContent>
+            ))}
+          </Tabs>
+        </div>
+      )
+    }
+
+    return (
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+        {summaryBlock}
+        {fullChart}
+      </div>
+    )
+  }
+
+  return (
+    <BusinessProfileSectionShell
+      appearance={appearance}
+      heading={heading}
+      id={id}
+      layoutSettings={layoutSettings}
+      summary={summary}
+    >
+      <div className={blockPresentationStyles.card}>{renderContent()}</div>
+    </BusinessProfileSectionShell>
   )
 }
 
 export const BusinessPhotosBlock: React.FC<BusinessSectionBlockProps> = ({
+  appearance,
   heading,
   id,
   items,
+  layoutSettings,
   maxPhotosToScrape,
   summary,
 }) => {
@@ -771,20 +1007,39 @@ export const BusinessPhotosBlock: React.FC<BusinessSectionBlockProps> = ({
 
   const cap = coerceMaxPhotosToScrape(maxPhotosToScrape)
   const displayItems = cap !== undefined ? gridItems.slice(0, cap) : gridItems
+  const variant = getBusinessProfileVariant('grid', layoutSettings) as
+    | 'carousel'
+    | 'grid'
+    | 'masonry'
+    | 'twoColumn'
 
   if (!heading && !hasRenderableSummary(summary) && displayItems.length === 0) return null
 
   return (
-    <SectionShell heading={heading} id={id} summary={summary}>
-      {displayItems.length > 0 ? <BusinessPhotosGrid items={displayItems} /> : null}
-    </SectionShell>
+    <BusinessProfileSectionShell
+      appearance={appearance}
+      heading={heading}
+      id={id}
+      layoutSettings={layoutSettings}
+      summary={summary}
+    >
+      {displayItems.length > 0 ? (
+        <BusinessPhotosGrid
+          columns={layoutSettings?.columns}
+          items={displayItems}
+          variant={variant}
+        />
+      ) : null}
+    </BusinessProfileSectionShell>
   )
 }
 
 export const BusinessReviewsBlock: React.FC<BusinessSectionBlockProps> = ({
+  appearance,
   heading,
   id,
   items,
+  layoutSettings,
   rawSection,
   summary,
 }) => {
@@ -799,83 +1054,132 @@ export const BusinessReviewsBlock: React.FC<BusinessSectionBlockProps> = ({
     ) ?? []
   const starKeys = ['5', '4', '3', '2', '1']
   const maxDistribution = Math.max(...starKeys.map((key) => getNumber(distribution?.[key]) ?? 0), 1)
+  const variant = getBusinessProfileVariant('split', layoutSettings)
 
   if (!heading && !hasRenderableSummary(summary) && !value && reviews.length === 0) return null
 
-  return (
-    <SectionShell heading={heading} id={id} summary={summary}>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
-        <div className="rounded-lg border border-border bg-card p-5 text-card-foreground">
-          {value !== undefined ? (
-            <>
-              <p className="text-5xl font-semibold tracking-normal">{value.toFixed(1)}</p>
-              <StarRating className="mt-3" rating={value} size="md" />
-            </>
-          ) : null}
-          {count ? <p className="mt-2 text-sm text-muted-foreground">{count} reviews</p> : null}
-          {distribution ? (
-            <div className="mt-6 space-y-2">
-              {starKeys.map((key) => {
-                const amount = getNumber(distribution[key]) ?? 0
-                return (
-                  <div className="grid grid-cols-[2rem_1fr_3rem] items-center gap-3" key={key}>
-                    <span className="text-sm text-muted-foreground">{key}</span>
-                    <div className="h-2 overflow-hidden rounded-full bg-muted">
-                      <div
-                        className="h-full rounded-full bg-primary"
-                        style={{ width: `${(amount / maxDistribution) * 100}%` }}
-                      />
-                    </div>
-                    <span className="text-right text-sm text-muted-foreground">{amount}</span>
-                  </div>
-                )
-              })}
-            </div>
+  const summaryPanel = (
+    <div className={blockPresentationStyles.card}>
+      {value !== undefined ? (
+        <>
+          <p className="text-5xl font-semibold tracking-normal">{value.toFixed(1)}</p>
+          <StarRating className="mt-3" rating={value} size="md" />
+        </>
+      ) : null}
+      {count ? <p className={cn('mt-2 text-sm', blockPresentationStyles.mutedText)}>{count} reviews</p> : null}
+      {distribution ? (
+        <div className="mt-6 space-y-2">
+          {starKeys.map((key) => {
+            const amount = getNumber(distribution[key]) ?? 0
+            return (
+              <div className="grid grid-cols-[2rem_1fr_3rem] items-center gap-3" key={key}>
+                <span className={cn('text-sm', blockPresentationStyles.mutedText)}>{key}</span>
+                <div className={cn('h-2 overflow-hidden rounded-full bg-muted', blockPresentationStyles.surfaceMuted)}>
+                  <div
+                    className="h-full rounded-full bg-primary [background-color:hsl(var(--bp-accent))]"
+                    style={{ width: `${(amount / maxDistribution) * 100}%` }}
+                  />
+                </div>
+                <span className={cn('text-right text-sm', blockPresentationStyles.mutedText)}>{amount}</span>
+              </div>
+            )
+          })}
+        </div>
+      ) : null}
+    </div>
+  )
+
+  const renderReviewCard = (review: NonNullable<BusinessSectionBlockProps['items']>[number], index: number) => {
+    const reviewStars = review.value ? parseReviewStarRating(review.value) : undefined
+
+    return (
+      <article className={blockPresentationStyles.card} key={`${review.label}-${index}`}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          {review.label ? <h3 className="text-base font-semibold">{review.label}</h3> : null}
+          {review.value ? (
+            reviewStars !== undefined ? (
+              <StarRating className="shrink-0" rating={reviewStars} />
+            ) : (
+              <span className={cn('shrink-0 rounded-full bg-muted px-3 py-1 text-xs font-medium', blockPresentationStyles.surfaceMuted)}>
+                {review.value}
+              </span>
+            )
           ) : null}
         </div>
-
-        {reviews.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-2">
-            {reviews.map((review, index) => {
-              const reviewStars = review.value ? parseReviewStarRating(review.value) : undefined
-              return (
-                <article
-                  className="rounded-lg border border-border bg-card p-5 text-card-foreground"
-                  key={`${review.label}-${index}`}
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    {review.label ? (
-                      <h3 className="text-base font-semibold">{review.label}</h3>
-                    ) : null}
-                    {review.value ? (
-                      reviewStars !== undefined ? (
-                        <StarRating className="shrink-0" rating={reviewStars} />
-                      ) : (
-                        <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-xs font-medium">
-                          {review.value}
-                        </span>
-                      )
-                    ) : null}
-                  </div>
-                  {review.description ? (
-                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                      {review.description}
-                    </p>
-                  ) : null}
-                </article>
-              )
-            })}
-          </div>
+        {review.description ? (
+          <p className={cn('mt-3 text-sm leading-6', blockPresentationStyles.mutedText)}>{review.description}</p>
         ) : null}
+      </article>
+    )
+  }
+
+  const renderReviews = () => {
+    if (reviews.length === 0) return null
+
+    if (variant === 'carousel') {
+      return (
+        <Carousel className="w-full">
+          <CarouselContent>
+            {reviews.map((review, index) => (
+              <CarouselItem className="basis-full md:basis-1/2" key={`${review.label}-${index}`}>
+                {renderReviewCard(review, index)}
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          {reviews.length > 1 ? (
+            <>
+              <CarouselPrevious />
+              <CarouselNext />
+            </>
+          ) : null}
+        </Carousel>
+      )
+    }
+
+    if (variant === 'list') {
+      return <div className="space-y-4">{reviews.map((review, index) => renderReviewCard(review, index))}</div>
+    }
+
+    return <div className="grid gap-4 md:grid-cols-2">{reviews.map((review, index) => renderReviewCard(review, index))}</div>
+  }
+
+  const renderContent = () => {
+    if (variant === 'list' || variant === 'carousel') {
+      return (
+        <div className="space-y-6">
+          {summaryPanel}
+          {renderReviews()}
+        </div>
+      )
+    }
+
+    return (
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
+        {summaryPanel}
+        {renderReviews()}
       </div>
-    </SectionShell>
+    )
+  }
+
+  return (
+    <BusinessProfileSectionShell
+      appearance={appearance}
+      heading={heading}
+      id={id}
+      layoutSettings={layoutSettings}
+      summary={summary}
+    >
+      {renderContent()}
+    </BusinessProfileSectionShell>
   )
 }
 
 export const BusinessServicesBlock: React.FC<BusinessSectionBlockProps> = ({
+  appearance,
   heading,
   id,
   items,
+  layoutSettings,
   summary,
 }) => {
   const visibleItems =
@@ -889,11 +1193,22 @@ export const BusinessServicesBlock: React.FC<BusinessSectionBlockProps> = ({
   const menuItems = visibleItems.filter((item) => inferServiceTab(item) === 'menu')
   const nonMenuItems = visibleItems.filter((item) => inferServiceTab(item) !== 'menu')
   const descriptionTabGroups = groupNonMenuByDescription(nonMenuItems)
+  const variant = getBusinessProfileVariant('tabs', layoutSettings) as 'accordion' | 'stacked' | 'tabs'
 
   return (
-    <SectionShell heading={heading} id={id} summary={summary}>
-      <BusinessServicesTabs descriptionTabGroups={descriptionTabGroups} menuItems={menuItems} />
-    </SectionShell>
+    <BusinessProfileSectionShell
+      appearance={appearance}
+      heading={heading}
+      id={id}
+      layoutSettings={layoutSettings}
+      summary={summary}
+    >
+      <BusinessServicesTabs
+        descriptionTabGroups={descriptionTabGroups}
+        menuItems={menuItems}
+        variant={variant}
+      />
+    </BusinessProfileSectionShell>
   )
 }
 export const BusinessQABlock = BusinessSectionBlock

@@ -3,22 +3,31 @@ import type { ArchiveBlock as ArchiveBlockProps, Post } from '@/payload-types'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
+
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import RichText from '@/components/RichText'
 
 import { CollectionArchive } from '@/components/CollectionArchive'
 import type { CardPostData } from '@/components/Card'
+import type { BlockLayoutSettingsInput } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type CollectionDoc = Post
 type CollectionSlug = 'posts'
 
 export const ArchiveBlock: React.FC<
   ArchiveBlockProps & {
+    appearance?: BlockAppearanceInput | null
+    disableInnerContainer?: boolean
     id?: string
+    layoutSettings?: BlockLayoutSettingsInput | null
   }
 > = async (props) => {
   const {
+    disableInnerContainer,
     id,
     introContent,
+    layoutSettings,
     limit: limitFromProps,
     populateBy,
     selectedDocs,
@@ -59,13 +68,17 @@ export const ArchiveBlock: React.FC<
   }
 
   return (
-    <div className="my-16" id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       {introContent && (
         <div className="container mb-16">
           <RichText className="ms-0 max-w-[48rem]" data={introContent} enableGutter={false} />
         </div>
       )}
       <CollectionArchive posts={docs as CardPostData[]} relationTo={collectionRelationTo} />
-    </div>
+    </BlockContentWrapper>
   )
 }

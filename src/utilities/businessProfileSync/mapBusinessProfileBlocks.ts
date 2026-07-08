@@ -5,6 +5,7 @@ import { BUSINESS_INFO_ROW_KEYS } from '@/blocks/BusinessProfileBlocks/businessI
 import { lexicalParagraph } from '@/utilities/lexicalParagraph'
 
 import { coerceMaxPhotosToScrape } from './coerceMaxPhotosToScrape'
+import { preserveEditorControlledFields } from './preserveEditorControlledFields'
 import type {
   BusinessProfileReview,
   BusinessProfileSyncData,
@@ -276,7 +277,7 @@ const mergeBusinessInfoBlock = (
     }
   }
 
-  return merged
+  return preserveEditorControlledFields(existing, merged)
 }
 
 const mergeBusinessReviewsBlock = (
@@ -291,7 +292,7 @@ const mergeBusinessReviewsBlock = (
 
   const nextItems = merged.items
   const prevItems = existing.items
-  if (!Array.isArray(nextItems)) return merged
+  if (!Array.isArray(nextItems)) return preserveEditorControlledFields(existing, merged)
 
   const showByKey = new Map<string, boolean>()
   if (Array.isArray(prevItems)) {
@@ -315,7 +316,7 @@ const mergeBusinessReviewsBlock = (
     return item
   })
 
-  return merged
+  return preserveEditorControlledFields(existing, merged)
 }
 
 const mergeBusinessServicesBlock = (
@@ -326,7 +327,7 @@ const mergeBusinessServicesBlock = (
 
   const nextItems = merged.items
   const prevItems = existing.items
-  if (!Array.isArray(nextItems)) return merged
+  if (!Array.isArray(nextItems)) return preserveEditorControlledFields(existing, merged)
 
   const showByKey = new Map<string, boolean>()
   if (Array.isArray(prevItems)) {
@@ -350,7 +351,7 @@ const mergeBusinessServicesBlock = (
     return item
   })
 
-  return merged
+  return preserveEditorControlledFields(existing, merged)
 }
 
 const mergeBusinessPhotosBlock = (
@@ -365,7 +366,7 @@ const mergeBusinessPhotosBlock = (
 
   const nextItems = merged.items
   const prevItems = existing.items
-  if (!Array.isArray(nextItems)) return merged
+  if (!Array.isArray(nextItems)) return preserveEditorControlledFields(existing, merged)
 
   const showByKey = new Map<string, boolean>()
   if (Array.isArray(prevItems)) {
@@ -389,7 +390,7 @@ const mergeBusinessPhotosBlock = (
     return item
   })
 
-  return merged
+  return preserveEditorControlledFields(existing, merged)
 }
 
 export const mapBusinessProfileBlocks = ({
@@ -699,7 +700,10 @@ export const mergeBusinessProfileBlocks = ({
       )
     }
 
-    return replacement
+    return preserveEditorControlledFields(
+      typedBlock as Record<string, unknown>,
+      replacement as Record<string, unknown>,
+    )
   })
 
   for (const replacement of replacementBlocks) {

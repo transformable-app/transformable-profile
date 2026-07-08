@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { accordionLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 import {
   FixedToolbarFeature,
   HeadingFeature,
@@ -73,22 +76,7 @@ export const AccordionBlock: Block = {
         condition: (_, siblingData) => siblingData.type === 'single',
       },
     },
-    {
-      name: 'width',
-      type: 'select',
-      label: 'Width',
-      defaultValue: 'content',
-      options: [
-        {
-          label: 'Content Width',
-          value: 'content',
-        },
-        {
-          label: 'Full Width',
-          value: 'full',
-        },
-      ],
-    },
+    ...blockPresentationFields(accordionLayoutOptions),
   ],
   labels: {
     plural: 'Accordions',

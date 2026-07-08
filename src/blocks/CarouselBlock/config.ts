@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { carouselLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 export const CarouselBlock: Block = {
   slug: 'carousel',
   interfaceName: 'CarouselBlock',
@@ -57,22 +60,7 @@ export const CarouselBlock: Block = {
       min: 1000,
       max: 10000,
     },
-    {
-      name: 'width',
-      type: 'select',
-      label: 'Width',
-      defaultValue: 'content',
-      options: [
-        {
-          label: 'Content Width',
-          value: 'content',
-        },
-        {
-          label: 'Full Width',
-          value: 'full',
-        },
-      ],
-    },
+    ...blockPresentationFields(carouselLayoutOptions),
   ],
   admin: {
     components: {

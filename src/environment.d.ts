@@ -10,6 +10,10 @@ declare global {
       PAYLOAD_JOBS_AUTORUN_CRON?: string
       NEXT_PUBLIC_RECAPTCHA_SITE_KEY?: string
       RECAPTCHA_SECRET_KEY?: string
+      DITTOFEED_ENABLED?: 'true' | 'false'
+      DITTOFEED_WRITE_KEY?: string
+      DITTOFEED_AUTH_HEADER?: string
+      DITTOFEED_API_BASE_URL?: string
       VERCEL_PROJECT_PRODUCTION_URL: string
     }
   }

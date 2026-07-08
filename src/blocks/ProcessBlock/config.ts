@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { processLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 export const ProcessBlock: Block = {
   slug: 'process',
   interfaceName: 'ProcessBlock',
@@ -128,6 +131,7 @@ export const ProcessBlock: Block = {
         },
       ],
     },
+    ...blockPresentationFields(processLayoutOptions),
   ],
   labels: {
     plural: 'Process Blocks',

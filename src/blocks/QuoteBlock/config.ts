@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { quoteLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 import {
   FixedToolbarFeature,
   HeadingFeature,
@@ -50,42 +53,7 @@ export const QuoteBlock: Block = {
       relationTo: 'media',
       label: 'Author Image',
     },
-    {
-      name: 'style',
-      type: 'select',
-      label: 'Style',
-      defaultValue: 'default',
-      options: [
-        {
-          label: 'Default',
-          value: 'default',
-        },
-        {
-          label: 'Large',
-          value: 'large',
-        },
-        {
-          label: 'Minimal',
-          value: 'minimal',
-        },
-      ],
-    },
-    {
-      name: 'width',
-      type: 'select',
-      label: 'Width',
-      defaultValue: 'content',
-      options: [
-        {
-          label: 'Content Width',
-          value: 'content',
-        },
-        {
-          label: 'Full Width',
-          value: 'full',
-        },
-      ],
-    },
+    ...blockPresentationFields(quoteLayoutOptions),
   ],
   labels: {
     plural: 'Quotes',

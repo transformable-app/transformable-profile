@@ -2,14 +2,15 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { Media } from '@/components/Media'
+import type { BlockLayoutSettingsInput } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 import { CountUpNumber } from './CountUpNumber'
 
 type NumbersBlockProps = {
-  id?: string
-  subtitle?: string | null
-  title?: string | null
+  appearance?: BlockAppearanceInput | null
   backgroundImage?:
     | {
         url?: string | null
@@ -18,17 +19,30 @@ type NumbersBlockProps = {
       }
     | string
     | null
+  blockType?: 'numbers'
+  disableInnerContainer?: boolean
+  id?: string
+  layoutSettings?: BlockLayoutSettingsInput | null
   numbers?: Array<{
     id?: string | null
     value?: number
     suffix?: string | null
     subtitle?: string | null
   }> | null
-  blockType?: 'numbers'
+  subtitle?: string | null
+  title?: string | null
 }
 
 export const NumbersBlock: React.FC<NumbersBlockProps> = async (props) => {
-  const { id, subtitle, title, backgroundImage: backgroundImageProp, numbers } = props
+  const {
+    disableInnerContainer,
+    id,
+    layoutSettings,
+    subtitle,
+    title,
+    backgroundImage: backgroundImageProp,
+    numbers,
+  } = props
 
   let bgResource: NumbersBlockProps['backgroundImage'] = backgroundImageProp
   if (typeof bgResource === 'string' && bgResource) {
@@ -45,10 +59,14 @@ export const NumbersBlock: React.FC<NumbersBlockProps> = async (props) => {
   const hasBgImage = bgResource && typeof bgResource === 'object' && !Array.isArray(bgResource)
 
   return (
-    <section
-      className="relative overflow-hidden py-16 md:py-24"
-      id={id ? `block-${id}` : undefined}
+    <BlockContentWrapper
+      className="!my-0"
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+      width="full"
     >
+      <section className="relative overflow-hidden py-16 md:py-24">
       {hasBgImage && (
         <div className="absolute inset-0 z-0">
           <Media fill imgClassName="object-cover" priority={false} resource={bgResource as never} />
@@ -107,6 +125,7 @@ export const NumbersBlock: React.FC<NumbersBlockProps> = async (props) => {
           })}
         </div>
       </div>
-    </section>
+      </section>
+    </BlockContentWrapper>
   )
 }

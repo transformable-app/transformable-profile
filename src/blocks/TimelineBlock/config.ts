@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { timelineLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 import {
   FixedToolbarFeature,
   HeadingFeature,
@@ -72,22 +75,7 @@ export const TimelineBlock: Block = {
         },
       ],
     },
-    {
-      name: 'width',
-      type: 'select',
-      label: 'Width',
-      defaultValue: 'content',
-      options: [
-        {
-          label: 'Content Width',
-          value: 'content',
-        },
-        {
-          label: 'Full Width',
-          value: 'full',
-        },
-      ],
-    },
+    ...blockPresentationFields(timelineLayoutOptions),
   ],
   admin: {
     components: {

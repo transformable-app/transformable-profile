@@ -1,9 +1,20 @@
 import React from 'react'
-import { cn } from '@/utilities/ui'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { ContentStats, type ContentStatsItem } from '@/components/Content/ContentStats'
+import {
+  getBlockColumns,
+  getBlockGap,
+  type BlockLayoutSettingsInput, type BlockPresentationProps,
+} from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type StatsBlockProps = {
+  appearance?: BlockAppearanceInput | null
+  blockType?: 'stats'
+  columns?: string | number
+  disableInnerContainer?: boolean
+  gap?: 'sm' | 'md' | 'lg'
   id?: string
   items?: Array<{
     id?: string
@@ -12,14 +23,13 @@ type StatsBlockProps = {
     description?: string
     icon?: string
   }>
-  columns?: string | number
-  gap?: 'sm' | 'md' | 'lg'
+  layoutSettings?: BlockLayoutSettingsInput | null
   width?: 'content' | 'full'
-  blockType?: 'stats'
 }
 
 export const StatsBlock: React.FC<StatsBlockProps> = (props) => {
-  const { id, items, columns, gap, width = 'content' } = props
+  const { disableInnerContainer, id, items, layoutSettings } = props
+  const gap = getBlockGap(props as BlockPresentationProps)
 
   if (!items || items.length === 0) {
     return null
@@ -39,13 +49,16 @@ export const StatsBlock: React.FC<StatsBlockProps> = (props) => {
     return null
   }
 
-  const columnsNum = typeof columns === 'string' ? parseInt(columns, 10) : columns || 3
+  const columnsNum = parseInt(getBlockColumns(props as BlockPresentationProps), 10)
   const validColumns = (columnsNum >= 2 && columnsNum <= 4 ? columnsNum : 3) as 2 | 3 | 4
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <ContentStats items={statsItems} columns={validColumns} gap={gap} />
-    </div>
+    </BlockContentWrapper>
   )
 }
-

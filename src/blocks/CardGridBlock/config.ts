@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { cardGridLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 import {
   FixedToolbarFeature,
   HeadingFeature,
@@ -57,66 +60,7 @@ export const CardGridBlock: Block = {
         },
       ],
     },
-    {
-      name: 'columns',
-      type: 'select',
-      label: 'Number of Columns',
-      defaultValue: '3',
-      options: [
-        {
-          label: '1 Column',
-          value: '1',
-        },
-        {
-          label: '2 Columns',
-          value: '2',
-        },
-        {
-          label: '3 Columns',
-          value: '3',
-        },
-        {
-          label: '4 Columns',
-          value: '4',
-        },
-      ],
-    },
-    {
-      name: 'gap',
-      type: 'select',
-      label: 'Gap Size',
-      defaultValue: 'md',
-      options: [
-        {
-          label: 'Small',
-          value: 'sm',
-        },
-        {
-          label: 'Medium',
-          value: 'md',
-        },
-        {
-          label: 'Large',
-          value: 'lg',
-        },
-      ],
-    },
-    {
-      name: 'width',
-      type: 'select',
-      label: 'Width',
-      defaultValue: 'content',
-      options: [
-        {
-          label: 'Content Width',
-          value: 'content',
-        },
-        {
-          label: 'Full Width',
-          value: 'full',
-        },
-      ],
-    },
+    ...blockPresentationFields(cardGridLayoutOptions),
   ],
   admin: {
     components: {

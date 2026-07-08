@@ -1,6 +1,18 @@
 import type { Block, Field } from 'payload'
 
 import { businessInfoContentFields } from './businessInfoFields'
+import {
+  businessHoursLayoutOptions,
+  businessInfoLayoutOptions,
+  businessMapLayoutOptions,
+  businessPhotosLayoutOptions,
+  businessPopularTimesLayoutOptions,
+  businessQALayoutOptions,
+  businessReviewsLayoutOptions,
+  businessServicesLayoutOptions,
+} from './layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+import type { BlockLayoutOptions } from '@/fields/blockLayout'
 import { defaultLexical } from '@/fields/defaultLexical'
 
 const syncFields: Field[] = [
@@ -135,13 +147,18 @@ const summaryRichTextField: Field = {
   },
 }
 
+const presentationFields = (layoutOptions: BlockLayoutOptions): Field[] =>
+  blockPresentationFields(layoutOptions)
+
 const createBusinessProfileBlock = ({
   interfaceName,
   label,
+  layoutOptions,
   slug,
 }: {
   interfaceName: string
   label: string
+  layoutOptions: BlockLayoutOptions
   slug:
     | 'businessHours'
     | 'businessMap'
@@ -182,6 +199,7 @@ const createBusinessProfileBlock = ({
         readOnly: true,
       },
     },
+    ...presentationFields(layoutOptions),
   ],
   labels: {
     plural: label,
@@ -224,6 +242,7 @@ export const BusinessInfoBlock: Block = {
         readOnly: true,
       },
     },
+    ...presentationFields(businessInfoLayoutOptions),
   ],
   labels: {
     plural: 'Business Info',
@@ -234,12 +253,14 @@ export const BusinessInfoBlock: Block = {
 export const BusinessHoursBlock = createBusinessProfileBlock({
   interfaceName: 'BusinessHoursBlock',
   label: 'Business Hours',
+  layoutOptions: businessHoursLayoutOptions,
   slug: 'businessHours',
 })
 
 export const BusinessPopularTimesBlock = createBusinessProfileBlock({
   interfaceName: 'BusinessPopularTimesBlock',
   label: 'Business Popular Times',
+  layoutOptions: businessPopularTimesLayoutOptions,
   slug: 'businessPopularTimes',
 })
 
@@ -291,6 +312,7 @@ export const BusinessPhotosBlock: Block = {
         readOnly: true,
       },
     },
+    ...presentationFields(businessPhotosLayoutOptions),
   ],
   labels: {
     plural: 'Business Photos',
@@ -345,6 +367,7 @@ export const BusinessReviewsBlock: Block = {
         readOnly: true,
       },
     },
+    ...presentationFields(businessReviewsLayoutOptions),
   ],
   labels: {
     plural: 'Business Reviews',
@@ -388,6 +411,7 @@ export const BusinessServicesBlock: Block = {
         readOnly: true,
       },
     },
+    ...presentationFields(businessServicesLayoutOptions),
   ],
   labels: {
     plural: 'Business Services',
@@ -398,12 +422,14 @@ export const BusinessServicesBlock: Block = {
 export const BusinessQABlock = createBusinessProfileBlock({
   interfaceName: 'BusinessQABlock',
   label: 'Business Q&A',
+  layoutOptions: businessQALayoutOptions,
   slug: 'businessQA',
 })
 
 export const BusinessMapBlock = createBusinessProfileBlock({
   interfaceName: 'BusinessMapBlock',
   label: 'Business Map',
+  layoutOptions: businessMapLayoutOptions,
   slug: 'businessMap',
 })
 

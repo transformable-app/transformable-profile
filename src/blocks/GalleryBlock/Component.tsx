@@ -1,9 +1,22 @@
 import React from 'react'
-import { cn } from '@/utilities/ui'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { ContentGallery, type ContentGalleryItem } from '@/components/Content/ContentGallery'
+import {
+  getBlockAspectRatio,
+  getBlockColumns,
+  getBlockGap,
+  type BlockLayoutSettingsInput, type BlockPresentationProps,
+} from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type GalleryBlockProps = {
+  appearance?: BlockAppearanceInput | null
+  aspectRatio?: 'square' | 'landscape' | 'portrait' | 'auto'
+  blockType?: 'gallery'
+  columns?: string | number
+  disableInnerContainer?: boolean
+  gap?: 'sm' | 'md' | 'lg'
   id?: string
   images?: Array<{
     id?: string
@@ -11,16 +24,15 @@ type GalleryBlockProps = {
     featured?: boolean
     caption?: string
   }>
-  columns?: string | number
-  gap?: 'sm' | 'md' | 'lg'
-  aspectRatio?: 'square' | 'landscape' | 'portrait' | 'auto'
+  layoutSettings?: BlockLayoutSettingsInput | null
   lightbox?: boolean
   width?: 'content' | 'full'
-  blockType?: 'gallery'
 }
 
 export const GalleryBlock: React.FC<GalleryBlockProps> = (props) => {
-  const { id, images, columns, gap, aspectRatio, lightbox, width = 'content' } = props
+  const { disableInnerContainer, id, images, lightbox, layoutSettings } = props
+  const gap = getBlockGap(props as BlockPresentationProps)
+  const aspectRatio = getBlockAspectRatio(props as BlockPresentationProps, 'auto') as GalleryBlockProps['aspectRatio']
 
   if (!images || images.length === 0) {
     return null
@@ -45,11 +57,15 @@ export const GalleryBlock: React.FC<GalleryBlockProps> = (props) => {
     return null
   }
 
-  const columnsNum = typeof columns === 'string' ? parseInt(columns, 10) : columns || 3
+  const columnsNum = parseInt(getBlockColumns(props as BlockPresentationProps), 10)
   const validColumns = (columnsNum >= 2 && columnsNum <= 4 ? columnsNum : 3) as 2 | 3 | 4
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <ContentGallery
         items={galleryItems}
         columns={validColumns}
@@ -57,6 +73,6 @@ export const GalleryBlock: React.FC<GalleryBlockProps> = (props) => {
         aspectRatio={aspectRatio}
         lightbox={lightbox}
       />
-    </div>
+    </BlockContentWrapper>
   )
 }

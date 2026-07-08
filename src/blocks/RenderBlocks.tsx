@@ -21,6 +21,7 @@ import { CarouselBlock } from '@/blocks/CarouselBlock/Component'
 import { CodeBlock } from '@/blocks/Code/Component'
 import { ColumnsBlock } from '@/blocks/ColumnsBlock/Component'
 import { ContentBlock } from '@/blocks/Content/Component'
+import { DittofeedTrackBlock } from '@/blocks/DittofeedTrackBlock/Component'
 import { EmbedBlock } from '@/blocks/EmbedBlock/Component'
 import { FAQBlock } from '@/blocks/FAQBlock/Component'
 import { FeaturesBlock } from '@/blocks/FeaturesBlock/Component'
@@ -41,6 +42,7 @@ import { TestimonialsBlock } from '@/blocks/TestimonialsBlock/Component'
 import { TimelineBlock } from '@/blocks/TimelineBlock/Component'
 import { VideoBlock } from '@/blocks/VideoBlock/Component'
 import { VideosBlock } from '@/blocks/VideosBlock/Component'
+import { BlockPresentationShell } from '@/blocks/BlockPresentationShell'
 import { cn } from '@/utilities/ui'
 
 const blockComponents = {
@@ -61,6 +63,7 @@ const blockComponents = {
   columns: ColumnsBlock,
   content: ContentBlock,
   cta: CallToActionBlock,
+  dittofeedTrack: DittofeedTrackBlock,
   embed: EmbedBlock,
   faq: FAQBlock,
   features: FeaturesBlock,
@@ -107,6 +110,13 @@ export const RenderBlocks: React.FC<{
             const Block = blockComponents[blockType]
 
             if (Block) {
+              const blockRecord = block as {
+                appearance?: unknown
+                id?: string
+                layoutSettings?: unknown
+                width?: 'content' | 'full'
+              }
+
               return (
                 <div
                   className={cn(
@@ -115,8 +125,15 @@ export const RenderBlocks: React.FC<{
                   )}
                   key={index}
                 >
-                  {/* @ts-expect-error there may be some mismatch between the expected types here */}
-                  <Block {...block} disableInnerContainer />
+                  <BlockPresentationShell
+                    appearance={blockRecord.appearance as never}
+                    id={blockRecord.id}
+                    layoutSettings={blockRecord.layoutSettings as never}
+                    width={blockRecord.width}
+                  >
+                    {/* @ts-expect-error there may be some mismatch between the expected types here */}
+                    <Block {...block} disableInnerContainer />
+                  </BlockPresentationShell>
                 </div>
               )
             }

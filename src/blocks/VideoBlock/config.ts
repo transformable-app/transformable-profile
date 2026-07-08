@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { videoLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 import {
   FixedToolbarFeature,
   HeadingFeature,
@@ -84,47 +87,12 @@ export const VideoBlock: Block = {
       }),
     },
     {
-      name: 'aspectRatio',
-      type: 'select',
-      label: 'Aspect Ratio',
-      defaultValue: '16:9',
-      options: [
-        {
-          label: '16:9',
-          value: '16:9',
-        },
-        {
-          label: '4:3',
-          value: '4:3',
-        },
-        {
-          label: '1:1',
-          value: '1:1',
-        },
-      ],
-    },
-    {
       name: 'autoplay',
       type: 'checkbox',
       label: 'Autoplay',
       defaultValue: false,
     },
-    {
-      name: 'width',
-      type: 'select',
-      label: 'Width',
-      defaultValue: 'content',
-      options: [
-        {
-          label: 'Content Width',
-          value: 'content',
-        },
-        {
-          label: 'Full Width',
-          value: 'full',
-        },
-      ],
-    },
+    ...blockPresentationFields(videoLayoutOptions),
   ],
   admin: {
     components: {

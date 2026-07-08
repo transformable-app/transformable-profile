@@ -7,6 +7,8 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
+import { heroSliderLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
 import { linkGroup } from '@/fields/linkGroup'
 
 export const HeroSliderBlock: Block = {
@@ -98,5 +100,6 @@ export const HeroSliderBlock: Block = {
       min: 2000,
       max: 15000,
     },
+    ...blockPresentationFields(heroSliderLayoutOptions),
   ],
 }

@@ -49,6 +49,85 @@ export const Footer: GlobalConfig = {
       },
     },
     {
+      type: 'collapsible',
+      label: 'Dittofeed tracking',
+      admin: {
+        description: 'Optional sitewide Dittofeed page-view tracking.',
+        initCollapsed: true,
+      },
+      fields: [
+        {
+          name: 'dittofeedTracking',
+          type: 'group',
+          fields: [
+            {
+              name: 'enabled',
+              type: 'checkbox',
+              label: 'Enable Dittofeed tracking',
+            },
+            {
+              name: 'trackPageViews',
+              type: 'checkbox',
+              admin: {
+                condition: (_, siblingData) => Boolean(siblingData?.enabled),
+              },
+              defaultValue: true,
+              label: 'Track every page view',
+            },
+            {
+              name: 'pageEventName',
+              type: 'text',
+              admin: {
+                condition: (_, siblingData) => Boolean(siblingData?.enabled),
+              },
+              defaultValue: 'Page Viewed',
+              label: 'Page event name',
+            },
+            {
+              name: 'includeSearchParams',
+              type: 'checkbox',
+              admin: {
+                condition: (_, siblingData) => Boolean(siblingData?.enabled),
+              },
+              label: 'Include query strings in tracked URLs',
+            },
+            {
+              name: 'requireConsent',
+              type: 'checkbox',
+              admin: {
+                condition: (_, siblingData) => Boolean(siblingData?.enabled),
+                description:
+                  'Only tracks when localStorage.dittofeed_tracking_consent is set to true.',
+              },
+              label: 'Require tracking consent flag',
+            },
+            {
+              name: 'properties',
+              type: 'array',
+              admin: {
+                condition: (_, siblingData) => Boolean(siblingData?.enabled),
+                description: 'Optional static properties sent with each page event.',
+                initCollapsed: true,
+              },
+              fields: [
+                {
+                  name: 'key',
+                  type: 'text',
+                  required: true,
+                },
+                {
+                  name: 'value',
+                  type: 'text',
+                  required: true,
+                },
+              ],
+              label: 'Page event properties',
+            },
+          ],
+        },
+      ],
+    },
+    {
       name: 'navItems',
       type: 'array',
       fields: [

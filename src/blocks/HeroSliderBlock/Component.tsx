@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import Autoplay from 'embla-carousel-autoplay'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { CMSLink } from '@/components/Link'
 import { Media } from '@/components/Media'
 import RichText from '@/components/RichText'
@@ -13,6 +14,8 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel'
+import type { BlockLayoutSettingsInput } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 function HeroSlideLogo({
   resource,
@@ -46,18 +49,23 @@ type HeroSliderSlide = {
 }
 
 type HeroSliderBlockProps = {
-  id?: string
-  blockType?: 'heroSlider'
-  slides?: HeroSliderSlide[] | null
-  showNavigation?: boolean | null
-  loop?: boolean | null
+  appearance?: BlockAppearanceInput | null
   autoPlay?: boolean | null
   autoplayDelay?: number | null
+  blockType?: 'heroSlider'
+  disableInnerContainer?: boolean
+  id?: string
+  layoutSettings?: BlockLayoutSettingsInput | null
+  loop?: boolean | null
+  showNavigation?: boolean | null
+  slides?: HeroSliderSlide[] | null
 }
 
 export const HeroSliderBlock: React.FC<HeroSliderBlockProps> = (props) => {
   const {
+    disableInnerContainer,
     id,
+    layoutSettings,
     slides,
     showNavigation = true,
     loop = true,
@@ -75,12 +83,15 @@ export const HeroSliderBlock: React.FC<HeroSliderBlockProps> = (props) => {
   if (slideList.length === 0) return null
 
   return (
-    <div
-      className="relative flex min-h-[80vh] items-center text-white"
-      id={id ? `block-${id}` : undefined}
-      data-theme="dark"
+    <BlockContentWrapper
+      className="!my-0"
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+      width="full"
     >
-      <Carousel
+      <div className="relative flex min-h-[80vh] items-center text-white" data-theme="dark">
+        <Carousel
         className="w-full"
         opts={{
           align: 'start',
@@ -151,6 +162,7 @@ export const HeroSliderBlock: React.FC<HeroSliderBlockProps> = (props) => {
           </>
         )}
       </Carousel>
-    </div>
+      </div>
+    </BlockContentWrapper>
   )
 }

@@ -1041,4 +1041,69 @@ describe('business profile parsing', () => {
       ]),
     )
   })
+
+  it('preserves appearance and layoutSettings across merge for all business profile block types', () => {
+    const editorSettings = {
+      appearance: {
+        useSiteDefaults: false,
+        background: '#fff5d0',
+        accent: '#F9600B',
+      },
+      layoutSettings: {
+        variant: 'list',
+        width: 'full',
+        padding: 'lg',
+        headingAlign: 'center',
+      },
+    }
+
+    const replacementBlocks = mapBusinessProfileBlocks({
+      data: {
+        fetchedAt: '2026-05-10T00:00:00.000Z',
+        identity: { name: 'Test Place', description: 'About us' },
+        hours: { openNow: true, regular: ['Monday: 9 AM-5 PM'] },
+        location: {
+          address: '123 Main St',
+          coordinates: { lat: 40, lng: -75 },
+        },
+        photos: [{ caption: 'Front', imageUrl: 'https://example.com/photo.jpg' }],
+        reviews: [{ author: 'Alex', rating: 5, text: 'Great' }],
+        services: [{ name: 'Wi-Fi', description: 'Free Wi-Fi' }],
+      },
+      profileID: 'p1',
+    })
+
+    const blockTypes = [
+      'businessInfo',
+      'businessHours',
+      'businessMap',
+      'businessPhotos',
+      'businessPopularTimes',
+      'businessQA',
+      'businessReviews',
+      'businessServices',
+    ] as const
+
+    const existingBlocks = blockTypes.map((blockType) => ({
+      blockType,
+      heading: 'Custom heading',
+      sync: { profile: 'p1' },
+      ...editorSettings,
+    }))
+
+    const merged = mergeBusinessProfileBlocks({
+      existingBlocks,
+      profileID: 'p1',
+      replacementBlocks,
+    })
+
+    for (const blockType of blockTypes) {
+      const block = merged.find(
+        (entry): entry is Record<string, unknown> =>
+          Boolean(entry && typeof entry === 'object' && (entry as { blockType?: string }).blockType === blockType),
+      )
+      expect(block?.appearance).toEqual(editorSettings.appearance)
+      expect(block?.layoutSettings).toEqual(editorSettings.layoutSettings)
+    }
+  })
 })

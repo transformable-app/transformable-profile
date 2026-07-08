@@ -64,6 +64,7 @@
     "payload": "3.85.0",
     "prism-react-renderer": "^2.3.1",
     "react": "19.2.6",
+    "react-colorful": "^5.7.0",
     "react-dom": "19.2.6",
     "react-hook-form": "7.45.4",
     "rollup": ">=4.59.0",

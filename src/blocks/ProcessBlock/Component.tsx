@@ -1,10 +1,13 @@
 import NextImage from 'next/image'
 import React from 'react'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import type { Media, Page, Post, ProcessBlock as ProcessBlockType } from '@/payload-types'
 
 import { CMSLink } from '@/components/Link'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
+import type { BlockLayoutSettingsInput } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 import { cn } from '@/utilities/ui'
 
 const ACCENT_COLORS: Record<string, string> = {
@@ -13,15 +16,25 @@ const ACCENT_COLORS: Record<string, string> = {
   green: 'bg-[hsl(var(--block-step-green))]',
 }
 
-export const ProcessBlock: React.FC<ProcessBlockType> = (props) => {
-  const { id, subtitle, title, steps } = props
+export const ProcessBlock: React.FC<
+  ProcessBlockType & {
+    appearance?: BlockAppearanceInput | null
+    disableInnerContainer?: boolean
+    layoutSettings?: BlockLayoutSettingsInput | null
+  }
+> = (props) => {
+  const { disableInnerContainer, id, layoutSettings, subtitle, title, steps } = props
 
   if (!steps || steps.length === 0) {
     return null
   }
 
   return (
-    <section className="my-16 container" id={id ? `block-${id}` : undefined}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <header className="mb-10">
         {subtitle && (
           <p className="font-inter text-base font-semibold text-[hsl(var(--block-accent))] mb-2 uppercase">
@@ -158,6 +171,6 @@ export const ProcessBlock: React.FC<ProcessBlockType> = (props) => {
           )
         })}
       </div>
-    </section>
+    </BlockContentWrapper>
   )
 }

@@ -1,20 +1,26 @@
 import React from 'react'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
+import { getBlockAspectRatio, type BlockLayoutSettingsInput, type BlockPresentationProps } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 import { cn } from '@/utilities/ui'
 
 type EmbedBlockProps = {
-  id?: string
-  title?: string | null
-  embedType?: 'iframeUrl' | 'iframeCode' | 'customHtml'
-  iframeUrl?: string | null
-  iframeCode?: string | null
-  html?: string | null
-  css?: string | null
-  width?: 'content' | 'full'
-  aspectRatio?: '16:9' | '4:3' | '1:1' | '21:9' | 'auto'
   allowFullScreen?: boolean | null
   allowTransparency?: boolean | null
+  appearance?: BlockAppearanceInput | null
+  aspectRatio?: '16:9' | '4:3' | '1:1' | '21:9' | 'auto'
   blockType?: 'embed'
+  css?: string | null
+  disableInnerContainer?: boolean
+  embedType?: 'iframeUrl' | 'iframeCode' | 'customHtml'
+  html?: string | null
+  id?: string
+  iframeCode?: string | null
+  iframeUrl?: string | null
+  layoutSettings?: BlockLayoutSettingsInput | null
+  title?: string | null
+  width?: 'content' | 'full'
 }
 
 const aspectRatioClasses: Record<NonNullable<EmbedBlockProps['aspectRatio']>, string> = {
@@ -71,19 +77,22 @@ const buildSrcDoc = (html?: string | null, css?: string | null, allowTransparenc
 </html>`
 }
 
-export const EmbedBlock: React.FC<EmbedBlockProps> = ({
-  id,
-  title,
-  embedType,
-  iframeUrl,
-  iframeCode,
-  html,
-  css,
-  width = 'full',
-  aspectRatio = '16:9',
-  allowFullScreen = true,
-  allowTransparency = true,
-}) => {
+export const EmbedBlock: React.FC<EmbedBlockProps> = (props) => {
+  const {
+    disableInnerContainer,
+    id,
+    layoutSettings,
+    title,
+    embedType,
+    iframeUrl,
+    iframeCode,
+    html,
+    css,
+    allowFullScreen = true,
+    allowTransparency = true,
+  } = props
+  const aspectRatio = getBlockAspectRatio(props as BlockPresentationProps, '16:9') as EmbedBlockProps['aspectRatio']
+
   const parsedIframeAttributes = embedType === 'iframeCode' ? getIframeAttributes(iframeCode) : null
   const parsedSrc = parsedIframeAttributes?.src
   const src = embedType === 'iframeUrl' ? iframeUrl : parsedSrc
@@ -98,12 +107,16 @@ export const EmbedBlock: React.FC<EmbedBlockProps> = ({
   }
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       {title ? <h3 className="mb-4 text-2xl font-semibold">{title}</h3> : null}
       <div
         className={cn(
           'overflow-hidden rounded-2xl border border-border bg-card shadow-sm',
-          aspectRatio !== 'auto' && aspectRatioClasses[aspectRatio],
+          aspectRatio !== 'auto' && aspectRatioClasses[aspectRatio ?? '16:9'],
         )}
       >
         <iframe
@@ -128,6 +141,6 @@ export const EmbedBlock: React.FC<EmbedBlockProps> = ({
           title={title ?? 'Embedded content'}
         />
       </div>
-    </div>
+    </BlockContentWrapper>
   )
 }

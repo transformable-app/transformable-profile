@@ -279,6 +279,7 @@ export interface Page {
   layout: (
     | CallToActionBlock
     | ContentBlock
+    | DittofeedTrackBlock
     | MediaBlock
     | ArchiveBlock
     | FormBlock
@@ -360,6 +361,7 @@ export interface Post {
     | (
         | CallToActionBlock
         | ContentBlock
+        | DittofeedTrackBlock
         | MediaBlock
         | ArchiveBlock
         | FormBlock
@@ -573,7 +575,6 @@ export interface CallToActionBlock {
    * Optional. If not set, a solid orange background is used.
    */
   backgroundImage?: (string | null) | Media;
-  width?: ('content' | 'full') | null;
   links?:
     | {
         link: {
@@ -598,6 +599,60 @@ export interface CallToActionBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'cta';
@@ -648,9 +703,86 @@ export interface ContentBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'content';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DittofeedTrackBlock".
+ */
+export interface DittofeedTrackBlock {
+  enabled?: boolean | null;
+  eventName: string;
+  fireOncePerSession?: boolean | null;
+  requireConsent?: boolean | null;
+  /**
+   * Optional static properties sent with the event.
+   */
+  properties?:
+    | {
+        key: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'dittofeedTrack';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -658,6 +790,60 @@ export interface ContentBlock {
  */
 export interface MediaBlock {
   media: string | Media;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'mediaBlock';
@@ -691,6 +877,60 @@ export interface ArchiveBlock {
         value: string | Post;
       }[]
     | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'archive';
@@ -717,6 +957,60 @@ export interface FormBlock {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'formBlock';
@@ -904,6 +1198,30 @@ export interface Form {
         id?: string | null;
       }[]
     | null;
+  dittofeed?: {
+    enabled?: boolean | null;
+    eventName?: string | null;
+    /**
+     * Optional form field name to use as the Dittofeed userId. If blank, email field is used when available.
+     */
+    userIdField?: string | null;
+    emailField?: string | null;
+    nameField?: string | null;
+    includeAllFieldsAsProperties?: boolean | null;
+    /**
+     * Specific form field names to include as event properties.
+     */
+    propertyFields?:
+      | {
+          field: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Comma-separated field names to exclude from properties. reCAPTCHA fields are always excluded.
+     */
+    excludeFields?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -927,7 +1245,60 @@ export interface CarouselBlock {
    * Time in milliseconds between slide transitions when autoplay is enabled
    */
   autoplayDelay?: number | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'carousel';
@@ -972,6 +1343,60 @@ export interface LogosBlock {
    * Show previous/next arrows when slider is enabled.
    */
   showArrows?: boolean | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'logos';
@@ -1005,7 +1430,60 @@ export interface AccordionBlock {
     | null;
   type?: ('single' | 'multiple') | null;
   collapsible?: boolean | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'accordion';
@@ -1052,7 +1530,60 @@ export interface TabsBlock {
    * ID of the tab to show by default (leave empty for first tab)
    */
   defaultTab?: string | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'tabs';
@@ -1085,9 +1616,62 @@ export interface ColumnsBlock {
         id?: string | null;
       }[]
     | null;
-  columns?: ('1' | '2' | '3' | '4') | null;
-  gap?: ('sm' | 'md' | 'lg') | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'columns' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+    columns?: ('2' | '3' | '4') | null;
+    gap?: ('sm' | 'md' | 'lg') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'columns';
@@ -1115,13 +1699,66 @@ export interface EmbedBlock {
    * Optional CSS scoped to the custom HTML iframe.
    */
   css?: string | null;
-  width?: ('full' | 'content') | null;
-  aspectRatio?: ('16:9' | '4:3' | '1:1' | '21:9' | 'auto') | null;
   allowFullScreen?: boolean | null;
   /**
    * Only applies to custom HTML + CSS embeds.
    */
   allowTransparency?: boolean | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+    aspectRatio?: ('auto' | '16:9' | '4:3' | '1:1' | '21:9') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'embed';
@@ -1155,9 +1792,62 @@ export interface CardGridBlock {
         id?: string | null;
       }[]
     | null;
-  columns?: ('1' | '2' | '3' | '4') | null;
-  gap?: ('sm' | 'md' | 'lg') | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'grid' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+    columns?: ('2' | '3' | '4') | null;
+    gap?: ('sm' | 'md' | 'lg') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'cardGrid';
@@ -1179,9 +1869,62 @@ export interface StatsBlock {
         id?: string | null;
       }[]
     | null;
-  columns?: ('2' | '3' | '4') | null;
-  gap?: ('sm' | 'md' | 'lg') | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'grid' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+    columns?: ('2' | '3' | '4') | null;
+    gap?: ('sm' | 'md' | 'lg') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'stats';
@@ -1191,7 +1934,6 @@ export interface StatsBlock {
  * via the `definition` "TestimonialsBlock".
  */
 export interface TestimonialsBlock {
-  displayMode?: ('single' | 'carousel') | null;
   testimonial?: {
     quote: {
       root: {
@@ -1237,7 +1979,60 @@ export interface TestimonialsBlock {
     | null;
   backgroundImage?: (string | null) | Media;
   squareBottom?: boolean | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: ('single' | 'carousel') | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'testimonials';
@@ -1255,11 +2050,64 @@ export interface GalleryBlock {
         id?: string | null;
       }[]
     | null;
-  columns?: ('2' | '3' | '4') | null;
-  gap?: ('sm' | 'md' | 'lg') | null;
-  aspectRatio?: ('square' | 'landscape' | 'portrait' | 'auto') | null;
   lightbox?: boolean | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'grid' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+    columns?: ('2' | '3' | '4') | null;
+    gap?: ('sm' | 'md' | 'lg') | null;
+    aspectRatio?: ('auto' | '16:9' | '4:3' | '1:1' | '21:9') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'gallery';
@@ -1294,9 +2142,61 @@ export interface FeaturesBlock {
         id?: string | null;
       }[]
     | null;
-  layout?: ('grid' | 'list') | null;
-  columns?: ('2' | '3' | '4') | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: ('grid' | 'list') | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+    columns?: ('2' | '3' | '4') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'features';
@@ -1325,8 +2225,60 @@ export interface QuoteBlock {
   role?: string | null;
   company?: string | null;
   image?: (string | null) | Media;
-  style?: ('default' | 'large' | 'minimal') | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: ('default' | 'large' | 'minimal') | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'quote';
@@ -1363,7 +2315,60 @@ export interface TimelineBlock {
       }[]
     | null;
   orientation?: ('vertical' | 'horizontal') | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'timeline';
@@ -1402,9 +2407,62 @@ export interface VideoBlock {
     };
     [k: string]: unknown;
   } | null;
-  aspectRatio?: ('16:9' | '4:3' | '1:1') | null;
   autoplay?: boolean | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+    aspectRatio?: ('auto' | '16:9' | '4:3' | '1:1' | '21:9') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'video';
@@ -1445,13 +2503,66 @@ export interface VideosBlock {
           };
           [k: string]: unknown;
         } | null;
-        aspectRatio?: ('16:9' | '4:3' | '1:1') | null;
         autoplay?: boolean | null;
         id?: string | null;
       }[]
     | null;
-  columns?: ('1' | '2' | '3') | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'grid' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+    columns?: ('2' | '3' | '4') | null;
+    aspectRatio?: ('auto' | '16:9' | '4:3' | '1:1' | '21:9') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'videos';
@@ -1484,7 +2595,60 @@ export interface FAQBlock {
     | null;
   type?: ('single' | 'multiple') | null;
   collapsible?: boolean | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'faq';
@@ -1533,8 +2697,61 @@ export interface PricingBlock {
         id?: string | null;
       }[]
     | null;
-  columns?: ('2' | '3' | '4') | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'grid' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+    columns?: ('2' | '3' | '4') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'pricing';
@@ -1575,9 +2792,61 @@ export interface TeamBlock {
         id?: string | null;
       }[]
     | null;
-  columns?: ('2' | '3' | '4') | null;
-  layout?: ('grid' | 'list') | null;
-  width?: ('content' | 'full') | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: ('grid' | 'list') | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+    columns?: ('2' | '3' | '4') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'team';
@@ -1587,7 +2856,6 @@ export interface TeamBlock {
  * via the `definition` "BannerBlock".
  */
 export interface BannerBlock {
-  style: 'info' | 'warning' | 'error' | 'success';
   content: {
     root: {
       type: string;
@@ -1603,6 +2871,60 @@ export interface BannerBlock {
     };
     [k: string]: unknown;
   };
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: ('info' | 'warning' | 'error' | 'success') | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'banner';
@@ -1614,6 +2936,60 @@ export interface BannerBlock {
 export interface CodeBlock {
   language?: ('typescript' | 'javascript' | 'css') | null;
   code: string;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'code';
@@ -1763,6 +3139,60 @@ export interface HeroSliderBlock {
   loop?: boolean | null;
   autoPlay?: boolean | null;
   autoplayDelay?: number | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'heroSlider';
@@ -1801,6 +3231,60 @@ export interface NumbersBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'numbers';
@@ -1858,6 +3342,60 @@ export interface ProcessBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'process';
@@ -1887,6 +3425,60 @@ export interface HighlightsBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'highlights';
@@ -2005,6 +3597,60 @@ export interface BusinessInfoBlock {
     | number
     | boolean
     | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: ('cards' | 'list' | 'compact') | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'businessInfo';
@@ -2162,6 +3808,60 @@ export interface BusinessHoursBlock {
     | number
     | boolean
     | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: ('split' | 'stacked' | 'compact') | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'businessHours';
@@ -2223,6 +3923,60 @@ export interface BusinessPopularTimesBlock {
     | number
     | boolean
     | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: ('chart' | 'summaryOnly' | 'dayTabs') | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'businessPopularTimes';
@@ -2290,6 +4044,61 @@ export interface BusinessPhotosBlock {
     | number
     | boolean
     | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: ('grid' | 'twoColumn' | 'masonry' | 'carousel') | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+    columns?: ('2' | '3' | '4') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'businessPhotos';
@@ -2357,6 +4166,60 @@ export interface BusinessReviewsBlock {
     | number
     | boolean
     | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: ('split' | 'list' | 'carousel') | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'businessReviews';
@@ -2421,6 +4284,60 @@ export interface BusinessServicesBlock {
     | number
     | boolean
     | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: ('tabs' | 'stacked' | 'accordion') | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'businessServices';
@@ -2482,6 +4399,60 @@ export interface BusinessQABlock {
     | number
     | boolean
     | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: ('cards' | 'accordion' | 'twoColumn') | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'businessQA';
@@ -2543,6 +4514,60 @@ export interface BusinessMapBlock {
     | number
     | boolean
     | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: ('stacked' | 'sideBySide' | 'mapOnly') | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'businessMap';
@@ -2892,6 +4917,7 @@ export interface PagesSelect<T extends boolean = true> {
     | {
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
+        dittofeedTrack?: T | DittofeedTrackBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
@@ -2952,7 +4978,6 @@ export interface CallToActionBlockSelect<T extends boolean = true> {
   headingAccent?: T;
   description?: T;
   backgroundImage?: T;
-  width?: T;
   links?:
     | T
     | {
@@ -2967,6 +4992,28 @@ export interface CallToActionBlockSelect<T extends boolean = true> {
               appearance?: T;
             };
         id?: T;
+      };
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
       };
   id?: T;
   blockName?: T;
@@ -2994,6 +5041,47 @@ export interface ContentBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DittofeedTrackBlock_select".
+ */
+export interface DittofeedTrackBlockSelect<T extends boolean = true> {
+  enabled?: T;
+  eventName?: T;
+  fireOncePerSession?: T;
+  requireConsent?: T;
+  properties?:
+    | T
+    | {
+        key?: T;
+        value?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3003,6 +5091,28 @@ export interface ContentBlockSelect<T extends boolean = true> {
  */
 export interface MediaBlockSelect<T extends boolean = true> {
   media?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3016,6 +5126,28 @@ export interface ArchiveBlockSelect<T extends boolean = true> {
   relationTo?: T;
   limit?: T;
   selectedDocs?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3027,6 +5159,28 @@ export interface FormBlockSelect<T extends boolean = true> {
   form?: T;
   enableIntro?: T;
   introContent?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3047,7 +5201,28 @@ export interface CarouselBlockSelect<T extends boolean = true> {
   showNavigation?: T;
   autoPlay?: T;
   autoplayDelay?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3083,6 +5258,28 @@ export interface HeroSliderBlockSelect<T extends boolean = true> {
   loop?: T;
   autoPlay?: T;
   autoplayDelay?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3105,6 +5302,28 @@ export interface LogosBlockSelect<T extends boolean = true> {
   useSlider?: T;
   sliderInterval?: T;
   showArrows?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3123,6 +5342,28 @@ export interface NumbersBlockSelect<T extends boolean = true> {
         suffix?: T;
         subtitle?: T;
         id?: T;
+      };
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
       };
   id?: T;
   blockName?: T;
@@ -3153,6 +5394,28 @@ export interface ProcessBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3171,7 +5434,28 @@ export interface AccordionBlockSelect<T extends boolean = true> {
       };
   type?: T;
   collapsible?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3191,7 +5475,28 @@ export interface TabsBlockSelect<T extends boolean = true> {
         id?: T;
       };
   defaultTab?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3209,9 +5514,30 @@ export interface ColumnsBlockSelect<T extends boolean = true> {
         image?: T;
         id?: T;
       };
-  columns?: T;
-  gap?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+        columns?: T;
+        gap?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3226,10 +5552,31 @@ export interface EmbedBlockSelect<T extends boolean = true> {
   iframeCode?: T;
   html?: T;
   css?: T;
-  width?: T;
-  aspectRatio?: T;
   allowFullScreen?: T;
   allowTransparency?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+        aspectRatio?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3248,9 +5595,30 @@ export interface CardGridBlockSelect<T extends boolean = true> {
         footer?: T;
         id?: T;
       };
-  columns?: T;
-  gap?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+        columns?: T;
+        gap?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3268,9 +5636,30 @@ export interface StatsBlockSelect<T extends boolean = true> {
         icon?: T;
         id?: T;
       };
-  columns?: T;
-  gap?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+        columns?: T;
+        gap?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3279,7 +5668,6 @@ export interface StatsBlockSelect<T extends boolean = true> {
  * via the `definition` "TestimonialsBlock_select".
  */
 export interface TestimonialsBlockSelect<T extends boolean = true> {
-  displayMode?: T;
   testimonial?:
     | T
     | {
@@ -3299,7 +5687,28 @@ export interface TestimonialsBlockSelect<T extends boolean = true> {
       };
   backgroundImage?: T;
   squareBottom?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3316,11 +5725,32 @@ export interface GalleryBlockSelect<T extends boolean = true> {
         caption?: T;
         id?: T;
       };
-  columns?: T;
-  gap?: T;
-  aspectRatio?: T;
   lightbox?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+        columns?: T;
+        gap?: T;
+        aspectRatio?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3337,9 +5767,29 @@ export interface FeaturesBlockSelect<T extends boolean = true> {
         icon?: T;
         id?: T;
       };
-  layout?: T;
-  columns?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+        columns?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3365,6 +5815,28 @@ export interface HighlightsBlockSelect<T extends boolean = true> {
         description?: T;
         id?: T;
       };
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3378,8 +5850,28 @@ export interface QuoteBlockSelect<T extends boolean = true> {
   role?: T;
   company?: T;
   image?: T;
-  style?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3398,7 +5890,28 @@ export interface TimelineBlockSelect<T extends boolean = true> {
         id?: T;
       };
   orientation?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3413,9 +5926,30 @@ export interface VideoBlockSelect<T extends boolean = true> {
   videoUrl?: T;
   title?: T;
   description?: T;
-  aspectRatio?: T;
   autoplay?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+        aspectRatio?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3433,12 +5967,33 @@ export interface VideosBlockSelect<T extends boolean = true> {
         videoUrl?: T;
         title?: T;
         description?: T;
-        aspectRatio?: T;
         autoplay?: T;
         id?: T;
       };
-  columns?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+        columns?: T;
+        aspectRatio?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3456,7 +6011,28 @@ export interface FAQBlockSelect<T extends boolean = true> {
       };
   type?: T;
   collapsible?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3492,8 +6068,29 @@ export interface PricingBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
-  columns?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+        columns?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3519,9 +6116,29 @@ export interface TeamBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
-  columns?: T;
-  layout?: T;
-  width?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+        columns?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3530,8 +6147,29 @@ export interface TeamBlockSelect<T extends boolean = true> {
  * via the `definition` "BannerBlock_select".
  */
 export interface BannerBlockSelect<T extends boolean = true> {
-  style?: T;
   content?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3654,6 +6292,28 @@ export interface BusinessInfoBlockSelect<T extends boolean = true> {
         value?: T;
       };
   rawSection?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3682,6 +6342,28 @@ export interface BusinessHoursBlockSelect<T extends boolean = true> {
         id?: T;
       };
   rawSection?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3710,6 +6392,28 @@ export interface BusinessPopularTimesBlockSelect<T extends boolean = true> {
         id?: T;
       };
   rawSection?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3741,6 +6445,29 @@ export interface BusinessPhotosBlockSelect<T extends boolean = true> {
         id?: T;
       };
   rawSection?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+        columns?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3772,6 +6499,28 @@ export interface BusinessReviewsBlockSelect<T extends boolean = true> {
         id?: T;
       };
   rawSection?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3803,6 +6552,28 @@ export interface BusinessServicesBlockSelect<T extends boolean = true> {
         id?: T;
       };
   rawSection?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3831,6 +6602,28 @@ export interface BusinessQABlockSelect<T extends boolean = true> {
         id?: T;
       };
   rawSection?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3859,6 +6652,28 @@ export interface BusinessMapBlockSelect<T extends boolean = true> {
         id?: T;
       };
   rawSection?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3869,6 +6684,28 @@ export interface BusinessMapBlockSelect<T extends boolean = true> {
 export interface CodeBlockSelect<T extends boolean = true> {
   language?: T;
   code?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3885,6 +6722,7 @@ export interface PostsSelect<T extends boolean = true> {
     | {
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
+        dittofeedTrack?: T | DittofeedTrackBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
@@ -4267,6 +7105,23 @@ export interface FormsSelect<T extends boolean = true> {
         message?: T;
         id?: T;
       };
+  dittofeed?:
+    | T
+    | {
+        enabled?: T;
+        eventName?: T;
+        userIdField?: T;
+        emailField?: T;
+        nameField?: T;
+        includeAllFieldsAsProperties?: T;
+        propertyFields?:
+          | T
+          | {
+              field?: T;
+              id?: T;
+            };
+        excludeFields?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4511,123 +7366,123 @@ export interface AdminSetting {
 export interface Design {
   id: string;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   background?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   foreground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   card?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   cardForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   primary?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   primaryForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   secondary?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   secondaryForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   muted?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   mutedForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   accent?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   accentForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   border?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   input?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   ring?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkBackground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkCard?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkCardForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkPrimary?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkPrimaryForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkSecondary?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkSecondaryForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkMuted?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkMutedForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkAccent?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkAccentForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkBorder?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkInput?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkRing?: string | null;
   bodyFont?:
@@ -4685,87 +7540,87 @@ export interface Design {
       )
     | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   headerBackground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   headerForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   headerLink?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   headerLinkHover?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   headerAccent?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   blockSurface?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   blockSurfaceForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   blockCardBackground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   blockCardForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   blockAccent?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   blockAccentForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   blockBorder?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   blockTabActive?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   blockTabInactive?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   blockTabForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   blockStepOrange?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   blockStepTeal?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   blockStepGreen?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkBlockSurface?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkBlockSurfaceForeground?: string | null;
   /**
-   * Hex colors are converted to the HSL triplets used by the frontend theme.
+   * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
    */
   darkBlockBorder?: string | null;
   updatedAt?: string | null;
@@ -4842,6 +7697,26 @@ export interface Footer {
    * JSON-LD structured data for SEO.
    */
   jsonLd?: string | null;
+  dittofeedTracking?: {
+    enabled?: boolean | null;
+    trackPageViews?: boolean | null;
+    pageEventName?: string | null;
+    includeSearchParams?: boolean | null;
+    /**
+     * Only tracks when localStorage.dittofeed_tracking_consent is set to true.
+     */
+    requireConsent?: boolean | null;
+    /**
+     * Optional static properties sent with each page event.
+     */
+    properties?:
+      | {
+          key: string;
+          value: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   navItems?:
     | {
         link: {
@@ -4990,6 +7865,7 @@ export interface IndexPage {
     | (
         | CallToActionBlock
         | ContentBlock
+        | DittofeedTrackBlock
         | MediaBlock
         | ArchiveBlock
         | FormBlock
@@ -5185,6 +8061,22 @@ export interface FooterSelect<T extends boolean = true> {
   brandDescription?: T;
   logo?: T;
   jsonLd?: T;
+  dittofeedTracking?:
+    | T
+    | {
+        enabled?: T;
+        trackPageViews?: T;
+        pageEventName?: T;
+        includeSearchParams?: T;
+        requireConsent?: T;
+        properties?:
+          | T
+          | {
+              key?: T;
+              value?: T;
+              id?: T;
+            };
+      };
   navItems?:
     | T
     | {
@@ -5254,6 +8146,7 @@ export interface IndexPagesSelect<T extends boolean = true> {
     | {
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
+        dittofeedTrack?: T | DittofeedTrackBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;

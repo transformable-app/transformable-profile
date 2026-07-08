@@ -1,9 +1,16 @@
 import React from 'react'
-import { cn } from '@/utilities/ui'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { ContentCarousel, type ContentCarouselItem } from '@/components/Content/ContentCarousel'
+import type { BlockLayoutSettingsInput } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type CarouselBlockProps = {
+  appearance?: BlockAppearanceInput | null
+  autoPlay?: boolean
+  autoplayDelay?: number
+  blockType?: 'carousel'
+  disableInnerContainer?: boolean
   id?: string
   items?: Array<{
     id?: string
@@ -12,15 +19,14 @@ type CarouselBlockProps = {
     content?: string
     image?: string | { url?: string }
   }>
+  layoutSettings?: BlockLayoutSettingsInput | null
   showNavigation?: boolean
-  autoPlay?: boolean
-  autoplayDelay?: number
   width?: 'content' | 'full'
-  blockType?: 'carousel'
 }
 
 export const CarouselBlock: React.FC<CarouselBlockProps> = (props) => {
-  const { id, items, showNavigation, autoPlay, autoplayDelay, width = 'content' } = props
+  const { disableInnerContainer, id, items, showNavigation, autoPlay, autoplayDelay, layoutSettings } =
+    props
 
   if (!items || items.length === 0) {
     return null
@@ -38,14 +44,17 @@ export const CarouselBlock: React.FC<CarouselBlockProps> = (props) => {
   }))
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <ContentCarousel
         items={carouselItems}
         showNavigation={showNavigation}
         autoPlay={autoPlay}
         autoplayDelay={autoplayDelay}
       />
-    </div>
+    </BlockContentWrapper>
   )
 }
-

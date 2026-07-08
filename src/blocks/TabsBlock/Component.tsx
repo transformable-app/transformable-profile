@@ -1,27 +1,33 @@
 import React from 'react'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
-import { cn } from '@/utilities/ui'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import RichText from '@/components/RichText'
+import type { BlockLayoutSettingsInput } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type TabsBlockProps = {
-  id?: string
+  appearance?: BlockAppearanceInput | null
+  blockType?: 'tabs'
+  defaultTab?: string
+  disableInnerContainer?: boolean
   heading?: string
   highlightedHeading?: string
+  id?: string
   items?: Array<{
     id?: string
     title?: string
     summary?: string
     content?: DefaultTypedEditorState
   }>
-  defaultTab?: string
+  layoutSettings?: BlockLayoutSettingsInput | null
   width?: 'content' | 'full'
-  blockType?: 'tabs'
 }
 
 export const TabsBlock: React.FC<TabsBlockProps> = (props) => {
-  const { id, heading, highlightedHeading, items, defaultTab, width = 'content' } = props
+  const { disableInnerContainer, id, heading, highlightedHeading, items, defaultTab, layoutSettings } =
+    props
 
   if (!items || items.length === 0) {
     return null
@@ -43,7 +49,11 @@ export const TabsBlock: React.FC<TabsBlockProps> = (props) => {
   const initialTab = defaultTab || tabItems[0]?.id
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <div className="grid gap-10">
         {(heading || highlightedHeading) && (
           <div className="space-y-2">
@@ -99,6 +109,6 @@ export const TabsBlock: React.FC<TabsBlockProps> = (props) => {
           </div>
         </Tabs>
       </div>
-    </div>
+    </BlockContentWrapper>
   )
 }

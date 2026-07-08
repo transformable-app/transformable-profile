@@ -4,7 +4,16 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { XIcon } from 'lucide-react'
 
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel'
 import { cn } from '@/utilities/ui'
+
+import { blockPresentationStyles } from '@/blocks/BlockPresentationShell'
 
 export type BusinessPhotosGridItem = {
   src: string
@@ -12,10 +21,32 @@ export type BusinessPhotosGridItem = {
 }
 
 export type BusinessPhotosGridProps = {
+  columns?: string | null
   items: BusinessPhotosGridItem[]
+  variant?: 'carousel' | 'grid' | 'masonry' | 'twoColumn'
 }
 
-export const BusinessPhotosGrid: React.FC<BusinessPhotosGridProps> = ({ items }) => {
+const gridColumnClasses = (columns?: string | null, variant?: BusinessPhotosGridProps['variant']) => {
+  if (variant === 'twoColumn') {
+    return 'grid-cols-1 sm:grid-cols-2'
+  }
+
+  switch (columns) {
+    case '2':
+      return 'grid-cols-1 sm:grid-cols-2'
+    case '3':
+      return 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+    case '4':
+    default:
+      return 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+  }
+}
+
+export const BusinessPhotosGrid: React.FC<BusinessPhotosGridProps> = ({
+  columns,
+  items,
+  variant = 'grid',
+}) => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
 
   const closeLightbox = useCallback(() => {
@@ -53,12 +84,44 @@ export const BusinessPhotosGrid: React.FC<BusinessPhotosGridProps> = ({ items })
 
   const current = selectedIndex !== null ? items[selectedIndex] : null
 
+  const openLightbox = (index: number) => {
+    setSelectedIndex(index)
+  }
+
+  const photoButtonClass = cn(
+    'group relative block aspect-[4/3] w-full overflow-hidden rounded-lg p-0 text-left',
+    blockPresentationStyles.cardBorder,
+    blockPresentationStyles.surfaceMuted,
+    'cursor-pointer transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus:ring-ring',
+  )
+
+  const renderPhotoButton = (item: BusinessPhotosGridItem, index: number) => (
+    <button
+      type="button"
+      key={`${item.src}-${index}`}
+      className={photoButtonClass}
+      onClick={() => openLightbox(index)}
+      aria-label={
+        item.caption ? `Open photo: ${item.caption}` : `Open photo ${index + 1} of ${items.length}`
+      }
+    >
+      <img
+        alt={item.caption || `Business photo ${index + 1}`}
+        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+        loading="lazy"
+        src={item.src}
+      />
+      {item.caption ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-black/55 p-3 text-sm font-medium text-white">
+          {item.caption}
+        </div>
+      ) : null}
+    </button>
+  )
+
   const lightbox =
     current && selectedIndex !== null ? (
-      <div
-        className="fixed inset-0 z-50 m-0 flex flex-col bg-black/90 p-0"
-        role="presentation"
-      >
+      <div className="fixed inset-0 z-50 m-0 flex flex-col bg-black/90 p-0" role="presentation">
         <div className="flex shrink-0 justify-end pr-2 pt-[max(1rem,env(safe-area-inset-top))]">
           <button
             type="button"
@@ -142,40 +205,48 @@ export const BusinessPhotosGrid: React.FC<BusinessPhotosGridProps> = ({ items })
       </div>
     ) : null
 
-  return (
-    <>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+  let gallery: React.ReactNode = null
+
+  if (variant === 'carousel') {
+    gallery = (
+      <Carousel className="w-full">
+        <CarouselContent>
+          {items.map((item, index) => (
+            <CarouselItem className="basis-full sm:basis-1/2 lg:basis-1/3" key={`${item.src}-${index}`}>
+              {renderPhotoButton(item, index)}
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        {items.length > 1 ? (
+          <>
+            <CarouselPrevious />
+            <CarouselNext />
+          </>
+        ) : null}
+      </Carousel>
+    )
+  } else if (variant === 'masonry') {
+    gallery = (
+      <div className="columns-1 gap-3 sm:columns-2 lg:columns-3">
         {items.map((item, index) => (
-          <button
-            type="button"
-            key={`${item.src}-${index}`}
-            className={cn(
-              'group relative block aspect-[4/3] w-full overflow-hidden rounded-lg border border-border bg-muted p-0 text-left',
-              'cursor-pointer transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            )}
-            onClick={() => setSelectedIndex(index)}
-            aria-label={
-              item.caption ? `Open photo: ${item.caption}` : `Open photo ${index + 1} of ${items.length}`
-            }
-          >
-            <img
-              alt={item.caption || `Business photo ${index + 1}`}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-              loading="lazy"
-              src={item.src}
-            />
-            {item.caption ? (
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-black/55 p-3 text-sm font-medium text-white">
-                {item.caption}
-              </div>
-            ) : null}
-          </button>
+          <div className="mb-3 break-inside-avoid" key={`${item.src}-${index}`}>
+            {renderPhotoButton(item, index)}
+          </div>
         ))}
       </div>
+    )
+  } else {
+    gallery = (
+      <div className={cn('grid gap-3', gridColumnClasses(columns, variant))}>
+        {items.map((item, index) => renderPhotoButton(item, index))}
+      </div>
+    )
+  }
 
-      {lightbox && typeof document !== 'undefined'
-        ? createPortal(lightbox, document.body)
-        : null}
+  return (
+    <>
+      {gallery}
+      {lightbox && typeof document !== 'undefined' ? createPortal(lightbox, document.body) : null}
     </>
   )
 }

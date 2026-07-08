@@ -1,5 +1,7 @@
 import type { Block } from 'payload'
 
+import { pricingLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
 import { link } from '@/fields/link'
 
 export const PricingBlock: Block = {
@@ -71,42 +73,7 @@ export const PricingBlock: Block = {
         }),
       ],
     },
-    {
-      name: 'columns',
-      type: 'select',
-      label: 'Number of Columns',
-      defaultValue: '3',
-      options: [
-        {
-          label: '2 Columns',
-          value: '2',
-        },
-        {
-          label: '3 Columns',
-          value: '3',
-        },
-        {
-          label: '4 Columns',
-          value: '4',
-        },
-      ],
-    },
-    {
-      name: 'width',
-      type: 'select',
-      label: 'Width',
-      defaultValue: 'content',
-      options: [
-        {
-          label: 'Content Width',
-          value: 'content',
-        },
-        {
-          label: 'Full Width',
-          value: 'full',
-        },
-      ],
-    },
+    ...blockPresentationFields(pricingLayoutOptions),
   ],
   admin: {
     components: {

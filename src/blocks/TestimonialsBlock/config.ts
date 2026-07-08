@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { testimonialsLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 import {
   FixedToolbarFeature,
   HeadingFeature,
@@ -12,22 +15,6 @@ export const TestimonialsBlock: Block = {
   slug: 'testimonials',
   interfaceName: 'TestimonialsBlock',
   fields: [
-    {
-      name: 'displayMode',
-      type: 'select',
-      label: 'Display Mode',
-      defaultValue: 'single',
-      options: [
-        {
-          label: 'Single Testimonial',
-          value: 'single',
-        },
-        {
-          label: 'Carousel',
-          value: 'carousel',
-        },
-      ],
-    },
     {
       name: 'testimonial',
       type: 'group',
@@ -127,22 +114,7 @@ export const TestimonialsBlock: Block = {
       label: 'Remove bottom border radius',
       defaultValue: false,
     },
-    {
-      name: 'width',
-      type: 'select',
-      label: 'Width',
-      defaultValue: 'content',
-      options: [
-        {
-          label: 'Content Width',
-          value: 'content',
-        },
-        {
-          label: 'Full Width',
-          value: 'full',
-        },
-      ],
-    },
+    ...blockPresentationFields(testimonialsLayoutOptions),
   ],
   admin: {
     components: {

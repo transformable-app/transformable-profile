@@ -291,7 +291,7 @@ export const fetchViaFirecrawl = async (
   }
 
   const shouldLogRawHTML =
-    overrides?.logRawHtml ?? process.env.BUSINESS_PROFILE_LOG_RAW_HTML !== 'false'
+    overrides?.logRawHtml ?? process.env.BUSINESS_PROFILE_LOG_RAW_HTML === 'true'
 
   if (shouldLogRawHTML && best.source !== 'none') {
     await logFirecrawlRawHTML({

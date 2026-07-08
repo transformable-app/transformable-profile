@@ -7,6 +7,7 @@ import { CardGridBlock } from '@/blocks/CardGridBlock/config'
 import { CarouselBlock } from '@/blocks/CarouselBlock/config'
 import { ColumnsBlock } from '@/blocks/ColumnsBlock/config'
 import { Content } from '@/blocks/Content/config'
+import { DittofeedTrackBlock } from '@/blocks/DittofeedTrackBlock/config'
 import { EmbedBlock } from '@/blocks/EmbedBlock/config'
 import { FAQBlock } from '@/blocks/FAQBlock/config'
 import { FeaturesBlock } from '@/blocks/FeaturesBlock/config'
@@ -167,6 +168,7 @@ export const IndexPages: GlobalConfig = {
               blocks: [
                 CallToAction,
                 Content,
+                DittofeedTrackBlock,
                 MediaBlock,
                 Archive,
                 FormBlock,

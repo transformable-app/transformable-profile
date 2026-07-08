@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { numbersLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 export const NumbersBlock: Block = {
   slug: 'numbers',
   interfaceName: 'NumbersBlock',
@@ -72,5 +75,6 @@ export const NumbersBlock: Block = {
         },
       ],
     },
+    ...blockPresentationFields(numbersLayoutOptions),
   ],
 }

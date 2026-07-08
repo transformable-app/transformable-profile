@@ -1,11 +1,18 @@
 import React from 'react'
-import { cn } from '@/utilities/ui'
 import type { Page, Post } from '@/payload-types'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { ContentPricing, type ContentPricingPlan } from '@/components/Content/ContentPricing'
+import { getBlockColumns, type BlockLayoutSettingsInput, type BlockPresentationProps } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type PricingBlockProps = {
+  appearance?: BlockAppearanceInput | null
+  blockType?: 'pricing'
+  columns?: string | number
+  disableInnerContainer?: boolean
   id?: string
+  layoutSettings?: BlockLayoutSettingsInput | null
   plans?: Array<{
     id?: string
     name?: string
@@ -26,13 +33,11 @@ type PricingBlockProps = {
       }
     }
   }>
-  columns?: string | number
   width?: 'content' | 'full'
-  blockType?: 'pricing'
 }
 
 export const PricingBlock: React.FC<PricingBlockProps> = (props) => {
-  const { id, plans, columns, width = 'content' } = props
+  const { disableInnerContainer, id, layoutSettings, plans } = props
 
   if (!plans || plans.length === 0) {
     return null
@@ -82,13 +87,16 @@ export const PricingBlock: React.FC<PricingBlockProps> = (props) => {
     return null
   }
 
-  const columnsNum = typeof columns === 'string' ? parseInt(columns, 10) : columns || 3
+  const columnsNum = parseInt(getBlockColumns(props as BlockPresentationProps), 10)
   const validColumns = (columnsNum >= 2 && columnsNum <= 4 ? columnsNum : 3) as 2 | 3 | 4
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <ContentPricing plans={pricingPlans} columns={validColumns} />
-    </div>
+    </BlockContentWrapper>
   )
 }
-

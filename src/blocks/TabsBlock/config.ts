@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { tabsLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 import {
   FixedToolbarFeature,
   HeadingFeature,
@@ -77,22 +80,7 @@ export const TabsBlock: Block = {
         description: 'ID of the tab to show by default (leave empty for first tab)',
       },
     },
-    {
-      name: 'width',
-      type: 'select',
-      label: 'Width',
-      defaultValue: 'content',
-      options: [
-        {
-          label: 'Content Width',
-          value: 'content',
-        },
-        {
-          label: 'Full Width',
-          value: 'full',
-        },
-      ],
-    },
+    ...blockPresentationFields(tabsLayoutOptions),
   ],
   admin: {
     components: {

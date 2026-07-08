@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { faqLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 import {
   FixedToolbarFeature,
   HeadingFeature,
@@ -68,22 +71,7 @@ export const FAQBlock: Block = {
         condition: (_, siblingData) => siblingData.type === 'single',
       },
     },
-    {
-      name: 'width',
-      type: 'select',
-      label: 'Width',
-      defaultValue: 'content',
-      options: [
-        {
-          label: 'Content Width',
-          value: 'content',
-        },
-        {
-          label: 'Full Width',
-          value: 'full',
-        },
-      ],
-    },
+    ...blockPresentationFields(faqLayoutOptions),
   ],
   admin: {
     components: {

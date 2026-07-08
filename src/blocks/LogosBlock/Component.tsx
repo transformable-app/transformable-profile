@@ -1,7 +1,10 @@
 import React from 'react'
 import Image from 'next/image'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
+import type { BlockLayoutSettingsInput } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 import { cn } from '@/utilities/ui'
 
 import { LogosSlider } from './LogosSlider'
@@ -28,15 +31,18 @@ type LogoItem = {
 }
 
 type LogosBlockProps = {
+  appearance?: BlockAppearanceInput | null
+  blockType?: 'logos'
+  disableInnerContainer?: boolean
   id?: string
-  subtitle?: string | null
-  title?: string | null
+  layoutSettings?: BlockLayoutSettingsInput | null
   logos?: Array<LogoItem> | null
   logosAtLargestResolution?: number | null
-  useSlider?: boolean | null
-  sliderInterval?: number | null
   showArrows?: boolean | null
-  blockType?: 'logos'
+  sliderInterval?: number | null
+  subtitle?: string | null
+  title?: string | null
+  useSlider?: boolean | null
 }
 
 type NormalizedLogo = {
@@ -76,7 +82,9 @@ function normalizeLogos(logos: Array<LogoItem> | null | undefined): NormalizedLo
 
 export const LogosBlock: React.FC<LogosBlockProps> = (props) => {
   const {
+    disableInnerContainer,
     id,
+    layoutSettings,
     subtitle,
     title,
     logos,
@@ -93,7 +101,11 @@ export const LogosBlock: React.FC<LogosBlockProps> = (props) => {
   const xlColsClass = XL_GRID_COLS[cols] ?? XL_GRID_COLS[5]
 
   return (
-    <section className="my-16 container" id={id ? `block-${id}` : undefined}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       {(subtitle || title) && (
         <header className="mb-10">
           {subtitle && (
@@ -169,6 +181,6 @@ export const LogosBlock: React.FC<LogosBlockProps> = (props) => {
           })}
         </div>
       )}
-    </section>
+    </BlockContentWrapper>
   )
 }

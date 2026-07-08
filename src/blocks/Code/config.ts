@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { codeLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 export const Code: Block = {
   slug: 'code',
   interfaceName: 'CodeBlock',
@@ -29,5 +32,6 @@ export const Code: Block = {
       label: false,
       required: true,
     },
+    ...blockPresentationFields(codeLayoutOptions),
   ],
 }

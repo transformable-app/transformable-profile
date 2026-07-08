@@ -1,8 +1,11 @@
 import React from 'react'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import RichText from '@/components/RichText'
 import { ContentVideo } from '@/components/Content/ContentVideo'
+import { getBlockColumns, type BlockLayoutSettingsInput, type BlockPresentationProps } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 import { cn } from '@/utilities/ui'
 
 type VideoItem = {
@@ -18,11 +21,14 @@ type VideoItem = {
 }
 
 type VideosBlockProps = {
-  id?: string
-  videos?: VideoItem[]
-  columns?: string | number
-  width?: 'content' | 'full'
+  appearance?: BlockAppearanceInput | null
   blockType?: 'videos'
+  columns?: string | number
+  disableInnerContainer?: boolean
+  id?: string
+  layoutSettings?: BlockLayoutSettingsInput | null
+  videos?: VideoItem[]
+  width?: 'content' | 'full'
 }
 
 const gridClassNames: Record<1 | 2 | 3, string> = {
@@ -32,7 +38,7 @@ const gridClassNames: Record<1 | 2 | 3, string> = {
 }
 
 export const VideosBlock: React.FC<VideosBlockProps> = (props) => {
-  const { id, videos, columns, width = 'content' } = props
+  const { disableInnerContainer, id, videos, layoutSettings } = props
 
   const validVideos = (videos || []).filter((video) => {
     if (!video.videoType) return false
@@ -45,14 +51,15 @@ export const VideosBlock: React.FC<VideosBlockProps> = (props) => {
     return null
   }
 
-  const parsedColumns = typeof columns === 'string' ? Number.parseInt(columns, 10) : columns
-  const validColumns = (parsedColumns && parsedColumns >= 1 && parsedColumns <= 3 ? parsedColumns : 2) as
-    | 1
-    | 2
-    | 3
+  const parsedColumns = parseInt(getBlockColumns(props as BlockPresentationProps, '2'), 10)
+  const validColumns = (parsedColumns >= 1 && parsedColumns <= 3 ? parsedColumns : 2) as 1 | 2 | 3
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id}
+      layoutSettings={layoutSettings}
+    >
       <div className={cn('grid gap-8', gridClassNames[validColumns])}>
         {validVideos.map((video, index) => (
           <ContentVideo
@@ -70,6 +77,6 @@ export const VideosBlock: React.FC<VideosBlockProps> = (props) => {
           />
         ))}
       </div>
-    </div>
+    </BlockContentWrapper>
   )
 }

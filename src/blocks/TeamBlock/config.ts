@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { teamLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 import {
   FixedToolbarFeature,
   HeadingFeature,
@@ -78,58 +81,7 @@ export const TeamBlock: Block = {
         },
       ],
     },
-    {
-      name: 'columns',
-      type: 'select',
-      label: 'Number of Columns',
-      defaultValue: '3',
-      options: [
-        {
-          label: '2 Columns',
-          value: '2',
-        },
-        {
-          label: '3 Columns',
-          value: '3',
-        },
-        {
-          label: '4 Columns',
-          value: '4',
-        },
-      ],
-    },
-    {
-      name: 'layout',
-      type: 'select',
-      label: 'Layout',
-      defaultValue: 'grid',
-      options: [
-        {
-          label: 'Grid',
-          value: 'grid',
-        },
-        {
-          label: 'List',
-          value: 'list',
-        },
-      ],
-    },
-    {
-      name: 'width',
-      type: 'select',
-      label: 'Width',
-      defaultValue: 'content',
-      options: [
-        {
-          label: 'Content Width',
-          value: 'content',
-        },
-        {
-          label: 'Full Width',
-          value: 'full',
-        },
-      ],
-    },
+    ...blockPresentationFields(teamLayoutOptions),
   ],
   admin: {
     components: {

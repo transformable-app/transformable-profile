@@ -1,24 +1,30 @@
 import React from 'react'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
-import { cn } from '@/utilities/ui'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { ContentQuote } from '@/components/Content/ContentQuote'
 import RichText from '@/components/RichText'
+import { getBlockVariant, type BlockLayoutSettingsInput, type BlockPresentationProps } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type QuoteBlockProps = {
-  id?: string
-  quote?: DefaultTypedEditorState
+  appearance?: BlockAppearanceInput | null
   author?: string
-  role?: string
+  blockType?: 'quote'
   company?: string
+  disableInnerContainer?: boolean
+  id?: string
   image?: string | { url?: string }
+  layoutSettings?: BlockLayoutSettingsInput | null
+  quote?: DefaultTypedEditorState
+  role?: string
   style?: 'default' | 'large' | 'minimal'
   width?: 'content' | 'full'
-  blockType?: 'quote'
 }
 
 export const QuoteBlock: React.FC<QuoteBlockProps> = (props) => {
-  const { id, quote, author, role, company, image, style, width = 'content' } = props
+  const { disableInnerContainer, id, quote, author, role, company, image, layoutSettings } = props
+  const style = getBlockVariant(props as BlockPresentationProps, 'default') as QuoteBlockProps['style']
 
   if (!quote) {
     return null
@@ -28,7 +34,11 @@ export const QuoteBlock: React.FC<QuoteBlockProps> = (props) => {
     typeof image === 'object' && image && 'url' in image ? (image.url as string) : undefined
 
   return (
-    <div className={cn('my-16', width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <ContentQuote
         quote={<RichText data={quote} enableGutter={false} />}
         author={author}
@@ -37,7 +47,7 @@ export const QuoteBlock: React.FC<QuoteBlockProps> = (props) => {
         image={imageUrl}
         style={style}
       />
-    </div>
+    </BlockContentWrapper>
   )
 }
 

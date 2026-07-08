@@ -7,6 +7,9 @@ import {
   InlineToolbarFeature,
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
+
+import { callToActionLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
 import { linkGroup } from '@/fields/linkGroup'
 
 export const CallToAction: Block = {
@@ -68,28 +71,13 @@ export const CallToAction: Block = {
         description: 'Optional. If not set, a solid orange background is used.',
       },
     },
-    {
-      name: 'width',
-      type: 'select',
-      label: 'Width',
-      defaultValue: 'content',
-      options: [
-        {
-          label: 'Content Width',
-          value: 'content',
-        },
-        {
-          label: 'Full Width',
-          value: 'full',
-        },
-      ],
-    },
     linkGroup({
       appearances: ['default', 'outline'],
       overrides: {
         maxRows: 2,
       },
     }),
+    ...blockPresentationFields(callToActionLayoutOptions),
   ],
   labels: {
     plural: 'Calls to Action',

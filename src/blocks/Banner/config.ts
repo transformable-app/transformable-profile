@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { bannerLayoutOptions } from '@/blocks/layoutOptions'
+import { blockPresentationFields } from '@/fields/blockPresentationFields'
+
 import {
   FixedToolbarFeature,
   HeadingFeature,
@@ -11,18 +14,6 @@ import {
 export const Banner: Block = {
   slug: 'banner',
   fields: [
-    {
-      name: 'style',
-      type: 'select',
-      defaultValue: 'info',
-      options: [
-        { label: 'Info', value: 'info' },
-        { label: 'Warning', value: 'warning' },
-        { label: 'Error', value: 'error' },
-        { label: 'Success', value: 'success' },
-      ],
-      required: true,
-    },
     {
       name: 'content',
       type: 'richText',
@@ -40,6 +31,7 @@ export const Banner: Block = {
       label: false,
       required: true,
     },
+    ...blockPresentationFields(bannerLayoutOptions),
   ],
   interfaceName: 'BannerBlock',
 }

@@ -1,13 +1,21 @@
 import React from 'react'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
-import { cn } from '@/utilities/ui'
 
+import { BlockContentWrapper } from '@/blocks/BlockContentWrapper'
 import { ContentTestimonials, type ContentTestimonialItem } from '@/components/Content/ContentTestimonials'
 import RichText from '@/components/RichText'
+import { getBlockVariant, type BlockLayoutSettingsInput, type BlockPresentationProps } from '@/utilities/blockPresentation'
+import type { BlockAppearanceInput } from '@/utilities/resolveBlockAppearance'
 
 type TestimonialsBlockProps = {
-  id?: string
+  appearance?: BlockAppearanceInput | null
+  backgroundImage?: string | { url?: string }
+  blockType?: 'testimonials'
+  disableInnerContainer?: boolean
   displayMode?: 'single' | 'carousel'
+  id?: string
+  layoutSettings?: BlockLayoutSettingsInput | null
+  squareBottom?: boolean
   testimonial?: {
     quote?: DefaultTypedEditorState
     author?: string
@@ -21,22 +29,20 @@ type TestimonialsBlockProps = {
     role?: string
     company?: string
   }>
-  backgroundImage?: string | { url?: string }
-  squareBottom?: boolean
   width?: 'content' | 'full'
-  blockType?: 'testimonials'
 }
 
 export const TestimonialsBlock: React.FC<TestimonialsBlockProps> = (props) => {
   const {
+    disableInnerContainer,
     id,
-    displayMode = 'single',
+    layoutSettings,
     testimonial,
     testimonials = [],
     backgroundImage,
     squareBottom = false,
-    width = 'content',
   } = props
+  const displayMode = getBlockVariant(props as BlockPresentationProps, 'single') as 'single' | 'carousel'
 
   const sourceItems = displayMode === 'single' ? (testimonial ? [testimonial] : []) : testimonials
 
@@ -63,13 +69,18 @@ export const TestimonialsBlock: React.FC<TestimonialsBlockProps> = (props) => {
       : undefined
 
   return (
-    <div className={cn(width === 'content' && 'container')} id={`block-${id}`}>
+    <BlockContentWrapper
+      className="!my-0"
+      disableInnerContainer={disableInnerContainer}
+      id={id ?? undefined}
+      layoutSettings={layoutSettings}
+    >
       <ContentTestimonials
         items={displayMode === 'single' ? [testimonialItems[0]!] : testimonialItems}
         mode={displayMode}
         backgroundImage={backgroundImageUrl}
         squareBottom={squareBottom}
       />
-    </div>
+    </BlockContentWrapper>
   )
 }

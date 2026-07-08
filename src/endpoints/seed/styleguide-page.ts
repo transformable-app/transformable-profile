@@ -208,7 +208,10 @@ export const styleguidePage = ({
     {
       blockName: 'Columns',
       blockType: 'columns',
-      columns: '2',
+      layoutSettings: {
+        columns: '2',
+        variant: 'columns',
+      },
       items: [
         {
           title: 'Column one',
@@ -227,7 +230,10 @@ export const styleguidePage = ({
     {
       blockName: 'Card grid',
       blockType: 'cardGrid',
-      columns: '2',
+      layoutSettings: {
+        columns: '2' as const,
+        variant: 'grid',
+      },
       items: [
         {
           title: 'Card A',
@@ -245,7 +251,10 @@ export const styleguidePage = ({
     {
       blockName: 'Stats',
       blockType: 'stats',
-      columns: '3',
+      layoutSettings: {
+        columns: '3',
+        variant: 'grid',
+      },
       items: [
         { label: 'Latency', value: 42, description: 'ms (demo)', icon: '⚡' },
         { label: 'Satisfaction', value: 100, description: '% (demo)', icon: '★' },
@@ -254,7 +263,9 @@ export const styleguidePage = ({
     {
       blockName: 'Testimonials',
       blockType: 'testimonials',
-      displayMode: 'single',
+      layoutSettings: {
+        variant: 'single',
+      },
       testimonial: {
         author: 'Demo Author',
         company: 'Example Co.',
@@ -274,8 +285,10 @@ export const styleguidePage = ({
     {
       blockName: 'Features',
       blockType: 'features',
-      layout: 'grid',
-      columns: '2',
+      layoutSettings: {
+        columns: '2' as const,
+        variant: 'grid',
+      },
       items: [
         {
           description: lexicalParagraph('Feature description with optional icon.'),
@@ -317,7 +330,9 @@ export const styleguidePage = ({
       company: 'Example',
       quote: lexicalParagraph('Quote block: pull quote with optional author metadata.'),
       role: 'Writer',
-      style: 'default',
+      layoutSettings: {
+        variant: 'default',
+      },
     },
     {
       blockName: 'Timeline',
@@ -380,7 +395,10 @@ export const styleguidePage = ({
     {
       blockName: 'Team',
       blockType: 'team',
-      columns: '2',
+      layoutSettings: {
+        columns: '2' as const,
+        variant: 'grid',
+      },
       members: [
         {
           bio: lexicalParagraph('Short biography text for a team member card.'),
@@ -401,7 +419,9 @@ export const styleguidePage = ({
       blockName: 'Banner',
       blockType: 'banner',
       content: lexicalParagraph('Banner block — informational style variant.'),
-      style: 'info',
+      layoutSettings: {
+        variant: 'info',
+      },
     },
     {
       blockName: 'Code',
