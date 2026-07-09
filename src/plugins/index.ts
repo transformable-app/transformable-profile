@@ -11,6 +11,7 @@ import { beforeSyncWithSearch } from '@/search/beforeSync'
 import { recaptchaField } from '@/forms/fields/recaptcha'
 import { sendDittofeedFormSubmission } from '@/hooks/sendDittofeedFormSubmission'
 import { verifyRecaptchaSubmission } from '@/hooks/verifyRecaptchaSubmission'
+import { nodesUICompanionPlugin } from '../../packages/nodesui-companion-plugin/src/index'
 import {
   adminAuthenticatedAndNotPostsManager,
   userHasPostsManagerRole,
@@ -33,6 +34,9 @@ const generateURL: GenerateURL<Post | Page> = ({ doc }) => {
 }
 
 export const plugins: Plugin[] = [
+  nodesUICompanionPlugin({
+    writableCollections: ['pages', 'media'],
+  }),
   redirectsPlugin({
     collections: ['pages', 'posts'],
     overrides: {
