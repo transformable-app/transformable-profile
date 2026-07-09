@@ -24,7 +24,7 @@
     "payload": "^3.85.0"
   },
   "devDependencies": {
-    "payload": "3.85.0",
+    "payload": "3.85.2",
     "typescript": "5.7.3"
   }
 }
