@@ -292,7 +292,13 @@ const mergeBusinessReviewsBlock = (
 
   const nextItems = merged.items
   const prevItems = existing.items
-  if (!Array.isArray(nextItems)) return preserveEditorControlledFields(existing, merged)
+  if (!Array.isArray(nextItems) || nextItems.length === 0) {
+    if (Array.isArray(prevItems) && prevItems.length > 0) {
+      merged.items = prevItems
+    }
+
+    return preserveEditorControlledFields(existing, merged)
+  }
 
   const showByKey = new Map<string, boolean>()
   if (Array.isArray(prevItems)) {

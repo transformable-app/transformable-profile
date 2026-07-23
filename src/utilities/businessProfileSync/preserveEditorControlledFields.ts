@@ -1,4 +1,4 @@
-const EDITOR_CONTROLLED_KEYS = ['appearance', 'layoutSettings'] as const
+const EDITOR_CONTROLLED_KEYS = ['appearance', 'heading', 'layoutSettings'] as const
 
 export const preserveEditorControlledFields = (
   existing: Record<string, unknown>,

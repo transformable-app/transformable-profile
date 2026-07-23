@@ -907,6 +907,53 @@ describe('business profile parsing', () => {
     expect(after?.items?.[0]?.reviewKey).toBe(keyHigh)
   })
 
+  it('preserves existing review items when a sync only returns aggregate rating data', () => {
+    const existingReview = {
+      description: 'Still the review we want to keep',
+      label: 'Existing Reviewer',
+      reviewKey: 'existing-review-key',
+      show: false,
+      value: '5 stars',
+    }
+    const replacement = mapBusinessProfileBlocks({
+      data: {
+        fetchedAt: '2026-05-10T00:00:00.000Z',
+        identity: { name: 'Spot' },
+        rating: { count: 100, value: 4.8 },
+      },
+      existingBlocks: [
+        {
+          blockType: 'businessReviews',
+          items: [existingReview],
+          minimumRating: 4,
+          sync: { lastSyncedAt: '2026-01-01', profile: 'p1' },
+        },
+      ],
+      profileID: 'p1',
+    })
+
+    const merged = mergeBusinessProfileBlocks({
+      existingBlocks: [
+        {
+          blockType: 'businessReviews',
+          heading: 'Customer stories',
+          items: [existingReview],
+          minimumRating: 4,
+          sync: { profile: 'p1' },
+        },
+      ],
+      profileID: 'p1',
+      replacementBlocks: replacement,
+    })
+    const after = merged.find(
+      (b): b is { blockType: string; heading?: string; items?: typeof existingReview[] } =>
+        Boolean(b && typeof b === 'object' && (b as { blockType?: string }).blockType === 'businessReviews'),
+    )
+
+    expect(after?.heading).toBe('Customer stories')
+    expect(after?.items).toEqual([existingReview])
+  })
+
   it('maps structured profile details into business blocks without exposing raw map URLs as text', () => {
     const blocks = mapBusinessProfileBlocks({
       data: {
@@ -1042,7 +1089,7 @@ describe('business profile parsing', () => {
     )
   })
 
-  it('preserves appearance and layoutSettings across merge for all business profile block types', () => {
+  it('preserves appearance, heading, and layoutSettings across merge for all business profile block types', () => {
     const editorSettings = {
       appearance: {
         useSiteDefaults: false,
@@ -1103,6 +1150,7 @@ describe('business profile parsing', () => {
           Boolean(entry && typeof entry === 'object' && (entry as { blockType?: string }).blockType === blockType),
       )
       expect(block?.appearance).toEqual(editorSettings.appearance)
+      expect(block?.heading).toBe('Custom heading')
       expect(block?.layoutSettings).toEqual(editorSettings.layoutSettings)
     }
   })
