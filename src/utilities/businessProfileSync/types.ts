@@ -9,6 +9,7 @@ export type BusinessProfileSyncOverrides = {
   enabled?: boolean
   fetchTransport?: BusinessProfileFetchTransport
   firecrawlTimeoutMs?: number
+  firecrawlWaitForMs?: number
   googleCookie?: string
   logRawHtml?: boolean
   maxPhotosPerProfile?: number

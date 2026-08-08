@@ -15,8 +15,10 @@ type FirecrawlResponse = {
 }
 
 const DEFAULT_FIRECRAWL_TIMEOUT_MS = 60_000
+const DEFAULT_FIRECRAWL_WAIT_FOR_MS = 0
 const FIRECRAWL_CLIENT_TIMEOUT_BUFFER_MS = 10_000
 const MAX_FIRECRAWL_TIMEOUT_MS = 15 * 60 * 1000
+const MAX_FIRECRAWL_WAIT_FOR_MS = 60_000
 const RAW_HTML_LOG_DIR = join(process.cwd(), 'docs', 'business-profile-firecrawl')
 
 let nextScrapeRequestAt = 0
@@ -42,6 +44,19 @@ const getFirecrawlTimeoutMsFromEnv = (): number => {
   const ms = Number(raw)
 
   return normalizeFirecrawlTimeoutMs(ms) ?? DEFAULT_FIRECRAWL_TIMEOUT_MS
+}
+
+const normalizeFirecrawlWaitForMs = (value: unknown): number | undefined => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined
+
+  return Math.max(0, Math.min(MAX_FIRECRAWL_WAIT_FOR_MS, Math.round(value)))
+}
+
+const getFirecrawlWaitForMsFromEnv = (): number => {
+  const raw = process.env.BUSINESS_PROFILE_FIRECRAWL_WAIT_FOR_MS?.trim()
+  if (!raw) return DEFAULT_FIRECRAWL_WAIT_FOR_MS
+
+  return normalizeFirecrawlWaitForMs(Number(raw)) ?? DEFAULT_FIRECRAWL_WAIT_FOR_MS
 }
 
 const normalizeScrapeRequestDelayMs = (value: unknown): number | undefined => {
@@ -240,6 +255,8 @@ export const fetchViaFirecrawl = async (
     logRawHtml?: boolean
     requestDelayMs?: number
     timeoutMs?: number
+    waitForMs?: number
+    mobile?: boolean
   },
 ): Promise<BusinessProfileFetchResult> => {
   const scrapeURL = getFirecrawlScrapeUrl()
@@ -250,6 +267,7 @@ export const fetchViaFirecrawl = async (
   const requestDelay =
     normalizeScrapeRequestDelayMs(overrides?.requestDelayMs) ??
     getBusinessProfileScrapeRequestDelayMsFromEnv()
+  const waitFor = normalizeFirecrawlWaitForMs(overrides?.waitForMs) ?? getFirecrawlWaitForMsFromEnv()
 
   if (!scrapeURL || !apiKey) {
     throw new Error('Firecrawl is not configured')
@@ -266,9 +284,11 @@ export const fetchViaFirecrawl = async (
         languages: ['en-US'],
       },
       onlyMainContent: false,
+      mobile: overrides?.mobile ?? false,
       storeInCache: false,
       timeout,
       url,
+      waitFor,
     }),
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -279,7 +299,19 @@ export const fetchViaFirecrawl = async (
   })
 
   if (!response.ok) {
-    throw new Error(`Firecrawl request failed with HTTP ${response.status}`)
+    const responseText = await response.text()
+    let error = ''
+
+    try {
+      const payload = JSON.parse(responseText) as { error?: unknown }
+      error = typeof payload.error === 'string' ? payload.error : ''
+    } catch {
+      error = responseText.trim()
+    }
+
+    throw new Error(
+      `Firecrawl request failed with HTTP ${response.status}${error ? `: ${error}` : ''}`,
+    )
   }
 
   const payload = (await response.json()) as FirecrawlResponse

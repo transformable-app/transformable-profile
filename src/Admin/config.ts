@@ -85,6 +85,17 @@ export const Admin: GlobalConfig = {
               },
             },
             {
+              name: 'firecrawlWaitForMs',
+              label: 'Firecrawl wait override (ms)',
+              type: 'number',
+              min: 0,
+              max: 60000,
+              admin: {
+                description:
+                  'Additional page-load wait sent to Firecrawl before reading the page. Review panes use at least 60000 ms when available.',
+              },
+            },
+            {
               name: 'scrapeRequestDelayMs',
               label: 'Scrape request delay override (ms)',
               type: 'number',

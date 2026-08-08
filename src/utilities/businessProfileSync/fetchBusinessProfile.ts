@@ -3,6 +3,7 @@ import type { PayloadRequest } from 'payload'
 import { fetchViaFirecrawl } from './fetchViaFirecrawl'
 import { getBusinessProfileSyncOverrides } from './getBusinessProfileSyncOverrides'
 import { normalizeBusinessProfile } from './normalizeBusinessProfile'
+import { parseBusinessProfile } from './parseBusinessProfile'
 import { parseBusinessProfilePayload } from './parsePopularTimesPayload'
 import { buildGoogleMapsSearchUrl } from './resolveGooglePlaceId'
 import { upgradeSmallGooglePhotosInSyncData } from './upgradeGooglePhotoUrls'
@@ -21,6 +22,163 @@ const hasPopularTimesData = (data: BusinessProfileSyncData['popularTimes']): boo
       data?.weekly?.some((day) => day.data.some((value) => value > 0)) ||
       data?.waitTimes?.some((day) => day.data.some((value) => value > 0)),
   )
+
+const getGoogleMapsPlaceID = (rawText: string): string | undefined =>
+  rawText.match(/0x[0-9a-f]+:0x[0-9a-f]+/i)?.[0]
+
+const GOOGLE_MAPS_PANE_WAIT_FOR_MS = 10_000
+const GOOGLE_MAPS_REVIEW_PANE_WAIT_FOR_MS = 60_000
+
+const getPaneWaitForMs = (waitForMs: number | undefined, minimumWaitForMs: number): number => {
+  if (typeof waitForMs !== 'number' || !Number.isFinite(waitForMs)) return minimumWaitForMs
+
+  return Math.max(0, Math.round(Math.max(waitForMs, minimumWaitForMs)))
+}
+
+const buildGoogleMapsReviewsUrl = (rawText: string): string | undefined => {
+  const mapsPlaceID = getGoogleMapsPlaceID(rawText)
+  if (!mapsPlaceID) return undefined
+
+  return `https://www.google.com/maps/place//data=!4m4!3m3!1s${mapsPlaceID}!9m1!1b1`
+}
+
+const fetchGooglePlacesReviews = async (rawText: string, maxReviews?: number): Promise<BusinessProfileReview[] | undefined> => {
+  const apiKey = process.env.GOOGLE_MAPS_API_KEY?.trim()
+  const placeId = rawText.match(/query_place_id=([^&"\\]+)/i)?.[1]
+  if (!apiKey || !placeId) return undefined
+
+  try {
+    const response = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`, {
+      headers: {
+        'X-Goog-Api-Key': apiKey,
+        'X-Goog-FieldMask': 'reviews',
+      },
+      signal: AbortSignal.timeout(7000),
+    })
+    if (!response.ok) return undefined
+    const payload = (await response.json()) as {
+      reviews?: Array<{ authorAttribution?: { displayName?: string }; publishTime?: string; rating?: number; text?: { text?: string } }>
+    }
+    const reviews = payload.reviews?.map((review) => ({
+      author: review.authorAttribution?.displayName,
+      publishedAt: review.publishTime,
+      rating: review.rating,
+      text: review.text?.text,
+    }))
+    return reviews?.slice(0, maxReviews).filter((review) => review.text || review.author)
+  } catch {
+    return undefined
+  }
+}
+
+export const buildGoogleMapsPhotosUrl = (rawText: string): string | undefined => {
+  const mapsPlaceID = getGoogleMapsPlaceID(rawText)
+  if (!mapsPlaceID) return undefined
+
+  return `https://www.google.com/maps/place//data=!4m3!3m2!1s${mapsPlaceID}!10e5`
+}
+
+export const getGoogleMapsPhotoPaneTargetCount = ({
+  maxPhotos,
+  rawText,
+}: {
+  maxPhotos?: number
+  rawText: string
+}): number | undefined => {
+  const advertisedCount = rawText.match(/\bsee all\s+([0-9,]+)\s+photos?\b/i)?.[1]
+  if (!advertisedCount) return undefined
+
+  const count = Number(advertisedCount.replaceAll(',', ''))
+  if (!Number.isFinite(count) || count < 1) return undefined
+  if (typeof maxPhotos !== 'number' || !Number.isFinite(maxPhotos)) return count
+
+  return Math.min(count, Math.max(0, Math.floor(maxPhotos)))
+}
+
+const fetchGoogleMapsReviews = async ({
+  googleCookie,
+  logRawHtml,
+  maxReviews,
+  rawText,
+  requestDelayMs,
+  timeoutMs,
+  waitForMs,
+}: {
+  googleCookie?: string
+  logRawHtml?: boolean
+  maxReviews?: number
+  rawText: string
+  requestDelayMs?: number
+  timeoutMs?: number
+  waitForMs?: number
+}): Promise<BusinessProfileReview[] | undefined> => {
+  const reviewsUrl = buildGoogleMapsReviewsUrl(rawText)
+  if (!reviewsUrl) return undefined
+
+  for (const paneWaitForMs of [
+    GOOGLE_MAPS_PANE_WAIT_FOR_MS,
+    getPaneWaitForMs(waitForMs, GOOGLE_MAPS_REVIEW_PANE_WAIT_FOR_MS),
+  ]) {
+    try {
+      const result = await fetchViaFirecrawl(reviewsUrl, {
+        googleCookie,
+        logRawHtml,
+        requestDelayMs,
+        timeoutMs,
+        mobile: true,
+        // The reviews URL opens the pane directly; wait for Google Maps to populate its cards.
+        waitForMs: paneWaitForMs,
+      })
+      const reviews = parseBusinessProfile({ maxReviews, rawText: result.rawText }).reviews
+      if (reviews?.length) return reviews
+    } catch {
+      // Retry once below, then allow the structured profile scrape to provide fallback snippets.
+    }
+  }
+
+  return undefined
+}
+
+const fetchGoogleMapsPhotos = async ({
+  currentPhotos,
+  googleCookie,
+  logRawHtml,
+  maxPhotos,
+  rawText,
+  requestDelayMs,
+  timeoutMs,
+  waitForMs,
+}: {
+  currentPhotos?: BusinessProfilePhoto[]
+  googleCookie?: string
+  logRawHtml?: boolean
+  maxPhotos?: number
+  rawText: string
+  requestDelayMs?: number
+  timeoutMs?: number
+  waitForMs?: number
+}): Promise<BusinessProfilePhoto[] | undefined> => {
+  const targetPhotoCount = getGoogleMapsPhotoPaneTargetCount({ maxPhotos, rawText })
+  const photosUrl = buildGoogleMapsPhotosUrl(rawText)
+  if (!photosUrl || !targetPhotoCount || (currentPhotos?.length ?? 0) >= targetPhotoCount) {
+    return undefined
+  }
+
+  try {
+    const result = await fetchViaFirecrawl(photosUrl, {
+      googleCookie,
+      logRawHtml,
+      requestDelayMs,
+      timeoutMs,
+      // The photo URL opens the gallery directly; wait for Google Maps to populate its initial tiles.
+      waitForMs: getPaneWaitForMs(waitForMs, GOOGLE_MAPS_PANE_WAIT_FOR_MS),
+    })
+
+    return parseBusinessProfile({ maxPhotos: targetPhotoCount, rawText: result.rawText }).photos
+  } catch {
+    return undefined
+  }
+}
 
 const fetchStructuredMapProfile = async ({
   address,
@@ -263,6 +421,31 @@ export const fetchBusinessProfile = async ({
     rawText: result.rawText,
     sourceUrl: url,
   })
+  const photos = await fetchGoogleMapsPhotos({
+    currentPhotos: normalized.photos,
+    googleCookie: overrides.googleCookie,
+    logRawHtml: overrides.logRawHtml,
+    maxPhotos,
+    rawText: result.rawText,
+    requestDelayMs: overrides.scrapeRequestDelayMs,
+    timeoutMs: overrides.firecrawlTimeoutMs,
+    waitForMs: overrides.firecrawlWaitForMs,
+  })
+  const reviews = await fetchGoogleMapsReviews({
+    googleCookie: overrides.googleCookie,
+    logRawHtml: overrides.logRawHtml,
+    maxReviews,
+    rawText: result.rawText,
+    requestDelayMs: overrides.scrapeRequestDelayMs,
+    timeoutMs: overrides.firecrawlTimeoutMs,
+    waitForMs: overrides.firecrawlWaitForMs,
+  })
+  const placesReviews = await fetchGooglePlacesReviews(url, maxReviews)
+  const normalizedWithReviews = {
+    ...normalized,
+    photos: mergePhotos(normalized.photos, photos),
+    reviews: mergeReviews(mergeReviews(normalized.reviews, reviews), placesReviews),
+  }
   const structured = await fetchStructuredMapProfile({
     address: normalized.location?.address,
     googleCookie: overrides.googleCookie,
@@ -274,7 +457,7 @@ export const fetchBusinessProfile = async ({
   })
   const merged = mergeStructuredProfile({
     fallbackName,
-    normalized,
+    normalized: normalizedWithReviews,
     structured,
   })
 

@@ -600,7 +600,11 @@ export const mapBusinessProfileBlocks = ({
 
   if (data.reviews?.length || data.rating?.value) {
     const sourceReviews = data.reviews ?? []
-    const filteredReviews = sourceReviews.filter((review) => (review.rating ?? 0) >= minimumRating)
+    // Google Maps search responses can provide review snippets without each review's star rating.
+    // Keep those snippets; the configured minimum only applies when Google supplies a rating.
+    const filteredReviews = sourceReviews.filter(
+      (review) => review.rating === undefined || review.rating >= minimumRating,
+    )
 
     blocks.push({
       blockType: 'businessReviews',

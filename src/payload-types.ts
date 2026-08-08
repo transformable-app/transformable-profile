@@ -7272,6 +7272,10 @@ export interface AdminSetting {
      */
     firecrawlTimeoutMs?: number | null;
     /**
+     * Additional page-load wait sent to Firecrawl before reading the page. Review panes use at least 60000 ms when available.
+     */
+    firecrawlWaitForMs?: number | null;
+    /**
      * Delay between Firecrawl scrape request starts. Leave empty to use BUSINESS_PROFILE_SCRAPE_REQUEST_DELAY_MS or the 30000 ms default.
      */
     scrapeRequestDelayMs?: number | null;
@@ -7941,6 +7945,7 @@ export interface AdminSettingsSelect<T extends boolean = true> {
         fetchTransportOverride?: T;
         googleCookie?: T;
         firecrawlTimeoutMs?: T;
+        firecrawlWaitForMs?: T;
         scrapeRequestDelayMs?: T;
         logRawHtmlOverride?: T;
         maxProfilesPerRun?: T;

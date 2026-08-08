@@ -7,6 +7,7 @@ type AdminSettingsWithBusinessProfileSync = {
     enabledOverride?: 'env' | 'false' | 'true' | null
     fetchTransportOverride?: 'direct' | 'env' | 'firecrawl' | null
     firecrawlTimeoutMs?: number | null
+    firecrawlWaitForMs?: number | null
     googleCookie?: string | null
     logRawHtmlOverride?: 'env' | 'false' | 'true' | null
     maxPhotosPerProfile?: number | null
@@ -60,6 +61,7 @@ export const getBusinessProfileSyncOverrides = async (
     enabled: parseEnabledOverride(settings?.enabledOverride),
     fetchTransport: parseTransportOverride(settings?.fetchTransportOverride),
     firecrawlTimeoutMs: toOptionalFiniteNumber(settings?.firecrawlTimeoutMs),
+    firecrawlWaitForMs: toOptionalFiniteNumber(settings?.firecrawlWaitForMs),
     googleCookie: toOptionalNonEmptyString(settings?.googleCookie),
     logRawHtml: parseBooleanOverride(settings?.logRawHtmlOverride),
     maxPhotosPerProfile: toOptionalFiniteNumber(settings?.maxPhotosPerProfile),

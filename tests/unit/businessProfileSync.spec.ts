@@ -4,7 +4,11 @@ import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { normalizeBusinessProfile } from '@/utilities/businessProfileSync/normalizeBusinessProfile'
-import { mergeStructuredProfile } from '@/utilities/businessProfileSync/fetchBusinessProfile'
+import {
+  buildGoogleMapsPhotosUrl,
+  getGoogleMapsPhotoPaneTargetCount,
+  mergeStructuredProfile,
+} from '@/utilities/businessProfileSync/fetchBusinessProfile'
 import {
   makeReviewSyncKey,
   mapBusinessProfileBlocks,
@@ -456,6 +460,17 @@ describe('business profile parsing', () => {
     ])
   })
 
+  it('targets the dedicated Google Maps photo pane only when the profile advertises more photos', () => {
+    const rawText = 'See all 234 photos in the app 0x89cea2e2e384c9a1:0x7a29f2712109ba89'
+
+    expect(getGoogleMapsPhotoPaneTargetCount({ maxPhotos: 12, rawText })).toBe(12)
+    expect(getGoogleMapsPhotoPaneTargetCount({ maxPhotos: 0, rawText })).toBe(0)
+    expect(getGoogleMapsPhotoPaneTargetCount({ rawText: 'No photo gallery here' })).toBeUndefined()
+    expect(buildGoogleMapsPhotosUrl(rawText)).toBe(
+      'https://www.google.com/maps/place//data=!4m3!3m2!1s0x89cea2e2e384c9a1:0x7a29f2712109ba89!10e5',
+    )
+  })
+
   it('does not use ad control text as the business name', () => {
     const parsed = parseBusinessProfile({
       rawText:
@@ -854,11 +869,12 @@ describe('business profile parsing', () => {
   it('filters reviews by block minimumRating and preserves show flags on merge', () => {
     const reviewHigh = { author: 'Sam', publishedAt: '2026-01-01', rating: 5, text: 'Excellent' }
     const reviewLow = { author: 'Pat', publishedAt: '2026-01-02', rating: 2, text: 'Poor' }
+    const reviewWithUnknownRating = { text: 'Great service, with no rating returned by Google.' }
     const data = {
       fetchedAt: '2026-05-10T00:00:00.000Z',
       identity: { name: 'Spot' },
       rating: { count: 2, value: 3.5 },
-      reviews: [reviewHigh, reviewLow],
+      reviews: [reviewHigh, reviewLow, reviewWithUnknownRating],
     }
     const keyHigh = makeReviewSyncKey(reviewHigh)
 
@@ -875,9 +891,13 @@ describe('business profile parsing', () => {
     })
     const revBlock = replacement.find((b) => b.blockType === 'businessReviews')
     expect(revBlock?.minimumRating).toBe(4)
-    expect(revBlock?.items).toHaveLength(1)
+    expect(revBlock?.items).toHaveLength(2)
     expect(revBlock?.items?.[0]?.label).toBe('Sam')
     expect(revBlock?.items?.[0]?.reviewKey).toBe(keyHigh)
+    expect(revBlock?.items?.[1]).toMatchObject({
+      description: reviewWithUnknownRating.text,
+      label: 'Review 2',
+    })
 
     const merged = mergeBusinessProfileBlocks({
       existingBlocks: [
