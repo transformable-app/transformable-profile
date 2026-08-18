@@ -605,7 +605,7 @@ const exportEndpoint: Endpoint = {
         ...entries,
       ])
 
-      return new Response(archive, {
+      return new Response(archive as unknown as BodyInit, {
         headers: {
           'Content-Disposition': `attachment; filename="${collection}-media-export-${payload.exportedAt.replace(/[:.]/g, '-')}.tar"`,
           'Content-Type': 'application/x-tar',
