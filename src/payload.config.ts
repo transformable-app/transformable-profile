@@ -31,6 +31,18 @@ const dirname = path.dirname(filename)
 
 const smtpPort = process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) : 587
 const smtpSecure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : smtpPort === 465
+const smtpTransportOptions = {
+  auth:
+    process.env.SMTP_USER && process.env.SMTP_PASS
+      ? {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS,
+        }
+      : undefined,
+  host: process.env.SMTP_HOST,
+  port: smtpPort,
+  secure: smtpSecure,
+}
 const jobsAutoRunEnabled = process.env.PAYLOAD_JOBS_AUTORUN === 'true'
 const jobsAutoRunCron = process.env.PAYLOAD_JOBS_AUTORUN_CRON || '* * * * *'
 
@@ -39,18 +51,7 @@ const email =
     ? nodemailerAdapter({
         defaultFromAddress: process.env.SMTP_FROM_ADDRESS,
         defaultFromName: process.env.SMTP_FROM_NAME || '3twenty9 CMS Starter',
-        transportOptions: {
-          auth:
-            process.env.SMTP_USER && process.env.SMTP_PASS
-              ? {
-                  user: process.env.SMTP_USER,
-                  pass: process.env.SMTP_PASS,
-                }
-              : undefined,
-          host: process.env.SMTP_HOST,
-          port: smtpPort,
-          secure: smtpSecure,
-        },
+        transportOptions: smtpTransportOptions,
       })
     : undefined
 
@@ -135,6 +136,7 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET,
   sharp,
   upload: {
+    requestSizeLimit: 6 * 1024 * 1024 * 1024,
     limits: {
       fileSize: 5 * 1024 * 1024 * 1024,
     },
