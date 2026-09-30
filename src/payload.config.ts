@@ -11,6 +11,8 @@ import { Posts } from './collections/Posts'
 import { Roles } from './collections/Roles'
 import { Users } from './collections/Users'
 import { BusinessProfiles } from './collections/BusinessProfiles'
+import { ActivityLog } from './collections/ActivityLog'
+import { ReusableSections } from './collections/ReusableSections'
 import { AiModels } from './collections/AiModels'
 import { VideoProcessingRuns } from './collections/VideoProcessingRuns'
 import { VideoFrames } from './collections/VideoFrames'
@@ -30,6 +32,7 @@ import { Header } from './Header/config'
 import { IndexPages } from './IndexPages/config'
 import { MigrationTools } from './MigrationTools/config'
 import { plugins } from './plugins'
+import { activityLogPlugin } from './plugins/activityLog'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { userHasRestrictedManagerRole } from './access/contentManagerRestrictions'
 import { getRuntimePublicSiteURL } from './utilities/getURL'
@@ -153,6 +156,8 @@ export default buildConfig({
     FrameAnalyses,
     AiModels,
     VideoNarrations,
+    ActivityLog,
+    ReusableSections,
   ],
   cors: [getRuntimePublicSiteURL(), 'https://payloadcms.3twenty9.com'].filter(
     (url): url is string => Boolean(url) && typeof url === 'string',
@@ -162,7 +167,7 @@ export default buildConfig({
   },
   endpoints: [...adminMigrationEndpoints, ...businessProfileEndpoints, ...dittofeedEndpoints],
   globals: [Admin, Design, Header, Footer, IndexPages, MigrationTools, SeoSettings],
-  plugins,
+  plugins: [...plugins, activityLogPlugin],
   secret: process.env.PAYLOAD_SECRET,
   sharp,
   upload: {

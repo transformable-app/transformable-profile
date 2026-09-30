@@ -21,6 +21,8 @@ import { CarouselBlock } from '@/blocks/CarouselBlock/Component'
 import { CodeBlock } from '@/blocks/Code/Component'
 import { ColumnsBlock } from '@/blocks/ColumnsBlock/Component'
 import { ContentBlock } from '@/blocks/Content/Component'
+import { ContactFormWithBusinessProfile } from '@/blocks/ContactFormBlock/WithBusinessProfile'
+import { DownloadsBlock } from '@/blocks/DownloadsBlock/Component'
 import { DittofeedTrackBlock } from '@/blocks/DittofeedTrackBlock/Component'
 import { EmbedBlock } from '@/blocks/EmbedBlock/Component'
 import { FAQBlock } from '@/blocks/FAQBlock/Component'
@@ -30,13 +32,18 @@ import { GalleryBlock } from '@/blocks/GalleryBlock/Component'
 import { HeroSliderBlock } from '@/blocks/HeroSliderBlock/Component'
 import { HighlightsBlock } from '@/blocks/HighlightsBlock/Component'
 import { LogosBlock } from '@/blocks/LogosBlock/Component'
+import { LatestNewsBlock } from '@/blocks/LatestNewsBlock/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
+import { MediaGridBlock } from '@/blocks/MediaGridBlock/Component'
 import { NumbersBlock } from '@/blocks/NumbersBlock/Component'
+import { PDFViewerBlock } from '@/blocks/PDFViewerBlock/Component'
 import { ProcessBlock } from '@/blocks/ProcessBlock/Component'
 import { ReportingBlock } from '@/blocks/ReportingBlock/Component'
 import { PricingBlock } from '@/blocks/PricingBlock/Component'
 import { QuoteBlock } from '@/blocks/QuoteBlock/Component'
 import { StatsBlock } from '@/blocks/StatsBlock/Component'
+import { ReusableSectionBlock } from '@/blocks/ReusableSectionBlock/Component'
+import { TableBlock } from '@/blocks/TableBlock/Component'
 import { TabsBlock } from '@/blocks/TabsBlock/Component'
 import { TeamBlock } from '@/blocks/TeamBlock/Component'
 import { TestimonialsBlock } from '@/blocks/TestimonialsBlock/Component'
@@ -63,6 +70,8 @@ const blockComponents = {
   code: CodeBlock,
   columns: ColumnsBlock,
   content: ContentBlock,
+  contactFormBlock: ContactFormWithBusinessProfile,
+  downloads: DownloadsBlock,
   cta: CallToActionBlock,
   dittofeedTrack: DittofeedTrackBlock,
   embed: EmbedBlock,
@@ -73,13 +82,18 @@ const blockComponents = {
   heroSlider: HeroSliderBlock,
   highlights: HighlightsBlock,
   logos: LogosBlock,
+  latestNews: LatestNewsBlock,
   mediaBlock: MediaBlock,
+  mediaGrid: MediaGridBlock,
   numbers: NumbersBlock,
+  pdfViewer: PDFViewerBlock,
   process: ProcessBlock,
   reporting: ReportingBlock,
+  reusableSection: ReusableSectionBlock,
   pricing: PricingBlock,
   quote: QuoteBlock,
   stats: StatsBlock,
+  table: TableBlock,
   tabs: TabsBlock,
   team: TeamBlock,
   testimonials: TestimonialsBlock,

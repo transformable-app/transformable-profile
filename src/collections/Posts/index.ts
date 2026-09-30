@@ -11,6 +11,7 @@ import {
 
 import { authenticated } from '../../access/authenticated'
 import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
+import { pageLayoutBlocks } from '../../blocks/pageLayoutBlocks'
 import { AccordionBlock } from '../../blocks/AccordionBlock/config'
 import { Archive } from '../../blocks/ArchiveBlock/config'
 import { Banner } from '../../blocks/Banner/config'
@@ -137,35 +138,7 @@ export const Posts: CollectionConfig<'posts'> = {
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [
-                CallToAction,
-                Content,
-                DittofeedTrackBlock,
-                MediaBlock,
-                Archive,
-                FormBlock,
-                CarouselBlock,
-                LogosBlock,
-                AccordionBlock,
-                TabsBlock,
-                ColumnsBlock,
-                EmbedBlock,
-                CardGridBlock,
-                StatsBlock,
-                TestimonialsBlock,
-                GalleryBlock,
-                FeaturesBlock,
-                QuoteBlock,
-                TimelineBlock,
-                VideoBlock,
-                VideosBlock,
-                FAQBlock,
-                PricingBlock,
-                TeamBlock,
-                Banner,
-                ReportingBlock,
-                Code,
-              ],
+              blocks: pageLayoutBlocks,
               admin: {
                 initCollapsed: true,
               },

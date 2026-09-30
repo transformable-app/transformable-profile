@@ -10,6 +10,7 @@ import { searchFields } from '@/search/fieldOverrides'
 import { beforeSyncWithSearch } from '@/search/beforeSync'
 import { recaptchaField } from '@/forms/fields/recaptcha'
 import { sendDittofeedFormSubmission } from '@/hooks/sendDittofeedFormSubmission'
+import { formSubmissionExportEndpoints } from '@/endpoints/formSubmissionExports'
 import { verifyRecaptchaSubmission } from '@/hooks/verifyRecaptchaSubmission'
 import { nodesUICompanionPlugin } from '../../packages/nodesui-companion-plugin/src/index'
 import {
@@ -200,11 +201,18 @@ export const plugins: Plugin[] = [
       },
     },
     formSubmissionOverrides: {
+      endpoints: formSubmissionExportEndpoints,
       access: {
         admin: adminAuthenticatedAndNotPostsManager,
       },
       admin: {
         hidden: ({ user }) => Boolean(user && userHasPostsManagerRole(user)),
+        components: {
+          beforeListTable: ['@/components/Admin/FormSubmissionCSVExport'],
+          edit: {
+            beforeDocumentControls: ['@/components/Admin/FormSubmissionPDFExport'],
+          },
+        },
       },
       hooks: {
         afterChange: [sendDittofeedFormSubmission],

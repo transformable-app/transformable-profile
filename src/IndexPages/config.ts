@@ -1,4 +1,5 @@
 import type { Field, GlobalConfig } from 'payload'
+import { pageLayoutBlocks } from '@/blocks/pageLayoutBlocks'
 
 import { AccordionBlock } from '@/blocks/AccordionBlock/config'
 import { Archive } from '@/blocks/ArchiveBlock/config'
@@ -165,32 +166,7 @@ export const IndexPages: GlobalConfig = {
             {
               name: 'postsBlocks',
               type: 'blocks',
-              blocks: [
-                CallToAction,
-                Content,
-                DittofeedTrackBlock,
-                MediaBlock,
-                Archive,
-                FormBlock,
-                CarouselBlock,
-                LogosBlock,
-                AccordionBlock,
-                TabsBlock,
-                ColumnsBlock,
-                EmbedBlock,
-                CardGridBlock,
-                StatsBlock,
-                TestimonialsBlock,
-                GalleryBlock,
-                FeaturesBlock,
-                QuoteBlock,
-                TimelineBlock,
-                VideoBlock,
-                VideosBlock,
-                FAQBlock,
-                PricingBlock,
-                TeamBlock,
-              ],
+              blocks: pageLayoutBlocks,
               admin: {
                 description: 'Blocks displayed above the posts list.',
                 initCollapsed: true,

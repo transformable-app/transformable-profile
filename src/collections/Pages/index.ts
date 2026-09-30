@@ -6,6 +6,7 @@ import {
 } from '../../access/contentManagerRestrictions'
 import { authenticated } from '../../access/authenticated'
 import { pageReadAccess } from '../../access/pageReadAccess'
+import { pageLayoutBlocks } from '../../blocks/pageLayoutBlocks'
 import { AccordionBlock } from '../../blocks/AccordionBlock/config'
 import { Archive } from '../../blocks/ArchiveBlock/config'
 import { Banner } from '../../blocks/Banner/config'
@@ -106,40 +107,7 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [
-                CallToAction,
-                Content,
-                DittofeedTrackBlock,
-                MediaBlock,
-                Archive,
-                FormBlock,
-                CarouselBlock,
-                HeroSliderBlockConfig,
-                LogosBlockConfig,
-                NumbersBlockConfig,
-                ProcessBlockConfig,
-                AccordionBlock,
-                TabsBlock,
-                ColumnsBlock,
-                EmbedBlock,
-                CardGridBlock,
-                StatsBlock,
-                TestimonialsBlock,
-                GalleryBlock,
-                FeaturesBlock,
-                HighlightsBlock,
-                QuoteBlock,
-                TimelineBlock,
-                VideoBlock,
-                VideosBlock,
-                FAQBlock,
-                PricingBlock,
-                TeamBlock,
-                Banner,
-                ...businessProfileBlocks,
-                ReportingBlock,
-                Code,
-              ],
+              blocks: [...pageLayoutBlocks, ...businessProfileBlocks],
               required: true,
               admin: {
                 initCollapsed: true,
