@@ -30,6 +30,7 @@ import { LogosBlock } from '../../blocks/LogosBlock/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { PricingBlock } from '../../blocks/PricingBlock/config'
 import { QuoteBlock } from '../../blocks/QuoteBlock/config'
+import { ReportingBlock } from '../../blocks/ReportingBlock/config'
 import { StatsBlock } from '../../blocks/StatsBlock/config'
 import { TabsBlock } from '../../blocks/TabsBlock/config'
 import { TeamBlock } from '../../blocks/TeamBlock/config'
@@ -40,6 +41,7 @@ import { VideosBlock } from '../../blocks/VideosBlock/config'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { populateAuthors } from './hooks/populateAuthors'
 import { revalidateDelete, revalidatePost } from './hooks/revalidatePost'
+import { validateSeoOnPublish } from '@/hooks/validateSeoOnPublish'
 
 import {
   MetaDescriptionField,
@@ -161,6 +163,7 @@ export const Posts: CollectionConfig<'posts'> = {
                 PricingBlock,
                 TeamBlock,
                 Banner,
+                ReportingBlock,
                 Code,
               ],
               admin: {
@@ -276,6 +279,7 @@ export const Posts: CollectionConfig<'posts'> = {
     slugField(),
   ],
   hooks: {
+    beforeChange: [validateSeoOnPublish],
     afterChange: [revalidatePost],
     afterRead: [populateAuthors],
     afterDelete: [revalidateDelete],

@@ -33,6 +33,7 @@ import { LogosBlock } from '@/blocks/LogosBlock/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import { NumbersBlock } from '@/blocks/NumbersBlock/Component'
 import { ProcessBlock } from '@/blocks/ProcessBlock/Component'
+import { ReportingBlock } from '@/blocks/ReportingBlock/Component'
 import { PricingBlock } from '@/blocks/PricingBlock/Component'
 import { QuoteBlock } from '@/blocks/QuoteBlock/Component'
 import { StatsBlock } from '@/blocks/StatsBlock/Component'
@@ -75,6 +76,7 @@ const blockComponents = {
   mediaBlock: MediaBlock,
   numbers: NumbersBlock,
   process: ProcessBlock,
+  reporting: ReportingBlock,
   pricing: PricingBlock,
   quote: QuoteBlock,
   stats: StatsBlock,

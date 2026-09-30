@@ -73,6 +73,12 @@ export interface Config {
     media: Media;
     roles: Role;
     users: User;
+    'link-checks': LinkCheck;
+    'link-check-runs': LinkCheckRun;
+    'seo-reports': SeoReport;
+    'seo-report-runs': SeoReportRun;
+    'seo-report-results': SeoReportResult;
+    'seo-opportunities': SeoOpportunity;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -96,6 +102,12 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     roles: RolesSelect<false> | RolesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'link-checks': LinkChecksSelect<false> | LinkChecksSelect<true>;
+    'link-check-runs': LinkCheckRunsSelect<false> | LinkCheckRunsSelect<true>;
+    'seo-reports': SeoReportsSelect<false> | SeoReportsSelect<true>;
+    'seo-report-runs': SeoReportRunsSelect<false> | SeoReportRunsSelect<true>;
+    'seo-report-results': SeoReportResultsSelect<false> | SeoReportResultsSelect<true>;
+    'seo-opportunities': SeoOpportunitiesSelect<false> | SeoOpportunitiesSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -118,6 +130,7 @@ export interface Config {
     footer: Footer;
     'index-pages': IndexPage;
     'migration-tools': MigrationTool;
+    'seo-settings': SeoSetting;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -127,6 +140,7 @@ export interface Config {
     footer: FooterSelect<false> | FooterSelect<true>;
     'index-pages': IndexPagesSelect<false> | IndexPagesSelect<true>;
     'migration-tools': MigrationToolsSelect<false> | MigrationToolsSelect<true>;
+    'seo-settings': SeoSettingsSelect<false> | SeoSettingsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -137,6 +151,8 @@ export interface Config {
   jobs: {
     tasks: {
       'sync-business-profiles': TaskSyncBusinessProfiles;
+      runLinkCheck: TaskRunLinkCheck;
+      runSeoScan: TaskRunSeoScan;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -314,6 +330,7 @@ export interface Page {
     | BusinessServicesBlock
     | BusinessQABlock
     | BusinessMapBlock
+    | ReportingBlock
     | CodeBlock
   )[];
   meta?: {
@@ -330,6 +347,10 @@ export interface Page {
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * Leave empty for a public page. Otherwise, visitors need one of these roles.
+   */
+  roles?: (string | Role)[] | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -384,6 +405,7 @@ export interface Post {
         | PricingBlock
         | TeamBlock
         | BannerBlock
+        | ReportingBlock
         | CodeBlock
       )[]
     | null;
@@ -2922,6 +2944,502 @@ export interface BannerBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ReportingBlock".
+ */
+export interface ReportingBlock {
+  title?: string | null;
+  description?: string | null;
+  /**
+   * Leave empty to restrict this report to administrators.
+   */
+  roles?: (string | Role)[] | null;
+  source: 'linkChecks' | 'seoResults' | 'seoOpportunities' | 'seoIssues' | 'seoEvaluation';
+  /**
+   * The latest completed run from this check will be displayed by default.
+   */
+  linkCheck?: (string | null) | LinkCheck;
+  /**
+   * The latest completed run from this report will be displayed by default.
+   */
+  seoReport?: (string | null) | SeoReport;
+  runMode: 'latest' | 'specific';
+  /**
+   * Optional historical run override.
+   */
+  linkRun?: (string | null) | LinkCheckRun;
+  /**
+   * Optional historical run override.
+   */
+  seoRun?: (string | null) | SeoReportRun;
+  pageSize?: ('5' | '10' | '25' | '50') | null;
+  /**
+   * Display the screenshot captured for the selected SEO run above the summary.
+   */
+  showHomepagePreview?: boolean | null;
+  /**
+   * Columns start with a useful default for the selected report data. Add, remove, reorder, or relabel them as needed.
+   */
+  columns?:
+    | {
+        field:
+          | 'url'
+          | 'parent'
+          | 'state'
+          | 'status'
+          | 'statusCode'
+          | 'failureReason'
+          | 'severity'
+          | 'type'
+          | 'summary'
+          | 'recommendation'
+          | 'message'
+          | 'titleTag'
+          | 'metaDescription'
+          | 'performanceScore'
+          | 'indexable'
+          | 'scannedAt';
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'reporting';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "roles".
+ */
+export interface Role {
+  id: string;
+  name: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "link-checks".
+ */
+export interface LinkCheck {
+  id: string;
+  name: string;
+  enabled?: boolean | null;
+  targets: {
+    target: string;
+    id?: string | null;
+  }[];
+  runMode: 'manual' | 'scheduled' | 'deploy-hook';
+  schedule?: {
+    /**
+     * Cron expression for external scheduling. The runner endpoint still controls job execution.
+     */
+    cron?: string | null;
+    timezone?: string | null;
+  };
+  options?: {
+    /**
+     * Follow links and crawl the whole site. Leave off for single-page or shallow checks.
+     */
+    recurse?: boolean | null;
+    concurrency?: number | null;
+    /**
+     * Request timeout in milliseconds.
+     */
+    timeout?: number | null;
+    markdown?: boolean | null;
+    checkCss?: boolean | null;
+    checkFragments?: boolean | null;
+    cleanUrls?: boolean | null;
+    directoryListing?: boolean | null;
+    redirects?: ('allow' | 'warn' | 'error') | null;
+    requireHttps?: ('off' | 'warn' | 'error') | null;
+    allowInsecureCerts?: boolean | null;
+    retry?: boolean | null;
+    retryErrors?: boolean | null;
+    retryErrorsCount?: number | null;
+    retryErrorsJitter?: number | null;
+    userAgent?: string | null;
+  };
+  /**
+   * Regex strings passed to Linkinator linksToSkip. Defaults skip admin and API routes.
+   */
+  skipPatterns?:
+    | {
+        pattern: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Broken URLs to ignore on future runs. Updated when you save ignored results on a run.
+   */
+  ignoredUrls?:
+    | {
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  urlRewrites?:
+    | {
+        pattern: string;
+        replacement: string;
+        id?: string | null;
+      }[]
+    | null;
+  headers?:
+    | {
+        key: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  statusCodeRules?:
+    | {
+        /**
+         * Numeric code or pattern such as 403, 4xx, or 5xx.
+         */
+        codePattern: string;
+        action: 'ok' | 'warn' | 'skip' | 'error';
+        id?: string | null;
+      }[]
+    | null;
+  lastRun?: (string | null) | LinkCheckRun;
+  lastStatus?: ('never_run' | 'queued' | 'running' | 'passed' | 'failed' | 'errored') | null;
+  lastCheckedCount?: number | null;
+  lastBrokenCount?: number | null;
+  lastWarningCount?: number | null;
+  lastRunAt?: string | null;
+  nextRunAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "link-check-runs".
+ */
+export interface LinkCheckRun {
+  id: string;
+  check: string | LinkCheck;
+  status: 'queued' | 'running' | 'passed' | 'failed' | 'errored' | 'cancelled';
+  triggeredBy: 'manual' | 'scheduled' | 'deploy-hook' | 'api';
+  triggeredByUser?: (string | null) | User;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+  durationMs?: number | null;
+  targetSnapshot:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  optionsSnapshot?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  passed?: boolean | null;
+  checkedCount?: number | null;
+  okCount?: number | null;
+  brokenCount?: number | null;
+  skippedCount?: number | null;
+  warningCount?: number | null;
+  redirectCount?: number | null;
+  /**
+   * Broken links only. Warnings (redirects, insecure HTTP, etc.) are listed below.
+   */
+  results?:
+    | {
+        ignored?: boolean | null;
+        url: string;
+        parent?: string | null;
+        state: 'OK' | 'BROKEN' | 'SKIPPED';
+        status?: number | null;
+        failureReason?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Non-fatal issues such as redirects, insecure HTTP, and unexpected status codes.
+   */
+  warnings?:
+    | {
+        type: 'redirect' | 'http-insecure' | 'status-code';
+        url: string;
+        status?: number | null;
+        targetUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  rawResult?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: string;
+  name?: string | null;
+  /**
+   * Assign one or more roles to this user.
+   */
+  roles?: (string | Role)[] | null;
+  /**
+   * Select reports this user receives by email after a scan completes.
+   */
+  seoReportSubscriptions?:
+    | {
+        enabled?: boolean | null;
+        report: string | SeoReport;
+        /**
+         * Optional page link. The recipient must have an allowed role.
+         */
+        reportPage?: (string | null) | Page;
+        id?: string | null;
+      }[]
+    | null;
+  roleNames?: string[] | null;
+  /**
+   * Upload a profile image for this user.
+   */
+  profileImage?: (string | null) | Media;
+  /**
+   * Rich profile content shown alongside this user.
+   */
+  profileContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Add public-facing social links for this user profile.
+   */
+  socialLinks?:
+    | {
+        platform: 'website' | 'instagram' | 'facebook' | 'x' | 'linkedin' | 'youtube' | 'tiktok' | 'github' | 'other';
+        /**
+         * Optional custom label for display.
+         */
+        label?: string | null;
+        url: string;
+        newTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-reports".
+ */
+export interface SeoReport {
+  id: string;
+  name: string;
+  enabled?: boolean | null;
+  /**
+   * Public site URL used for sitemap discovery and internal link resolution. No trailing slash.
+   */
+  siteUrl: string;
+  runMode: 'manual' | 'scheduled' | 'deploy-hook';
+  schedule?: {
+    /**
+     * Cron expression for external scheduling. The runner endpoint still controls job execution.
+     */
+    cron?: string | null;
+    timezone?: string | null;
+  };
+  lastRun?: (string | null) | SeoReportRun;
+  lastStatus?: ('never_run' | 'queued' | 'running' | 'completed' | 'failed' | 'errored') | null;
+  lastScannedCount?: number | null;
+  lastFailedCount?: number | null;
+  lastWarningCount?: number | null;
+  lastRunAt?: string | null;
+  nextRunAt?: string | null;
+  /**
+   * Latest Search Console aggregate for this report site.
+   */
+  searchConsoleSummary?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-report-runs".
+ */
+export interface SeoReportRun {
+  id: string;
+  report: string | SeoReport;
+  status: 'queued' | 'running' | 'completed' | 'failed' | 'errored';
+  triggeredBy: 'manual' | 'scheduled' | 'deploy-hook' | 'api';
+  triggeredByUser?: (string | null) | User;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+  durationMs?: number | null;
+  /**
+   * URLs discovered at scan time.
+   */
+  targetSnapshot:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  successfulScans?: number | null;
+  failedScans?: number | null;
+  pages?:
+    | {
+        url: string;
+        status?: ('passed' | 'warning' | 'critical' | 'error') | null;
+        statusCode?: number | null;
+        lcp?: string | null;
+        fcP?: string | null;
+        inp?: string | null;
+        cls?: number | null;
+        performanceScore?: number | null;
+        titleTag?: string | null;
+        metaDescription?: string | null;
+        h1Count?: number | null;
+        wordCount?: number | null;
+        imageCount?: number | null;
+        internalLinkCount?: number | null;
+        externalLinkCount?: number | null;
+        hasSchemaOrg?: boolean | null;
+        indexable?: boolean | null;
+        issues?:
+          | {
+              severity?: ('critical' | 'warning' | 'info') | null;
+              type?: string | null;
+              message?: string | null;
+              suggestion?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        screenshot?: (string | null) | Media;
+        scannedAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * The screenshot captured for the report homepage, when available.
+   */
+  homepageScreenshot?: (string | null) | Media;
+  /**
+   * Deterministic quick SEO evaluation for this run.
+   */
+  evaluation?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Optional AI-assisted narrative generated from the deterministic evaluation.
+   */
+  aiSummary?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * SEO report email delivery counts for this run.
+   */
+  emailDelivery?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CodeBlock".
  */
 export interface CodeBlock {
@@ -2984,87 +3502,6 @@ export interface CodeBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'code';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: string;
-  name?: string | null;
-  /**
-   * Assign one or more roles to this user.
-   */
-  roles?: (string | Role)[] | null;
-  roleNames?: string[] | null;
-  /**
-   * Upload a profile image for this user.
-   */
-  profileImage?: (string | null) | Media;
-  /**
-   * Rich profile content shown alongside this user.
-   */
-  profileContent?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Add public-facing social links for this user profile.
-   */
-  socialLinks?:
-    | {
-        platform: 'website' | 'instagram' | 'facebook' | 'x' | 'linkedin' | 'youtube' | 'tiktok' | 'github' | 'other';
-        /**
-         * Optional custom label for display.
-         */
-        label?: string | null;
-        url: string;
-        newTab?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-  enableAPIKey?: boolean | null;
-  apiKey?: string | null;
-  apiKeyIndex?: string | null;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "roles".
- */
-export interface Role {
-  id: string;
-  name: string;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4565,6 +5002,155 @@ export interface BusinessMapBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-report-results".
+ */
+export interface SeoReportResult {
+  id: string;
+  run: string | SeoReportRun;
+  url: string;
+  sourceDocument?:
+    | ({
+        relationTo: 'pages';
+        value: string | Page;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: string | Post;
+      } | null);
+  status: 'passed' | 'warning' | 'critical' | 'error';
+  statusCode?: number | null;
+  canonicalUrl?: string | null;
+  robotsMeta?: string | null;
+  indexable?: boolean | null;
+  titleTag?: string | null;
+  titleLength?: number | null;
+  metaDescription?: string | null;
+  metaDescriptionLength?: number | null;
+  h1Count?: number | null;
+  wordCount?: number | null;
+  imageCount?: number | null;
+  imagesMissingAlt?: number | null;
+  internalLinkCount?: number | null;
+  externalLinkCount?: number | null;
+  internalLinkUrls?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  brokenLinks?:
+    | {
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  https?: boolean | null;
+  viewportMeta?: boolean | null;
+  hasSchemaOrg?: boolean | null;
+  schemaTypes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  ogTitle?: string | null;
+  ogDescription?: string | null;
+  ogImage?: string | null;
+  twitterCard?: string | null;
+  twitterTitle?: string | null;
+  twitterDescription?: string | null;
+  twitterImage?: string | null;
+  headingStructure?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  redirectChain?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  performanceScore?: number | null;
+  lcp?: string | null;
+  inp?: string | null;
+  cls?: number | null;
+  issues:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  scannedAt: string;
+  screenshot?: (string | null) | Media;
+  /**
+   * Optional provider diagnostics retained for troubleshooting.
+   */
+  rawDiagnostics?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-opportunities".
+ */
+export interface SeoOpportunity {
+  id: string;
+  run: string | SeoReportRun;
+  url: string;
+  sourceDocument?:
+    | ({
+        relationTo: 'pages';
+        value: string | Page;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: string | Post;
+      } | null);
+  type: 'orphaned' | 'metadata' | 'canonical' | 'schema' | 'social' | 'performance' | 'freshness';
+  severity: 'critical' | 'warning' | 'info';
+  status: 'open' | 'acknowledged' | 'resolved';
+  summary: string;
+  recommendation?: string | null;
+  fingerprint: string;
+  evidence?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -4706,7 +5292,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'sync-business-profiles' | 'schedulePublish';
+        taskSlug: 'inline' | 'sync-business-profiles' | 'runLinkCheck' | 'runSeoScan' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -4739,7 +5325,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'sync-business-profiles' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'sync-business-profiles' | 'runLinkCheck' | 'runSeoScan' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -4785,6 +5371,30 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: string | User;
+      } | null)
+    | ({
+        relationTo: 'link-checks';
+        value: string | LinkCheck;
+      } | null)
+    | ({
+        relationTo: 'link-check-runs';
+        value: string | LinkCheckRun;
+      } | null)
+    | ({
+        relationTo: 'seo-reports';
+        value: string | SeoReport;
+      } | null)
+    | ({
+        relationTo: 'seo-report-runs';
+        value: string | SeoReportRun;
+      } | null)
+    | ({
+        relationTo: 'seo-report-results';
+        value: string | SeoReportResult;
+      } | null)
+    | ({
+        relationTo: 'seo-opportunities';
+        value: string | SeoOpportunity;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -4943,6 +5553,7 @@ export interface PagesSelect<T extends boolean = true> {
         businessServices?: T | BusinessServicesBlockSelect<T>;
         businessQA?: T | BusinessQABlockSelect<T>;
         businessMap?: T | BusinessMapBlockSelect<T>;
+        reporting?: T | ReportingBlockSelect<T>;
         code?: T | CodeBlockSelect<T>;
       };
   meta?:
@@ -4955,6 +5566,7 @@ export interface PagesSelect<T extends boolean = true> {
   publishedAt?: T;
   generateSlug?: T;
   slug?: T;
+  roles?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -6670,6 +7282,32 @@ export interface BusinessMapBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ReportingBlock_select".
+ */
+export interface ReportingBlockSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  roles?: T;
+  source?: T;
+  linkCheck?: T;
+  seoReport?: T;
+  runMode?: T;
+  linkRun?: T;
+  seoRun?: T;
+  pageSize?: T;
+  showHomepagePreview?: T;
+  columns?:
+    | T
+    | {
+        field?: T;
+        label?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CodeBlock_select".
  */
 export interface CodeBlockSelect<T extends boolean = true> {
@@ -6736,6 +7374,7 @@ export interface PostsSelect<T extends boolean = true> {
         pricing?: T | PricingBlockSelect<T>;
         team?: T | TeamBlockSelect<T>;
         banner?: T | BannerBlockSelect<T>;
+        reporting?: T | ReportingBlockSelect<T>;
         code?: T | CodeBlockSelect<T>;
       };
   relatedPosts?: T;
@@ -6905,6 +7544,14 @@ export interface RolesSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   roles?: T;
+  seoReportSubscriptions?:
+    | T
+    | {
+        enabled?: T;
+        report?: T;
+        reportPage?: T;
+        id?: T;
+      };
   roleNames?: T;
   profileImage?: T;
   profileContent?: T;
@@ -6922,11 +7569,13 @@ export interface UsersSelect<T extends boolean = true> {
   enableAPIKey?: T;
   apiKey?: T;
   apiKeyIndex?: T;
+  hasAPIKey?: T;
   email?: T;
   resetPasswordToken?: T;
   resetPasswordExpiration?: T;
   salt?: T;
   hash?: T;
+  resetPasswordRequestedAt?: T;
   loginAttempts?: T;
   lockUntil?: T;
   sessions?:
@@ -6936,6 +7585,289 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "link-checks_select".
+ */
+export interface LinkChecksSelect<T extends boolean = true> {
+  name?: T;
+  enabled?: T;
+  targets?:
+    | T
+    | {
+        target?: T;
+        id?: T;
+      };
+  runMode?: T;
+  schedule?:
+    | T
+    | {
+        cron?: T;
+        timezone?: T;
+      };
+  options?:
+    | T
+    | {
+        recurse?: T;
+        concurrency?: T;
+        timeout?: T;
+        markdown?: T;
+        checkCss?: T;
+        checkFragments?: T;
+        cleanUrls?: T;
+        directoryListing?: T;
+        redirects?: T;
+        requireHttps?: T;
+        allowInsecureCerts?: T;
+        retry?: T;
+        retryErrors?: T;
+        retryErrorsCount?: T;
+        retryErrorsJitter?: T;
+        userAgent?: T;
+      };
+  skipPatterns?:
+    | T
+    | {
+        pattern?: T;
+        id?: T;
+      };
+  ignoredUrls?:
+    | T
+    | {
+        url?: T;
+        id?: T;
+      };
+  urlRewrites?:
+    | T
+    | {
+        pattern?: T;
+        replacement?: T;
+        id?: T;
+      };
+  headers?:
+    | T
+    | {
+        key?: T;
+        value?: T;
+        id?: T;
+      };
+  statusCodeRules?:
+    | T
+    | {
+        codePattern?: T;
+        action?: T;
+        id?: T;
+      };
+  lastRun?: T;
+  lastStatus?: T;
+  lastCheckedCount?: T;
+  lastBrokenCount?: T;
+  lastWarningCount?: T;
+  lastRunAt?: T;
+  nextRunAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "link-check-runs_select".
+ */
+export interface LinkCheckRunsSelect<T extends boolean = true> {
+  check?: T;
+  status?: T;
+  triggeredBy?: T;
+  triggeredByUser?: T;
+  startedAt?: T;
+  finishedAt?: T;
+  durationMs?: T;
+  targetSnapshot?: T;
+  optionsSnapshot?: T;
+  passed?: T;
+  checkedCount?: T;
+  okCount?: T;
+  brokenCount?: T;
+  skippedCount?: T;
+  warningCount?: T;
+  redirectCount?: T;
+  results?:
+    | T
+    | {
+        ignored?: T;
+        url?: T;
+        parent?: T;
+        state?: T;
+        status?: T;
+        failureReason?: T;
+        id?: T;
+      };
+  warnings?:
+    | T
+    | {
+        type?: T;
+        url?: T;
+        status?: T;
+        targetUrl?: T;
+        id?: T;
+      };
+  error?: T;
+  rawResult?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-reports_select".
+ */
+export interface SeoReportsSelect<T extends boolean = true> {
+  name?: T;
+  enabled?: T;
+  siteUrl?: T;
+  runMode?: T;
+  schedule?:
+    | T
+    | {
+        cron?: T;
+        timezone?: T;
+      };
+  lastRun?: T;
+  lastStatus?: T;
+  lastScannedCount?: T;
+  lastFailedCount?: T;
+  lastWarningCount?: T;
+  lastRunAt?: T;
+  nextRunAt?: T;
+  searchConsoleSummary?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-report-runs_select".
+ */
+export interface SeoReportRunsSelect<T extends boolean = true> {
+  report?: T;
+  status?: T;
+  triggeredBy?: T;
+  triggeredByUser?: T;
+  startedAt?: T;
+  finishedAt?: T;
+  durationMs?: T;
+  targetSnapshot?: T;
+  successfulScans?: T;
+  failedScans?: T;
+  pages?:
+    | T
+    | {
+        url?: T;
+        status?: T;
+        statusCode?: T;
+        lcp?: T;
+        fcP?: T;
+        inp?: T;
+        cls?: T;
+        performanceScore?: T;
+        titleTag?: T;
+        metaDescription?: T;
+        h1Count?: T;
+        wordCount?: T;
+        imageCount?: T;
+        internalLinkCount?: T;
+        externalLinkCount?: T;
+        hasSchemaOrg?: T;
+        indexable?: T;
+        issues?:
+          | T
+          | {
+              severity?: T;
+              type?: T;
+              message?: T;
+              suggestion?: T;
+              id?: T;
+            };
+        screenshot?: T;
+        scannedAt?: T;
+        id?: T;
+      };
+  error?: T;
+  homepageScreenshot?: T;
+  evaluation?: T;
+  aiSummary?: T;
+  emailDelivery?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-report-results_select".
+ */
+export interface SeoReportResultsSelect<T extends boolean = true> {
+  run?: T;
+  url?: T;
+  sourceDocument?: T;
+  status?: T;
+  statusCode?: T;
+  canonicalUrl?: T;
+  robotsMeta?: T;
+  indexable?: T;
+  titleTag?: T;
+  titleLength?: T;
+  metaDescription?: T;
+  metaDescriptionLength?: T;
+  h1Count?: T;
+  wordCount?: T;
+  imageCount?: T;
+  imagesMissingAlt?: T;
+  internalLinkCount?: T;
+  externalLinkCount?: T;
+  internalLinkUrls?: T;
+  brokenLinks?:
+    | T
+    | {
+        url?: T;
+        id?: T;
+      };
+  https?: T;
+  viewportMeta?: T;
+  hasSchemaOrg?: T;
+  schemaTypes?: T;
+  ogTitle?: T;
+  ogDescription?: T;
+  ogImage?: T;
+  twitterCard?: T;
+  twitterTitle?: T;
+  twitterDescription?: T;
+  twitterImage?: T;
+  headingStructure?: T;
+  redirectChain?: T;
+  performanceScore?: T;
+  lcp?: T;
+  inp?: T;
+  cls?: T;
+  issues?: T;
+  scannedAt?: T;
+  screenshot?: T;
+  rawDiagnostics?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-opportunities_select".
+ */
+export interface SeoOpportunitiesSelect<T extends boolean = true> {
+  run?: T;
+  url?: T;
+  sourceDocument?: T;
+  type?: T;
+  severity?: T;
+  status?: T;
+  summary?: T;
+  recommendation?: T;
+  fingerprint?: T;
+  evidence?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -7907,6 +8839,178 @@ export interface MigrationTool {
   createdAt?: string | null;
 }
 /**
+ * Firecrawl, PageSpeed API, and scan configuration.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-settings".
+ */
+export interface SeoSetting {
+  id: string;
+  /**
+   * Self-hosted Firecrawl endpoint, e.g. http://firecrawl:3002
+   */
+  firecrawlUrl: string;
+  /**
+   * API key for Firecrawl (leave empty if not required).
+   */
+  firecrawlApiKey?: string | null;
+  /**
+   * Google Cloud API key for PageSpeed Insights. Recommended for production to avoid rate limits.
+   */
+  googlePagespeedApiKey?: string | null;
+  /**
+   * Browserless host, e.g. http://browserless:3000 or http://100.97.203.64:3004
+   */
+  browserlessUrl?: string | null;
+  /**
+   * Browserless token (leave empty if token authentication is disabled).
+   */
+  browserlessToken?: string | null;
+  /**
+   * Capture one 1440×900 full-page homepage screenshot for each report run.
+   */
+  browserlessHomepageScreenshotEnabled?: boolean | null;
+  /**
+   * Number of concurrent page scrapes.
+   */
+  scanConcurrency?: number | null;
+  /**
+   * Use mobile viewport for PageSpeed Insights analysis.
+   */
+  scanMobile?: boolean | null;
+  /**
+   * Capture full-page screenshots via Firecrawl.
+   */
+  screenshotEnabled?: boolean | null;
+  /**
+   * Maximum number of pages to scan in one job.
+   */
+  maxPagesPerScan?: number | null;
+  /**
+   * Regex patterns to include. Leave empty to scan all paths.
+   */
+  includedPaths?:
+    | {
+        /**
+         * Regex pattern, e.g. "blog/.*"
+         */
+        pattern: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Regex patterns to exclude, e.g. "admin/.*"
+   */
+  excludedPaths?:
+    | {
+        /**
+         * Regex pattern, e.g. "admin/.*"
+         */
+        pattern: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Schedule for automatic site scans.
+   */
+  scanInterval?: ('disabled' | 'daily' | 'weekly' | 'monthly') | null;
+  /**
+   * Timestamp of the last scheduled scan.
+   */
+  lastScheduledRun?: string | null;
+  /**
+   * If enabled, reports are never auto-deleted. If disabled, oldest reports are deleted when maxReports is exceeded.
+   */
+  keepAllReports?: boolean | null;
+  /**
+   * Maximum number of reports to keep (only used when keepAllReports is disabled).
+   */
+  maxReports?: number | null;
+  /**
+   * Published collections included in the CMS/sitemap reconciliation.
+   */
+  enabledCollections?: ('pages' | 'posts')[] | null;
+  analysisLanguage?: ('en' | 'none') | null;
+  /**
+   * Age after which cornerstone content receives a freshness opportunity.
+   */
+  staleContentDays?: number | null;
+  /**
+   * Minimum internal inbound links expected for cornerstone content.
+   */
+  cornerstoneMinInboundLinks?: number | null;
+  /**
+   * Block publishing when the SEO title or meta description is missing.
+   */
+  strictPublishingChecks?: boolean | null;
+  /**
+   * Reserved for Search Console ingestion. Credentials are not stored in this global.
+   */
+  searchConsoleEnabled?: boolean | null;
+  /**
+   * Verified Search Console property URL.
+   */
+  searchConsoleSiteUrl?: string | null;
+  /**
+   * Enable future IndexNow notifications after a provider key is configured.
+   */
+  indexNowEnabled?: boolean | null;
+  /**
+   * Generate an optional AI narrative for SEO evaluations. The provider URL and key remain environment-managed.
+   */
+  aiSummaryEnabled?: boolean | null;
+  /**
+   * Model name sent to the OpenAI-compatible provider.
+   */
+  aiSummaryModel?: string | null;
+  /**
+   * Number of concurrent link requests per page.
+   */
+  linkCheckConcurrency?: number | null;
+  /**
+   * Timeout in milliseconds for each link request.
+   */
+  linkCheckTimeout?: number | null;
+  /**
+   * Retry failed link requests automatically.
+   */
+  linkCheckRetryErrors?: boolean | null;
+  /**
+   * Number of retries for failed link requests.
+   */
+  linkCheckRetryCount?: number | null;
+  /**
+   * Regex patterns for links to skip during checking.
+   */
+  linkSkipPatterns?:
+    | {
+        /**
+         * Regex pattern to skip, e.g. "example\.com/.*"
+         */
+        pattern: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Custom headers to include in link check requests.
+   */
+  linkHeaders?:
+    | {
+        /**
+         * Header name, e.g. "Authorization"
+         */
+        key: string;
+        /**
+         * Header value
+         */
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -8187,6 +9291,68 @@ export interface MigrationToolsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-settings_select".
+ */
+export interface SeoSettingsSelect<T extends boolean = true> {
+  firecrawlUrl?: T;
+  firecrawlApiKey?: T;
+  googlePagespeedApiKey?: T;
+  browserlessUrl?: T;
+  browserlessToken?: T;
+  browserlessHomepageScreenshotEnabled?: T;
+  scanConcurrency?: T;
+  scanMobile?: T;
+  screenshotEnabled?: T;
+  maxPagesPerScan?: T;
+  includedPaths?:
+    | T
+    | {
+        pattern?: T;
+        id?: T;
+      };
+  excludedPaths?:
+    | T
+    | {
+        pattern?: T;
+        id?: T;
+      };
+  scanInterval?: T;
+  lastScheduledRun?: T;
+  keepAllReports?: T;
+  maxReports?: T;
+  enabledCollections?: T;
+  analysisLanguage?: T;
+  staleContentDays?: T;
+  cornerstoneMinInboundLinks?: T;
+  strictPublishingChecks?: T;
+  searchConsoleEnabled?: T;
+  searchConsoleSiteUrl?: T;
+  indexNowEnabled?: T;
+  aiSummaryEnabled?: T;
+  aiSummaryModel?: T;
+  linkCheckConcurrency?: T;
+  linkCheckTimeout?: T;
+  linkCheckRetryErrors?: T;
+  linkCheckRetryCount?: T;
+  linkSkipPatterns?:
+    | T
+    | {
+        pattern?: T;
+        id?: T;
+      };
+  linkHeaders?:
+    | T
+    | {
+        key?: T;
+        value?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats_select".
  */
 export interface PayloadJobsStatsSelect<T extends boolean = true> {
@@ -8215,6 +9381,43 @@ export interface TaskSyncBusinessProfiles {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskRunLinkCheck".
+ */
+export interface TaskRunLinkCheck {
+  input: {
+    checkID: string;
+    triggeredBy?: ('manual' | 'scheduled' | 'deploy-hook' | 'api') | null;
+    triggeredByUser?: string | null;
+  };
+  output: {
+    runID: string;
+    passed: boolean;
+    checkedCount: number;
+    brokenCount: number;
+    warningCount: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskRunSeoScan".
+ */
+export interface TaskRunSeoScan {
+  input: {
+    reportID: string;
+    triggeredBy?: ('manual' | 'scheduled' | 'deploy-hook' | 'api') | null;
+    triggeredByUser?: string | null;
+  };
+  output: {
+    reportID: string;
+    runID: string;
+    status: 'completed' | 'failed';
+    totalScans: number;
+    successfulScans: number;
+    failedScans: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskSchedulePublish".
  */
 export interface TaskSchedulePublish {
@@ -8231,7 +9434,10 @@ export interface TaskSchedulePublish {
           value: string | Post;
         } | null);
     global?: string | null;
-    user?: (string | null) | User;
+    user?: {
+      relationTo: 'users';
+      value: string | User;
+    } | null;
   };
   output?: unknown;
 }

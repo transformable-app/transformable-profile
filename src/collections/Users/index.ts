@@ -1,4 +1,5 @@
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
+import { adminOnly } from '@/access/adminOnly'
 
 import {
   authenticatedAndNotContentManager,
@@ -112,6 +113,18 @@ export const Users: CollectionConfig = {
       admin: {
         description: 'Assign one or more roles to this user.',
       },
+    },
+    {
+      name: 'seoReportSubscriptions',
+      type: 'array',
+      label: 'SEO report email subscriptions',
+      access: { read: ({ req }) => Boolean(adminOnly({ req })), update: ({ req }) => Boolean(adminOnly({ req })) },
+      admin: { description: 'Select reports this user receives by email after a scan completes.', initCollapsed: true },
+      fields: [
+        { name: 'enabled', type: 'checkbox', defaultValue: true, label: 'Send report email' },
+        { name: 'report', type: 'relationship', relationTo: 'seo-reports', required: true },
+        { name: 'reportPage', type: 'relationship', relationTo: 'pages', admin: { description: 'Optional page link. The recipient must have an allowed role.' } },
+      ],
     },
     {
       name: 'roleNames',

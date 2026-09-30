@@ -5,7 +5,7 @@ import {
   userHasPostsManagerRole,
 } from '../../access/contentManagerRestrictions'
 import { authenticated } from '../../access/authenticated'
-import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
+import { pageReadAccess } from '../../access/pageReadAccess'
 import { AccordionBlock } from '../../blocks/AccordionBlock/config'
 import { Archive } from '../../blocks/ArchiveBlock/config'
 import { Banner } from '../../blocks/Banner/config'
@@ -28,6 +28,7 @@ import { LogosBlock as LogosBlockConfig } from '../../blocks/LogosBlock/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { NumbersBlock as NumbersBlockConfig } from '../../blocks/NumbersBlock/config'
 import { ProcessBlock as ProcessBlockConfig } from '../../blocks/ProcessBlock/config'
+import { ReportingBlock } from '../../blocks/ReportingBlock/config'
 import { PricingBlock } from '../../blocks/PricingBlock/config'
 import { QuoteBlock } from '../../blocks/QuoteBlock/config'
 import { StatsBlock } from '../../blocks/StatsBlock/config'
@@ -42,6 +43,7 @@ import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
+import { validateSeoOnPublish } from '@/hooks/validateSeoOnPublish'
 
 import {
   MetaDescriptionField,
@@ -57,7 +59,7 @@ export const Pages: CollectionConfig<'pages'> = {
     admin: adminAuthenticatedAndNotPostsManager,
     create: authenticated,
     delete: authenticated,
-    read: authenticatedOrPublished,
+    read: pageReadAccess,
     update: authenticated,
   },
   // This config controls what's populated by default when a page is referenced
@@ -135,6 +137,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 TeamBlock,
                 Banner,
                 ...businessProfileBlocks,
+                ReportingBlock,
                 Code,
               ],
               required: true,
@@ -182,10 +185,20 @@ export const Pages: CollectionConfig<'pages'> = {
       },
     },
     slugField(),
+    {
+      name: 'roles',
+      type: 'relationship',
+      relationTo: 'roles',
+      hasMany: true,
+      admin: {
+        position: 'sidebar',
+        description: 'Leave empty for a public page. Otherwise, visitors need one of these roles.',
+      },
+    },
   ],
   hooks: {
     afterChange: [revalidatePage],
-    beforeChange: [populatePublishedAt],
+    beforeChange: [validateSeoOnPublish, populatePublishedAt],
     afterDelete: [revalidateDelete],
   },
   versions: {

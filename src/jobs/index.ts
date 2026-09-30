@@ -1,5 +1,5 @@
-import type { TaskConfig } from 'payload'
-
 import { syncBusinessProfilesTask } from './syncBusinessProfiles'
+import { runLinkCheckTask } from './linkChecker'
+import { seoScanJob } from './seoScan'
 
-export const tasks: TaskConfig[] = [syncBusinessProfilesTask]
+export const tasks = [syncBusinessProfilesTask, runLinkCheckTask, seoScanJob]

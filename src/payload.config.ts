@@ -11,6 +11,13 @@ import { Posts } from './collections/Posts'
 import { Roles } from './collections/Roles'
 import { Users } from './collections/Users'
 import { BusinessProfiles } from './collections/BusinessProfiles'
+import { LinkChecks } from './collections/LinkChecks'
+import { LinkCheckRuns } from './collections/LinkChecks/runs'
+import { SeoReports } from './collections/SeoReports'
+import { SeoReportRuns } from './collections/SeoReports/runs'
+import { SeoReportResults } from './collections/SeoReports/results'
+import { SeoOpportunities } from './collections/SeoReports/opportunities'
+import { SeoSettings } from './globals/SeoSettings'
 import { Admin } from './Admin/config'
 import { Design } from './Design/config'
 import { Footer } from './Footer/config'
@@ -123,7 +130,20 @@ export default buildConfig({
   db: mongooseAdapter({
     url: process.env.DATABASE_URL || '',
   }),
-  collections: [Pages, Posts, BusinessProfiles, Media, Roles, Users],
+  collections: [
+    Pages,
+    Posts,
+    BusinessProfiles,
+    Media,
+    Roles,
+    Users,
+    LinkChecks,
+    LinkCheckRuns,
+    SeoReports,
+    SeoReportRuns,
+    SeoReportResults,
+    SeoOpportunities,
+  ],
   cors: [getRuntimePublicSiteURL(), 'https://payloadcms.3twenty9.com'].filter(
     (url): url is string => Boolean(url) && typeof url === 'string',
   ),
@@ -131,7 +151,7 @@ export default buildConfig({
     browseByFolder: false,
   },
   endpoints: [...adminMigrationEndpoints, ...businessProfileEndpoints, ...dittofeedEndpoints],
-  globals: [Admin, Design, Header, Footer, IndexPages, MigrationTools],
+  globals: [Admin, Design, Header, Footer, IndexPages, MigrationTools, SeoSettings],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,
