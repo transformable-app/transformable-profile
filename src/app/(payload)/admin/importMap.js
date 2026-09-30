@@ -55,6 +55,12 @@ import { LinkCheckIgnoredField as LinkCheckIgnoredField_3560ca81e234645e34d66238
 import { LinkCheckUrlField as LinkCheckUrlField_fdb6fa8e26c1f218143e9e4bab8a376b } from '@/components/Admin/LinkCheckUrlField'
 import { RunSeoReportButton as RunSeoReportButton_01b97a46f76f516c0ff5350b1c5b8678 } from '@/app/(payload)/components/SeoReports/RunButton'
 import { RunAllSeoReportsButton as RunAllSeoReportsButton_13a576c4e639b387f83e6317938cb03c } from '@/app/(payload)/components/SeoReports/RunAllButton'
+import { ProcessVideoButton as ProcessVideoButton_e16dc5743e83976974e99175af40a5db } from '@/app/(payload)/components/VideoTools/ProcessVideoButton'
+import { AnalyzeFramesButton as AnalyzeFramesButton_adb80ba5b41aed4851af0f9c5826ae3a } from '@/app/(payload)/components/VideoTools/AnalyzeFramesButton'
+import { CreateNarrationButton as CreateNarrationButton_fdb2ca5c7c488ee4090d8cb9148946de } from '@/app/(payload)/components/VideoTools/CreateNarrationButton'
+import { AnalyzeFrameButton as AnalyzeFrameButton_eeef531f7285fe098d9963bd266ebe78 } from '@/app/(payload)/components/VideoTools/AnalyzeFrameButton'
+import { SegmentTimingEstimate as SegmentTimingEstimate_ff5daefaae1e007b542b7fac4fd70b40 } from '@/app/(payload)/components/VideoTools/SegmentTimingEstimate'
+import { NarrationControls as NarrationControls_0e3c04c2569b3b69aa5583a310cd301f } from '@/app/(payload)/components/VideoTools/NarrationControls'
 import { default as default_f532665f65c10654b43d2980829a9b52 } from '@/components/FormBuilder/RecaptchaFieldDescription'
 import { LinkToDoc as LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { ReindexButton as ReindexButton_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
@@ -130,6 +136,12 @@ export const importMap = {
   "@/components/Admin/LinkCheckUrlField#LinkCheckUrlField": LinkCheckUrlField_fdb6fa8e26c1f218143e9e4bab8a376b,
   "@/app/(payload)/components/SeoReports/RunButton#RunSeoReportButton": RunSeoReportButton_01b97a46f76f516c0ff5350b1c5b8678,
   "@/app/(payload)/components/SeoReports/RunAllButton#RunAllSeoReportsButton": RunAllSeoReportsButton_13a576c4e639b387f83e6317938cb03c,
+  "@/app/(payload)/components/VideoTools/ProcessVideoButton#ProcessVideoButton": ProcessVideoButton_e16dc5743e83976974e99175af40a5db,
+  "@/app/(payload)/components/VideoTools/AnalyzeFramesButton#AnalyzeFramesButton": AnalyzeFramesButton_adb80ba5b41aed4851af0f9c5826ae3a,
+  "@/app/(payload)/components/VideoTools/CreateNarrationButton#CreateNarrationButton": CreateNarrationButton_fdb2ca5c7c488ee4090d8cb9148946de,
+  "@/app/(payload)/components/VideoTools/AnalyzeFrameButton#AnalyzeFrameButton": AnalyzeFrameButton_eeef531f7285fe098d9963bd266ebe78,
+  "@/app/(payload)/components/VideoTools/SegmentTimingEstimate#SegmentTimingEstimate": SegmentTimingEstimate_ff5daefaae1e007b542b7fac4fd70b40,
+  "@/app/(payload)/components/VideoTools/NarrationControls#NarrationControls": NarrationControls_0e3c04c2569b3b69aa5583a310cd301f,
   "@/components/FormBuilder/RecaptchaFieldDescription#default": default_f532665f65c10654b43d2980829a9b52,
   "@payloadcms/plugin-search/client#LinkToDoc": LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634,
   "@payloadcms/plugin-search/client#ReindexButton": ReindexButton_aead06e4cbf6b2620c5c51c9ab283634,

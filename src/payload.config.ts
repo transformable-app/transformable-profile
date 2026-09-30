@@ -11,6 +11,11 @@ import { Posts } from './collections/Posts'
 import { Roles } from './collections/Roles'
 import { Users } from './collections/Users'
 import { BusinessProfiles } from './collections/BusinessProfiles'
+import { AiModels } from './collections/AiModels'
+import { VideoProcessingRuns } from './collections/VideoProcessingRuns'
+import { VideoFrames } from './collections/VideoFrames'
+import { FrameAnalyses } from './collections/FrameAnalyses'
+import { VideoNarrations } from './collections/VideoNarrations'
 import { LinkChecks } from './collections/LinkChecks'
 import { LinkCheckRuns } from './collections/LinkChecks/runs'
 import { SeoReports } from './collections/SeoReports'
@@ -143,6 +148,11 @@ export default buildConfig({
     SeoReportRuns,
     SeoReportResults,
     SeoOpportunities,
+    VideoProcessingRuns,
+    VideoFrames,
+    FrameAnalyses,
+    AiModels,
+    VideoNarrations,
   ],
   cors: [getRuntimePublicSiteURL(), 'https://payloadcms.3twenty9.com'].filter(
     (url): url is string => Boolean(url) && typeof url === 'string',

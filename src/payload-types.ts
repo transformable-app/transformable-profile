@@ -79,6 +79,11 @@ export interface Config {
     'seo-report-runs': SeoReportRun;
     'seo-report-results': SeoReportResult;
     'seo-opportunities': SeoOpportunity;
+    'video-processing-runs': VideoProcessingRun;
+    'video-frames': VideoFrame;
+    'frame-analyses': FrameAnalysis;
+    'ai-models': AiModel;
+    'video-narrations': VideoNarration;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -108,6 +113,11 @@ export interface Config {
     'seo-report-runs': SeoReportRunsSelect<false> | SeoReportRunsSelect<true>;
     'seo-report-results': SeoReportResultsSelect<false> | SeoReportResultsSelect<true>;
     'seo-opportunities': SeoOpportunitiesSelect<false> | SeoOpportunitiesSelect<true>;
+    'video-processing-runs': VideoProcessingRunsSelect<false> | VideoProcessingRunsSelect<true>;
+    'video-frames': VideoFramesSelect<false> | VideoFramesSelect<true>;
+    'frame-analyses': FrameAnalysesSelect<false> | FrameAnalysesSelect<true>;
+    'ai-models': AiModelsSelect<false> | AiModelsSelect<true>;
+    'video-narrations': VideoNarrationsSelect<false> | VideoNarrationsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -153,6 +163,12 @@ export interface Config {
       'sync-business-profiles': TaskSyncBusinessProfiles;
       runLinkCheck: TaskRunLinkCheck;
       runSeoScan: TaskRunSeoScan;
+      processVideo: TaskProcessVideo;
+      analyzeVideoFrame: TaskAnalyzeVideoFrame;
+      generateNarrationScript: TaskGenerateNarrationScript;
+      generateNarrationAudio: TaskGenerateNarrationAudio;
+      assembleNarrationAudio: TaskAssembleNarrationAudio;
+      renderNarratedVideo: TaskRenderNarratedVideo;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -5151,6 +5167,210 @@ export interface SeoOpportunity {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-processing-runs".
+ */
+export interface VideoProcessingRun {
+  id: string;
+  name: string;
+  sourceVideo: string | Media;
+  intervalSeconds: number;
+  maxFrames: number;
+  fontSize: number;
+  settingsSnapshot?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  status?: ('draft' | 'queued' | 'running' | 'completed' | 'failed') | null;
+  jobID?: string | null;
+  durationSeconds?: number | null;
+  extractedFrames?: number | null;
+  startedAt?: string | null;
+  completedAt?: string | null;
+  error?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-frames".
+ */
+export interface VideoFrame {
+  id: string;
+  name: string;
+  processingRun: string | VideoProcessingRun;
+  media: string | Media;
+  frameIndex: number;
+  timestampSeconds: number;
+  timestampLabel: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "frame-analyses".
+ */
+export interface FrameAnalysis {
+  id: string;
+  name: string;
+  frame: string | VideoFrame;
+  model: string | AiModel;
+  prompt: string;
+  status?: ('queued' | 'running' | 'completed' | 'failed') | null;
+  jobID?: string | null;
+  response?: string | null;
+  structuredResult?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  modelIDSnapshot?: string | null;
+  baseURLSnapshot?: string | null;
+  completedAt?: string | null;
+  error?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-models".
+ */
+export interface AiModel {
+  id: string;
+  name: string;
+  /**
+   * OpenAI-compatible API base URL, ending in /v1.
+   */
+  baseURL: string;
+  modelID: string;
+  /**
+   * Optional API path override. Leave blank to use the standard endpoint for the selected capability.
+   */
+  endpointPath?: string | null;
+  /**
+   * Enter a key to replace the stored key. It is encrypted before storage and will be blank when you reopen this record.
+   */
+  apiKey?: string | null;
+  apiKeyEncrypted?: string | null;
+  /**
+   * Optional server environment variable for this model. Used when no stored API key is present.
+   */
+  apiKeyEnvVar?: string | null;
+  /**
+   * Clear the stored key and use the configured API key environment variable instead.
+   */
+  clearApiKey?: boolean | null;
+  supportsText?: boolean | null;
+  supportsVision?: boolean | null;
+  supportsSpeech?: boolean | null;
+  supportsStructuredOutput?: boolean | null;
+  supportsSpeechInstructions?: boolean | null;
+  /**
+   * Optional supported voices. Leave empty to allow any voice ID.
+   */
+  supportedVoices?: string[] | null;
+  supportedAudioFormats?: ('wav' | 'mp3' | 'opus' | 'aac' | 'flac')[] | null;
+  enabled?: boolean | null;
+  isDefault?: boolean | null;
+  defaultVoice?: string | null;
+  defaultSpeechInstructions?: string | null;
+  defaultPrompt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-narrations".
+ */
+export interface VideoNarration {
+  id: string;
+  name: string;
+  processingRun: string | VideoProcessingRun;
+  scriptModel: string | AiModel;
+  speechModel: string | AiModel;
+  scriptPrompt: string;
+  language: string;
+  voice: string;
+  speechInstructions?: string | null;
+  sourceDurationSeconds: number;
+  scriptModelIDSnapshot?: string | null;
+  scriptBaseURLSnapshot?: string | null;
+  scriptEndpointPathSnapshot?: string | null;
+  speechModelIDSnapshot?: string | null;
+  speechBaseURLSnapshot?: string | null;
+  speechEndpointPathSnapshot?: string | null;
+  scriptModelSupportsStructuredOutputSnapshot?: boolean | null;
+  speechModelSupportsInstructionsSnapshot?: boolean | null;
+  status?:
+    | (
+        | 'draft'
+        | 'script-queued'
+        | 'script-generating'
+        | 'script-review'
+        | 'audio-queued'
+        | 'audio-generating'
+        | 'audio-review'
+        | 'assembling'
+        | 'completed'
+        | 'rendering'
+        | 'failed'
+      )
+    | null;
+  jobID?: string | null;
+  generatedScript?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Edit segment text and frame-based timing. Drag or move rows to change script order.
+   */
+  segments?:
+    | {
+        name: string;
+        sequence: number;
+        startSeconds: number;
+        endSeconds: number;
+        availableDurationSeconds?: number | null;
+        text: string;
+        status?: ('draft' | 'generating' | 'ready' | 'needs-review' | 'failed') | null;
+        timingStatus?: ('pending' | 'fits' | 'too-long' | 'needs-review') | null;
+        generatedAudio?: (string | null) | Media;
+        spokenDurationSeconds?: number | null;
+        silenceBeforeSeconds?: number | null;
+        silenceAfterSeconds?: number | null;
+        speechModelIDSnapshot?: string | null;
+        voiceSnapshot?: string | null;
+        instructionsSnapshot?: string | null;
+        error?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  assembledAudio?: (string | null) | Media;
+  renderedVideo?: (string | null) | Media;
+  audioMixMode?: ('replace' | 'mix') | null;
+  originalAudioVolume?: number | null;
+  narrationVolume?: number | null;
+  startedAt?: string | null;
+  completedAt?: string | null;
+  error?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -5292,7 +5512,18 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'sync-business-profiles' | 'runLinkCheck' | 'runSeoScan' | 'schedulePublish';
+        taskSlug:
+          | 'inline'
+          | 'sync-business-profiles'
+          | 'runLinkCheck'
+          | 'runSeoScan'
+          | 'processVideo'
+          | 'analyzeVideoFrame'
+          | 'generateNarrationScript'
+          | 'generateNarrationAudio'
+          | 'assembleNarrationAudio'
+          | 'renderNarratedVideo'
+          | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -5325,7 +5556,21 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'sync-business-profiles' | 'runLinkCheck' | 'runSeoScan' | 'schedulePublish') | null;
+  taskSlug?:
+    | (
+        | 'inline'
+        | 'sync-business-profiles'
+        | 'runLinkCheck'
+        | 'runSeoScan'
+        | 'processVideo'
+        | 'analyzeVideoFrame'
+        | 'generateNarrationScript'
+        | 'generateNarrationAudio'
+        | 'assembleNarrationAudio'
+        | 'renderNarratedVideo'
+        | 'schedulePublish'
+      )
+    | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -5395,6 +5640,26 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'seo-opportunities';
         value: string | SeoOpportunity;
+      } | null)
+    | ({
+        relationTo: 'video-processing-runs';
+        value: string | VideoProcessingRun;
+      } | null)
+    | ({
+        relationTo: 'video-frames';
+        value: string | VideoFrame;
+      } | null)
+    | ({
+        relationTo: 'frame-analyses';
+        value: string | FrameAnalysis;
+      } | null)
+    | ({
+        relationTo: 'ai-models';
+        value: string | AiModel;
+      } | null)
+    | ({
+        relationTo: 'video-narrations';
+        value: string | VideoNarration;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -7871,6 +8136,146 @@ export interface SeoOpportunitiesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-processing-runs_select".
+ */
+export interface VideoProcessingRunsSelect<T extends boolean = true> {
+  name?: T;
+  sourceVideo?: T;
+  intervalSeconds?: T;
+  maxFrames?: T;
+  fontSize?: T;
+  settingsSnapshot?: T;
+  status?: T;
+  jobID?: T;
+  durationSeconds?: T;
+  extractedFrames?: T;
+  startedAt?: T;
+  completedAt?: T;
+  error?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-frames_select".
+ */
+export interface VideoFramesSelect<T extends boolean = true> {
+  name?: T;
+  processingRun?: T;
+  media?: T;
+  frameIndex?: T;
+  timestampSeconds?: T;
+  timestampLabel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "frame-analyses_select".
+ */
+export interface FrameAnalysesSelect<T extends boolean = true> {
+  name?: T;
+  frame?: T;
+  model?: T;
+  prompt?: T;
+  status?: T;
+  jobID?: T;
+  response?: T;
+  structuredResult?: T;
+  modelIDSnapshot?: T;
+  baseURLSnapshot?: T;
+  completedAt?: T;
+  error?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-models_select".
+ */
+export interface AiModelsSelect<T extends boolean = true> {
+  name?: T;
+  baseURL?: T;
+  modelID?: T;
+  endpointPath?: T;
+  apiKey?: T;
+  apiKeyEncrypted?: T;
+  apiKeyEnvVar?: T;
+  clearApiKey?: T;
+  supportsText?: T;
+  supportsVision?: T;
+  supportsSpeech?: T;
+  supportsStructuredOutput?: T;
+  supportsSpeechInstructions?: T;
+  supportedVoices?: T;
+  supportedAudioFormats?: T;
+  enabled?: T;
+  isDefault?: T;
+  defaultVoice?: T;
+  defaultSpeechInstructions?: T;
+  defaultPrompt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-narrations_select".
+ */
+export interface VideoNarrationsSelect<T extends boolean = true> {
+  name?: T;
+  processingRun?: T;
+  scriptModel?: T;
+  speechModel?: T;
+  scriptPrompt?: T;
+  language?: T;
+  voice?: T;
+  speechInstructions?: T;
+  sourceDurationSeconds?: T;
+  scriptModelIDSnapshot?: T;
+  scriptBaseURLSnapshot?: T;
+  scriptEndpointPathSnapshot?: T;
+  speechModelIDSnapshot?: T;
+  speechBaseURLSnapshot?: T;
+  speechEndpointPathSnapshot?: T;
+  scriptModelSupportsStructuredOutputSnapshot?: T;
+  speechModelSupportsInstructionsSnapshot?: T;
+  status?: T;
+  jobID?: T;
+  generatedScript?: T;
+  segments?:
+    | T
+    | {
+        name?: T;
+        sequence?: T;
+        startSeconds?: T;
+        endSeconds?: T;
+        availableDurationSeconds?: T;
+        text?: T;
+        status?: T;
+        timingStatus?: T;
+        generatedAudio?: T;
+        spokenDurationSeconds?: T;
+        silenceBeforeSeconds?: T;
+        silenceAfterSeconds?: T;
+        speechModelIDSnapshot?: T;
+        voiceSnapshot?: T;
+        instructionsSnapshot?: T;
+        error?: T;
+        id?: T;
+      };
+  assembledAudio?: T;
+  renderedVideo?: T;
+  audioMixMode?: T;
+  originalAudioVolume?: T;
+  narrationVolume?: T;
+  startedAt?: T;
+  completedAt?: T;
+  error?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects_select".
  */
 export interface RedirectsSelect<T extends boolean = true> {
@@ -9415,6 +9820,67 @@ export interface TaskRunSeoScan {
     successfulScans: number;
     failedScans: number;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskProcessVideo".
+ */
+export interface TaskProcessVideo {
+  input: {
+    runID: string;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskAnalyzeVideoFrame".
+ */
+export interface TaskAnalyzeVideoFrame {
+  input: {
+    analysisID: string;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskGenerateNarrationScript".
+ */
+export interface TaskGenerateNarrationScript {
+  input: {
+    narrationID: string;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskGenerateNarrationAudio".
+ */
+export interface TaskGenerateNarrationAudio {
+  input: {
+    narrationID: string;
+    segmentID?: string | null;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskAssembleNarrationAudio".
+ */
+export interface TaskAssembleNarrationAudio {
+  input: {
+    narrationID: string;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskRenderNarratedVideo".
+ */
+export interface TaskRenderNarratedVideo {
+  input: {
+    narrationID: string;
+  };
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -1,5 +1,3 @@
-import type { User } from '@/payload-types'
-
 const normalizeRoleName = (value: string): string => value.trim().toLowerCase()
 
 const extractRoleName = (role: unknown): string | null => {
@@ -14,20 +12,21 @@ const extractRoleName = (role: unknown): string | null => {
   return null
 }
 
-export const checkRole = (allRoles: string[] = [], user?: User | null): boolean => {
-  if (!user || allRoles.length === 0) return false
+export const checkRole = (allRoles: string[] = [], user?: unknown): boolean => {
+  if (!user || typeof user !== 'object' || allRoles.length === 0) return false
 
   const expected = new Set(allRoles.map(normalizeRoleName))
-  const roleNamesFromJWT = Array.isArray(user.roleNames)
-    ? user.roleNames.filter((name): name is string => typeof name === 'string')
+  const roleAwareUser = user as { roleNames?: unknown; roles?: unknown }
+  const roleNamesFromJWT = Array.isArray(roleAwareUser.roleNames)
+    ? roleAwareUser.roleNames.filter((name): name is string => typeof name === 'string')
     : []
 
   if (roleNamesFromJWT.some((name) => expected.has(normalizeRoleName(name)))) {
     return true
   }
 
-  const resolvedRoleNames = Array.isArray(user.roles)
-    ? user.roles.map(extractRoleName).filter((name): name is string => Boolean(name))
+  const resolvedRoleNames = Array.isArray(roleAwareUser.roles)
+    ? roleAwareUser.roles.map(extractRoleName).filter((name): name is string => Boolean(name))
     : []
 
   return resolvedRoleNames.some((name) => expected.has(normalizeRoleName(name)))

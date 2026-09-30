@@ -48,6 +48,9 @@ RUN \
 FROM base AS runner
 WORKDIR /app
 
+# Video Tools use FFmpeg/FFprobe and drawtext for timestamped frames.
+RUN apk add --no-cache ffmpeg fontconfig ttf-dejavu
+
 ENV NODE_ENV production
 ENV PAYLOAD_JOBS_AUTORUN=true
 ENV PAYLOAD_JOBS_AUTORUN_CRON="* * * * *"
