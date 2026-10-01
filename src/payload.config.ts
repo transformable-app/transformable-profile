@@ -35,6 +35,7 @@ import { plugins } from './plugins'
 import { activityLogPlugin } from './plugins/activityLog'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { userHasRestrictedManagerRole } from './access/contentManagerRestrictions'
+import { adminOnly } from './access/adminOnly'
 import { getRuntimePublicSiteURL } from './utilities/getURL'
 import { adminMigrationEndpoints } from './endpoints/adminMigration'
 import { businessProfileEndpoints } from './endpoints/businessProfiles'
@@ -194,10 +195,15 @@ export default buildConfig({
     },
     jobsCollectionOverrides: ({ defaultJobsCollection }) => ({
       ...defaultJobsCollection,
+      access: {
+        ...defaultJobsCollection.access,
+        admin: adminOnly,
+        read: adminOnly,
+      },
       admin: {
         ...defaultJobsCollection.admin,
         group: 'System',
-        hidden: ({ user }) => Boolean(user && userHasRestrictedManagerRole(user)),
+        hidden: false,
       },
     }),
     autoRun: jobsAutoRunEnabled
