@@ -1,6 +1,14 @@
 import type { CollectionSlug, Endpoint, File as PayloadFile, PayloadRequest } from 'payload'
 import { promises as fs } from 'fs'
 import path from 'path'
+import type { Redirect } from '@/payload-types'
+import { getServerSideURL } from '@/utilities/getURL'
+import {
+  lowercaseRedirectLink,
+  normalizeRedirectSource,
+  parseRedirectCSV,
+  redirectsToCSV,
+} from '@/utilities/redirectCSV'
 
 type ExportPayload = {
   collection: string
@@ -361,7 +369,9 @@ const readMediaFilesForExport = async (
     for (const filename of collectMediaFilenamesFromDoc(doc)) filenames.add(filename)
   }
 
-  const entries: TarEntry[] = [{ name: `${MEDIA_EXPORT_FILES_DIRNAME}/`, data: Buffer.alloc(0), type: '5' }]
+  const entries: TarEntry[] = [
+    { name: `${MEDIA_EXPORT_FILES_DIRNAME}/`, data: Buffer.alloc(0), type: '5' },
+  ]
 
   for (const filename of [...filenames].sort((a, b) => a.localeCompare(b))) {
     const filePath = path.join(MEDIA_STATIC_DIR, filename)
@@ -399,8 +409,7 @@ const upsertMediaDocument = async ({
   req: PayloadRequest
 }): Promise<'created' | 'updated'> => {
   const { id, ...data } = doc
-  const documentID =
-    typeof id === 'string' || typeof id === 'number' ? id : null
+  const documentID = typeof id === 'string' || typeof id === 'number' ? id : null
 
   if (documentID === null) {
     throw new Error('Media manifest document is missing an id')
@@ -551,6 +560,10 @@ const exportEndpoint: Endpoint = {
 
     const slug = collection as CollectionSlug
     const includeMediaFiles = parseBooleanQueryParam(req, 'includeMediaFiles')
+    const csvExport = new URL(req.url ?? 'http://localhost').searchParams.get('format') === 'csv'
+    if (csvExport && collection !== 'redirects') {
+      return Response.json({ error: 'CSV export is only supported for redirects' }, { status: 400 })
+    }
     const limit = 100
     let page = 1
     let totalPages = 1
@@ -559,7 +572,7 @@ const exportEndpoint: Endpoint = {
     while (page <= totalPages) {
       const result = await req.payload.find({
         collection: slug,
-        depth: 0,
+        depth: csvExport ? 1 : 0,
         limit,
         page,
         overrideAccess: false,
@@ -571,6 +584,29 @@ const exportEndpoint: Endpoint = {
       docs.push(...result.docs)
       totalPages = result.totalPages
       page += 1
+    }
+
+    if (csvExport) {
+      try {
+        return new Response(redirectsToCSV(docs as Redirect[], getServerSideURL()), {
+          headers: {
+            'Content-Type': 'text/csv; charset=utf-8',
+            'Content-Disposition': 'attachment; filename="redirects.csv"',
+          },
+        })
+      } catch (error) {
+        return Response.json(
+          { error: error instanceof Error ? error.message : 'Unable to export redirects' },
+          { status: 400 },
+        )
+      }
+    }
+
+    if (collection === 'redirects') {
+      for (const doc of docs as Redirect[]) {
+        doc.from = normalizeRedirectSource(doc.from)
+        if (doc.to?.url) doc.to.url = lowercaseRedirectLink(doc.to.url)
+      }
     }
 
     const payload: ExportPayload = {
@@ -589,7 +625,9 @@ const exportEndpoint: Endpoint = {
       }
 
       const { entries, missingFiles, totalFiles } = await readMediaFilesForExport(
-        docs.filter((doc): doc is Record<string, unknown> => Boolean(doc && typeof doc === 'object')),
+        docs.filter((doc): doc is Record<string, unknown> =>
+          Boolean(doc && typeof doc === 'object'),
+        ),
       )
 
       payload.mediaMigration = {
@@ -642,7 +680,7 @@ const importEndpoint: Endpoint = {
 
     if (!(payloadFile instanceof File)) {
       return Response.json(
-        { error: includeMediaFiles ? 'Missing tar file' : 'Missing JSON file' },
+        { error: includeMediaFiles ? 'Missing tar file' : 'Missing JSON or redirect CSV file' },
         { status: 400 },
       )
     }
@@ -662,14 +700,15 @@ const importEndpoint: Endpoint = {
       } catch (error) {
         return Response.json(
           {
-            error:
-              error instanceof Error ? error.message : 'Invalid media migration tar archive',
+            error: error instanceof Error ? error.message : 'Invalid media migration tar archive',
           },
           { status: 400 },
         )
       }
 
-      const manifestEntry = archiveEntries.find((entry) => entry.name === MEDIA_EXPORT_MANIFEST_FILENAME)
+      const manifestEntry = archiveEntries.find(
+        (entry) => entry.name === MEDIA_EXPORT_MANIFEST_FILENAME,
+      )
 
       if (!manifestEntry) {
         return Response.json(
@@ -703,7 +742,8 @@ const importEndpoint: Endpoint = {
 
       for (const entry of fileEntries) {
         const relativePath = entry.name.slice(MEDIA_EXPORT_FILES_DIRNAME.length + 1)
-        if (!relativePath || !isSafeArchivePath(relativePath) || relativePath.includes('/')) continue
+        if (!relativePath || !isSafeArchivePath(relativePath) || relativePath.includes('/'))
+          continue
 
         await fs.writeFile(path.join(MEDIA_STATIC_DIR, relativePath), entry.data)
       }
@@ -746,6 +786,89 @@ const importEndpoint: Endpoint = {
       })
     }
 
+    const isCSV = /\.csv$/i.test(payloadFile.name) || payloadFile.type === 'text/csv'
+    if (isCSV) {
+      if (collection !== 'redirects') {
+        return Response.json(
+          { error: 'CSV import is only supported for redirects' },
+          { status: 400 },
+        )
+      }
+
+      let parsedCSV: ReturnType<typeof parseRedirectCSV>
+      try {
+        parsedCSV = parseRedirectCSV(await payloadFile.text())
+      } catch (error) {
+        return Response.json(
+          { error: error instanceof Error ? error.message : 'Invalid redirect CSV' },
+          { status: 400 },
+        )
+      }
+
+      const { errors, redirects, skipped } = parsedCSV
+      const existing = await req.payload.find({
+        collection: 'redirects',
+        depth: 0,
+        limit: 0,
+        pagination: false,
+        select: { from: true },
+        overrideAccess: false,
+        req,
+        user: req.user,
+      })
+      const existingIDs = new Map<string, string>()
+      for (const doc of existing.docs) {
+        try {
+          const from = normalizeRedirectSource(doc.from)
+          if (!existingIDs.has(from)) existingIDs.set(from, doc.id)
+        } catch {
+          // Invalid legacy sources must not prevent valid rows from importing.
+        }
+      }
+      let created = 0
+      let updated = 0
+      for (const { row, data } of redirects) {
+        try {
+          const existingID = existingIDs.get(data.from)
+          if (existingID) {
+            await req.payload.update({
+              collection: 'redirects',
+              id: existingID,
+              data,
+              overrideAccess: false,
+              req,
+              user: req.user,
+            })
+            updated += 1
+          } else {
+            const doc = await req.payload.create({
+              collection: 'redirects',
+              data,
+              overrideAccess: false,
+              req,
+              user: req.user,
+            })
+            existingIDs.set(data.from, doc.id)
+            created += 1
+          }
+        } catch (error) {
+          errors.push({
+            row,
+            error: error instanceof Error ? error.message : 'Unknown import error',
+          })
+        }
+      }
+      return Response.json({
+        collection,
+        imported: created + updated,
+        created,
+        updated,
+        skipped,
+        failed: errors.length,
+        errors,
+      })
+    }
+
     let parsed: unknown
     try {
       parsed = JSON.parse(await payloadFile.text())
@@ -773,10 +896,12 @@ const importEndpoint: Endpoint = {
         continue
       }
 
-      const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...data } = item as Record<
-        string,
-        unknown
-      >
+      const {
+        id: _id,
+        createdAt: _createdAt,
+        updatedAt: _updatedAt,
+        ...data
+      } = item as Record<string, unknown>
 
       try {
         await req.payload.create({
@@ -837,7 +962,8 @@ const importXmlEndpoint: Endpoint = {
     if (posts.length === 0) {
       return Response.json(
         {
-          error: 'No posts found in XML. Supported formats: WordPress WXR or Squarespace RSS-like export.',
+          error:
+            'No posts found in XML. Supported formats: WordPress WXR or Squarespace RSS-like export.',
         },
         { status: 400 },
       )
@@ -922,4 +1048,8 @@ const importXmlEndpoint: Endpoint = {
   },
 }
 
-export const adminMigrationEndpoints: Endpoint[] = [exportEndpoint, importEndpoint, importXmlEndpoint]
+export const adminMigrationEndpoints: Endpoint[] = [
+  exportEndpoint,
+  importEndpoint,
+  importXmlEndpoint,
+]

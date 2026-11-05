@@ -10,7 +10,8 @@ export const MigrationTools: GlobalConfig = {
   slug: 'migration-tools',
   label: 'Import / Export',
   admin: {
-    description: 'Export/import collections and import WordPress or Squarespace XML posts.',
+    description:
+      'Export/import collections, redirect CSV files, and WordPress or Squarespace XML posts.',
     group: 'System',
     hidden: ({ user }) => Boolean(user && userHasRestrictedManagerRole(user)),
     hideAPIURL: true,

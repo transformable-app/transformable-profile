@@ -10,6 +10,7 @@ export async function getRedirects(depth = 1) {
     depth,
     limit: 0,
     pagination: false,
+    overrideAccess: false,
   })
 
   return redirects
@@ -24,3 +25,16 @@ export const getCachedRedirects = () =>
   unstable_cache(async () => getRedirects(), ['redirects'], {
     tags: ['redirects'],
   })
+
+// An unpopulated relationship contains a document ID, not its slug.
+export async function getRedirectDocument(collection: 'pages' | 'posts', id: string) {
+  const payload = await getPayload({ config: configPromise })
+  return payload.findByID({
+    collection,
+    id,
+    depth: 0,
+    select: { slug: true },
+    disableErrors: true,
+    overrideAccess: false,
+  })
+}

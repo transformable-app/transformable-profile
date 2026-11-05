@@ -3,6 +3,7 @@ import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { searchPlugin } from '@payloadcms/plugin-search'
 import { Plugin } from 'payload'
+import { normalizeRedirectLinks } from '@/hooks/normalizeRedirectLinks'
 import { revalidateRedirects } from '@/hooks/revalidateRedirects'
 import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
@@ -15,6 +16,7 @@ import { verifyRecaptchaSubmission } from '@/hooks/verifyRecaptchaSubmission'
 import { nodesUICompanionPlugin } from '../../packages/nodesui-companion-plugin/src/index'
 import {
   adminAuthenticatedAndNotPostsManager,
+  authenticatedAndNotPostsManager,
   userHasPostsManagerRole,
 } from '@/access/contentManagerRestrictions'
 
@@ -43,6 +45,9 @@ export const plugins: Plugin[] = [
     overrides: {
       access: {
         admin: adminAuthenticatedAndNotPostsManager,
+        create: authenticatedAndNotPostsManager,
+        update: authenticatedAndNotPostsManager,
+        delete: authenticatedAndNotPostsManager,
       },
       admin: {
         hidden: ({ user }) => Boolean(user && userHasPostsManagerRole(user)),
@@ -54,7 +59,8 @@ export const plugins: Plugin[] = [
             return {
               ...field,
               admin: {
-                description: 'You will need to rebuild the website when changing this field.',
+                description:
+                  'Use a site path or full URL. Redirect changes take effect immediately.',
               },
             }
           }
@@ -62,7 +68,9 @@ export const plugins: Plugin[] = [
         })
       },
       hooks: {
+        beforeValidate: [normalizeRedirectLinks],
         afterChange: [revalidateRedirects],
+        afterDelete: [revalidateRedirects],
       },
     },
   }),
