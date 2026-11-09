@@ -51,6 +51,7 @@ export const plugins: Plugin[] = [
       },
       admin: {
         hidden: ({ user }) => Boolean(user && userHasPostsManagerRole(user)),
+        listSearchableFields: ['from', 'to.url', 'id'],
       },
       // @ts-expect-error - This is a valid override, mapped fields don't resolve to the same type
       fields: ({ defaultFields }) => {
