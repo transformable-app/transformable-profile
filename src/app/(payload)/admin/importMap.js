@@ -25,7 +25,11 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { ColorPickerFieldComponent as ColorPickerFieldComponent_3ba95457d33fc98649aaefb42b51c20e } from '@/components/Admin/ColorPickerField'
 import { default as default_d3b164e8db5f5d2b61047462eed56157 } from '@/components/Admin/CarouselBlockPreview'
 import { default as default_25eea41af1c5c3da3d4bb102ded9ae8c } from '@/components/Admin/TabsBlockPreview'
+import { default as default_a27d517c5af7db1aaae375a0e44e37c1 } from '@/components/Admin/TableCSVImportField'
 import { default as default_d22bc5744e12eb962b79b2cfd3e683b6 } from '@/components/Admin/CardGridBlockPreview'
+import { default as default_1aa70370081edcdb421ba816e94013e3 } from '@/components/Admin/DownloadsBulkUploadField'
+import { default as default_7161d83375678a60f8a0275618ed4919 } from '@/components/Admin/DownloadsBlockPreview'
+import { default as default_7d800a524bcbce87e59c3c97cfd55df5 } from '@/components/Admin/MediaGridBulkUploadField'
 import { default as default_6339bf3ac5d7b12747f750e1006ebfb2 } from '@/components/Admin/StatsBlockPreview'
 import { default as default_584ad34c4b52c3fe51a3ccfb8db8b8a6 } from '@/components/Admin/TestimonialsBlockPreview'
 import { default as default_af3be5ef6efb5a48ba3f9cbaecb5519a } from '@/components/Admin/GalleryBlockPreview'
@@ -62,6 +66,8 @@ import { AnalyzeFrameButton as AnalyzeFrameButton_eeef531f7285fe098d9963bd266ebe
 import { SegmentTimingEstimate as SegmentTimingEstimate_ff5daefaae1e007b542b7fac4fd70b40 } from '@/app/(payload)/components/VideoTools/SegmentTimingEstimate'
 import { NarrationControls as NarrationControls_0e3c04c2569b3b69aa5583a310cd301f } from '@/app/(payload)/components/VideoTools/NarrationControls'
 import { default as default_f532665f65c10654b43d2980829a9b52 } from '@/components/FormBuilder/RecaptchaFieldDescription'
+import { default as default_b2ad3f56baebfa994d61493789080cac } from '@/components/Admin/FormSubmissionCSVExport'
+import { default as default_16aa3e755a21dc250367034e4eea4db3 } from '@/components/Admin/FormSubmissionPDFExport'
 import { LinkToDoc as LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { ReindexButton as ReindexButton_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
@@ -106,7 +112,11 @@ export const importMap = {
   "@/components/Admin/ColorPickerField#ColorPickerFieldComponent": ColorPickerFieldComponent_3ba95457d33fc98649aaefb42b51c20e,
   "@/components/Admin/CarouselBlockPreview#default": default_d3b164e8db5f5d2b61047462eed56157,
   "@/components/Admin/TabsBlockPreview#default": default_25eea41af1c5c3da3d4bb102ded9ae8c,
+  "@/components/Admin/TableCSVImportField#default": default_a27d517c5af7db1aaae375a0e44e37c1,
   "@/components/Admin/CardGridBlockPreview#default": default_d22bc5744e12eb962b79b2cfd3e683b6,
+  "@/components/Admin/DownloadsBulkUploadField#default": default_1aa70370081edcdb421ba816e94013e3,
+  "@/components/Admin/DownloadsBlockPreview#default": default_7161d83375678a60f8a0275618ed4919,
+  "@/components/Admin/MediaGridBulkUploadField#default": default_7d800a524bcbce87e59c3c97cfd55df5,
   "@/components/Admin/StatsBlockPreview#default": default_6339bf3ac5d7b12747f750e1006ebfb2,
   "@/components/Admin/TestimonialsBlockPreview#default": default_584ad34c4b52c3fe51a3ccfb8db8b8a6,
   "@/components/Admin/GalleryBlockPreview#default": default_af3be5ef6efb5a48ba3f9cbaecb5519a,
@@ -143,6 +153,8 @@ export const importMap = {
   "@/app/(payload)/components/VideoTools/SegmentTimingEstimate#SegmentTimingEstimate": SegmentTimingEstimate_ff5daefaae1e007b542b7fac4fd70b40,
   "@/app/(payload)/components/VideoTools/NarrationControls#NarrationControls": NarrationControls_0e3c04c2569b3b69aa5583a310cd301f,
   "@/components/FormBuilder/RecaptchaFieldDescription#default": default_f532665f65c10654b43d2980829a9b52,
+  "@/components/Admin/FormSubmissionCSVExport#default": default_b2ad3f56baebfa994d61493789080cac,
+  "@/components/Admin/FormSubmissionPDFExport#default": default_16aa3e755a21dc250367034e4eea4db3,
   "@payloadcms/plugin-search/client#LinkToDoc": LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634,
   "@payloadcms/plugin-search/client#ReindexButton": ReindexButton_aead06e4cbf6b2620c5c51c9ab283634,
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,

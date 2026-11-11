@@ -47,7 +47,6 @@ export const LatestNewsBlock: Block = {
     },
     link({
       appearances: false,
-      required: false,
       overrides: {
         name: 'ctaLink',
         label: 'View all posts link',

@@ -1,19 +1,11 @@
 'use client'
 
-import type {
-  EmailField,
-  Form as FormType,
-  TextAreaField,
-  TextField,
-} from '@payloadcms/plugin-form-builder/types'
-import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
-
 import { CircleArrowRight } from 'lucide-react'
 import NextImage from 'next/image'
 import React from 'react'
 import { FormProvider } from 'react-hook-form'
 
-import type { Media as MediaType } from '@/payload-types'
+import type { ContactFormBlock as ContactFormBlockProps } from '@/payload-types'
 
 import { fields } from '@/blocks/Form/fields'
 import { Error } from '@/blocks/Form/Error'
@@ -25,21 +17,10 @@ import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 
-import { type NumberField, type SupportedFormField, usePayloadForm } from '../Form/usePayloadForm'
+import { type SupportedFormField, usePayloadForm } from '../Form/usePayloadForm'
 
 type StyledFieldProps = {
   field: SupportedFormField
-}
-
-export type ContactFormBlockProps = {
-  backgroundImage?: MediaType | string | null
-  blockName?: string
-  blockType?: 'contactFormBlock'
-  enableIntro?: boolean | null
-  form: FormType
-  id?: string
-  introContent?: DefaultTypedEditorState | null
-  showBusinessProfileContact?: boolean | null
 }
 
 const StyledField: React.FC<
@@ -48,13 +29,6 @@ const StyledField: React.FC<
     register: ReturnType<typeof usePayloadForm>['formMethods']['register']
   }
 > = ({ errors, field, register }) => {
-  const label = 'label' in field && typeof field.label === 'string' ? field.label : field.name
-  const placeholder =
-    'placeholder' in field && typeof field.placeholder === 'string' && field.placeholder.length > 0
-      ? field.placeholder
-      : label
-  const required = 'required' in field ? Boolean(field.required) : false
-
   if (
     field.blockType !== 'text' &&
     field.blockType !== 'email' &&
@@ -64,19 +38,20 @@ const StyledField: React.FC<
     return null
   }
 
-  if (!('name' in field) || typeof field.name !== 'string') {
-    return null
-  }
-
-  const safeLabel = typeof label === 'string' ? label : field.name
+  const label = field.label ?? field.name
+  const placeholder =
+    'placeholder' in field && typeof field.placeholder === 'string' && field.placeholder.length > 0
+      ? field.placeholder
+      : label
+  const required = Boolean(field.required)
 
   if (field.blockType === 'textarea') {
-    const textareaField = field as TextAreaField
+    const textareaField = field
     const textareaRows =
       'rows' in textareaField && typeof textareaField.rows === 'number' ? textareaField.rows : 6
 
     return (
-      <Width width={textareaField.width}>
+      <Width width={textareaField.width ?? undefined}>
         <Label className="sr-only" htmlFor={textareaField.name}>
           {label}
         </Label>
@@ -93,25 +68,27 @@ const StyledField: React.FC<
     )
   }
 
-  const inputField = field as TextField | EmailField | NumberField
+  const inputField = field
   const inputName = inputField.name
   const inputType =
     field.blockType === 'email'
       ? 'email'
       : field.blockType === 'number'
-        ? /(phone|mobile|cell|tel)/i.test(inputName) || /(phone|mobile|cell|tel)/i.test(safeLabel)
+        ? /(phone|mobile|cell|tel)/i.test(inputName) || /(phone|mobile|cell|tel)/i.test(label)
           ? 'tel'
           : 'number'
         : 'text'
 
   return (
-    <Width width={inputField.width}>
+    <Width width={inputField.width ?? undefined}>
       <Label className="sr-only" htmlFor={inputName}>
         {label}
       </Label>
       <Input
         className="h-14 rounded-full border border-white/65 bg-white/95 px-5 font-[family:var(--font-barlow)] text-[0.98rem] text-[#2A261F] shadow-[0_18px_45px_rgba(30,25,14,0.14)] placeholder:text-[#807767] focus-visible:ring-[#A85616]"
-        defaultValue={inputField.defaultValue || undefined}
+        defaultValue={
+          'defaultValue' in inputField ? (inputField.defaultValue ?? undefined) : undefined
+        }
         id={inputName}
         inputMode={inputType === 'tel' ? 'tel' : undefined}
         placeholder={placeholder}
@@ -147,7 +124,7 @@ export const ContactFormBlock: React.FC<ContactFormBlockProps> = ({
   }
 
   const backgroundMedia =
-    backgroundImage && typeof backgroundImage === 'object' ? (backgroundImage as MediaType) : null
+    backgroundImage && typeof backgroundImage === 'object' ? backgroundImage : null
   const backgroundUrl =
     backgroundMedia?.url && typeof backgroundMedia.url === 'string'
       ? getMediaUrl(backgroundMedia.url, backgroundMedia.updatedAt)

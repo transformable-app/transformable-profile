@@ -1,5 +1,3 @@
-import { typographyFeatures } from '@/fields/defaultLexical'
-
 import type { Block } from 'payload'
 
 import {
@@ -45,7 +43,7 @@ export const ContactFormBlock: Block = {
       defaultValue: false,
       admin: {
         description:
-          'Shows the canonical business name, phone, email, address, and review link beside the form.',
+          'Shows the name, phone, and address from the first Business Info block in the same layout.',
       },
     },
     {
@@ -58,7 +56,6 @@ export const ContactFormBlock: Block = {
         features: ({ rootFeatures }) => {
           return [
             ...rootFeatures,
-            ...typographyFeatures(),
             HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
             HorizontalRuleFeature(),
             FixedToolbarFeature(),

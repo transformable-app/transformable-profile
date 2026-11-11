@@ -70,7 +70,6 @@ const blockComponents = {
   code: CodeBlock,
   columns: ColumnsBlock,
   content: ContentBlock,
-  contactFormBlock: ContactFormWithBusinessProfile,
   downloads: DownloadsBlock,
   cta: CallToActionBlock,
   dittofeedTrack: DittofeedTrackBlock,
@@ -110,6 +109,8 @@ export const RenderBlocks: React.FC<{
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
 
   if (hasBlocks) {
+    const businessInfo = blocks.find((block) => block.blockType === 'businessInfo')
+
     return (
       <Fragment>
         {blocks.map((block, index) => {
@@ -122,37 +123,42 @@ export const RenderBlocks: React.FC<{
             'squareBottom' in previousBlock &&
             previousBlock.squareBottom === true
 
-          if (blockType && blockType in blockComponents) {
-            const Block = blockComponents[blockType]
+          const Block =
+            blockType in blockComponents
+              ? blockComponents[blockType as keyof typeof blockComponents]
+              : undefined
 
-            if (Block) {
-              const blockRecord = block as {
-                appearance?: unknown
-                id?: string
-                layoutSettings?: unknown
-                width?: 'content' | 'full'
-              }
-
-              return (
-                <div
-                  className={cn(
-                    currentIsSquareBottomTestimonials ? 'mt-16 mb-0' : 'my-16',
-                    previousIsSquareBottomTestimonials && 'mt-0',
-                  )}
-                  key={index}
-                >
-                  <BlockPresentationShell
-                    appearance={blockRecord.appearance as never}
-                    id={blockRecord.id}
-                    layoutSettings={blockRecord.layoutSettings as never}
-                    width={blockRecord.width}
-                  >
-                    {/* @ts-expect-error there may be some mismatch between the expected types here */}
-                    <Block {...block} disableInnerContainer />
-                  </BlockPresentationShell>
-                </div>
-              )
+          if (blockType === 'contactFormBlock' || Block) {
+            const blockRecord = block as {
+              appearance?: unknown
+              id?: string
+              layoutSettings?: unknown
+              width?: 'content' | 'full'
             }
+
+            return (
+              <div
+                className={cn(
+                  currentIsSquareBottomTestimonials ? 'mt-16 mb-0' : 'my-16',
+                  previousIsSquareBottomTestimonials && 'mt-0',
+                )}
+                key={index}
+              >
+                <BlockPresentationShell
+                  appearance={blockRecord.appearance as never}
+                  id={blockRecord.id}
+                  layoutSettings={blockRecord.layoutSettings as never}
+                  width={blockRecord.width}
+                >
+                  {block.blockType === 'contactFormBlock' ? (
+                    <ContactFormWithBusinessProfile {...block} businessInfo={businessInfo} />
+                  ) : Block ? (
+                    // @ts-expect-error The dynamic block component and its props are correlated by blockType.
+                    <Block {...block} disableInnerContainer />
+                  ) : null}
+                </BlockPresentationShell>
+              </div>
+            )
           }
           return null
         })}

@@ -84,6 +84,8 @@ export interface Config {
     'frame-analyses': FrameAnalysis;
     'ai-models': AiModel;
     'video-narrations': VideoNarration;
+    'activity-log': ActivityLog;
+    'reusable-sections': ReusableSection;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -118,6 +120,8 @@ export interface Config {
     'frame-analyses': FrameAnalysesSelect<false> | FrameAnalysesSelect<true>;
     'ai-models': AiModelsSelect<false> | AiModelsSelect<true>;
     'video-narrations': VideoNarrationsSelect<false> | VideoNarrationsSelect<true>;
+    'activity-log': ActivityLogSelect<false> | ActivityLogSelect<true>;
+    'reusable-sections': ReusableSectionsSelect<false> | ReusableSectionsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -315,6 +319,7 @@ export interface Page {
     | MediaBlock
     | ArchiveBlock
     | FormBlock
+    | ContactFormBlock
     | CarouselBlock
     | HeroSliderBlock
     | LogosBlock
@@ -322,14 +327,19 @@ export interface Page {
     | ProcessBlock
     | AccordionBlock
     | TabsBlock
+    | TableBlock
     | ColumnsBlock
     | EmbedBlock
     | CardGridBlock
+    | DownloadsBlock
+    | MediaGridBlock
+    | PDFViewerBlock
     | StatsBlock
     | TestimonialsBlock
     | GalleryBlock
     | FeaturesBlock
     | HighlightsBlock
+    | LatestNewsBlock
     | QuoteBlock
     | TimelineBlock
     | VideoBlock
@@ -338,6 +348,17 @@ export interface Page {
     | PricingBlock
     | TeamBlock
     | BannerBlock
+    | ReportingBlock
+    | CodeBlock
+    | {
+        /**
+         * Choose a published section maintained in the Reusable Sections collection.
+         */
+        section: string | ReusableSection;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'reusableSection';
+      }
     | BusinessInfoBlock
     | BusinessHoursBlock
     | BusinessPopularTimesBlock
@@ -346,8 +367,6 @@ export interface Page {
     | BusinessServicesBlock
     | BusinessQABlock
     | BusinessMapBlock
-    | ReportingBlock
-    | CodeBlock
   )[];
   meta?: {
     title?: string | null;
@@ -402,17 +421,27 @@ export interface Post {
         | MediaBlock
         | ArchiveBlock
         | FormBlock
+        | ContactFormBlock
         | CarouselBlock
+        | HeroSliderBlock
         | LogosBlock
+        | NumbersBlock
+        | ProcessBlock
         | AccordionBlock
         | TabsBlock
+        | TableBlock
         | ColumnsBlock
         | EmbedBlock
         | CardGridBlock
+        | DownloadsBlock
+        | MediaGridBlock
+        | PDFViewerBlock
         | StatsBlock
         | TestimonialsBlock
         | GalleryBlock
         | FeaturesBlock
+        | HighlightsBlock
+        | LatestNewsBlock
         | QuoteBlock
         | TimelineBlock
         | VideoBlock
@@ -423,6 +452,15 @@ export interface Post {
         | BannerBlock
         | ReportingBlock
         | CodeBlock
+        | {
+            /**
+             * Choose a published section maintained in the Reusable Sections collection.
+             */
+            section: string | ReusableSection;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'reusableSection';
+          }
       )[]
     | null;
   relatedPosts?: (string | Post)[] | null;
@@ -1256,6 +1294,43 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactFormBlock".
+ */
+export interface ContactFormBlock {
+  /**
+   * Choose the contact form from Forms.
+   */
+  form: string | Form;
+  /**
+   * Shown behind the form inside the rounded image panel.
+   */
+  backgroundImage?: (string | null) | Media;
+  enableIntro?: boolean | null;
+  /**
+   * Shows the name, phone, and address from the first Business Info block in the same layout.
+   */
+  showBusinessProfileContact?: boolean | null;
+  introContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contactFormBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CarouselBlock".
  */
 export interface CarouselBlock {
@@ -1331,6 +1406,128 @@ export interface CarouselBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'carousel';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroSliderBlock".
+ */
+export interface HeroSliderBlock {
+  slides?:
+    | {
+        richText?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        links?:
+          | {
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: string | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: string | Post;
+                    } | null);
+                url?: string | null;
+                label: string;
+                /**
+                 * Choose how the link should be rendered.
+                 */
+                appearance?: ('default' | 'outline') | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Background image for this slide.
+         */
+        media: string | Media;
+        /**
+         * Logo shown on the right side of the slide.
+         */
+        logo?: (string | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  showNavigation?: boolean | null;
+  /**
+   * When enabled, slides wrap from last to first and vice versa.
+   */
+  loop?: boolean | null;
+  autoPlay?: boolean | null;
+  autoplayDelay?: number | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'heroSlider';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1429,6 +1626,209 @@ export interface LogosBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'logos';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NumbersBlock".
+ */
+export interface NumbersBlock {
+  /**
+   * Small text above the title (e.g. "IMPACT")
+   */
+  subtitle?: string | null;
+  /**
+   * Main heading (e.g. "IMPACT BY THE NUMBERS.")
+   */
+  title: string;
+  /**
+   * Optional background image. If not set, a solid orange background is used.
+   */
+  backgroundImage?: (string | null) | Media;
+  numbers?:
+    | {
+        /**
+         * The number to count up to (e.g. 500, 98)
+         */
+        value: number;
+        /**
+         * Optional suffix after the number (e.g. "+", "%")
+         */
+        suffix?: string | null;
+        /**
+         * Text shown under the number (e.g. "CREATIVE PROJECTS LAUNCHED")
+         */
+        subtitle: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'numbers';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProcessBlock".
+ */
+export interface ProcessBlock {
+  /**
+   * Small text above the title (e.g. "OUR PROCESS")
+   */
+  subtitle?: string | null;
+  /**
+   * Main heading (e.g. "STREAMLINING CREATIVITY WITH CUTTING EDGE STRATEGY")
+   */
+  title: string;
+  steps?:
+    | {
+        /**
+         * Optional image or texture behind the step content
+         */
+        backgroundImage?: (string | null) | Media;
+        /**
+         * Displayed as 01, 02, 03, etc.
+         */
+        number: number;
+        title: string;
+        description?: string | null;
+        /**
+         * Block background tint when no image is set
+         */
+        accentColor?: ('orange' | 'teal' | 'green') | null;
+        /**
+         * Optional. Leave empty for no link.
+         */
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null);
+          url?: string | null;
+          /**
+           * e.g. "Read more"
+           */
+          label?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'process';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1616,6 +2016,52 @@ export interface TabsBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'tabs';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TableBlock".
+ */
+export interface TableBlock {
+  /**
+   * Rich text is the recommended option. Create a table with the editor toolbar, or copy an existing HTML table from a web page or document and paste it into the field below.
+   */
+  editingMethod: 'richText' | 'structured';
+  /**
+   * Paste an existing HTML table here, or use the table control in the rich-text toolbar to create one.
+   */
+  richText?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  width: 'content' | 'full';
+  /**
+   * Optional accessible caption displayed above the table.
+   */
+  caption?: string | null;
+  hasHeaderRow?: boolean | null;
+  rows?:
+    | {
+        cells: {
+          value: string;
+          id?: string | null;
+        }[];
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'table';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1880,6 +2326,93 @@ export interface CardGridBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'cardGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DownloadsBlock".
+ */
+export interface DownloadsBlock {
+  downloads?:
+    | {
+        title?: string | null;
+        description?: string | null;
+        downloadType: 'media' | 'external';
+        mediaFile?: (string | null) | Media;
+        externalUrl?: string | null;
+        /**
+         * Used for external links and non-image files. Image downloads use the file itself as the thumbnail.
+         */
+        thumbnail?: (string | null) | Media;
+        linkLabel?: string | null;
+        openInNewTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  columns?: ('1' | '2' | '3' | '4') | null;
+  gap?: ('sm' | 'md' | 'lg') | null;
+  width?: ('content' | 'full') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'downloads';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaGridBlock".
+ */
+export interface MediaGridBlock {
+  items?:
+    | {
+        media: string | Media;
+        /**
+         * Controls how many of the 3 grid columns this item spans. Use 3 for full width.
+         */
+        columns: '1' | '2' | '3';
+        caption?: string | null;
+        behavior: 'none' | 'link' | 'lightbox';
+        /**
+         * Used when click behavior is set to Link.
+         */
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null);
+          url?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  gap?: ('sm' | 'md' | 'lg') | null;
+  aspectRatio?: ('square' | 'landscape' | 'portrait') | null;
+  width?: ('content' | 'full') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mediaGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PDFViewerBlock".
+ */
+export interface PDFViewerBlock {
+  /**
+   * Select a PDF from the media library.
+   */
+  pdf: string | Media;
+  title?: string | null;
+  description?: string | null;
+  height?: ('small' | 'medium' | 'large') | null;
+  width?: ('content' | 'full') | null;
+  showDownloadLink?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pdfViewer';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2229,6 +2762,122 @@ export interface FeaturesBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'features';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HighlightsBlock".
+ */
+export interface HighlightsBlock {
+  titleTop: string;
+  titleBottom: string;
+  details?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  highlights?:
+    | {
+        /**
+         * Optional background image for this highlight card
+         */
+        backgroundImage?: (string | null) | Media;
+        title: string;
+        description: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Presentation options for this block (width, spacing, and layout variant).
+   */
+  layoutSettings?: {
+    variant?: 'default' | null;
+    width?: ('content' | 'full') | null;
+    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
+    headingAlign?: ('left' | 'center') | null;
+  };
+  /**
+   * Optional color overrides for this block. Uses global Design settings when enabled.
+   */
+  appearance?: {
+    /**
+     * When enabled, this block uses the global Design settings.
+     */
+    useSiteDefaults?: boolean | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    background?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    foreground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    heading?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    mutedForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accent?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    accentForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardBackground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    cardForeground?: string | null;
+    /**
+     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
+     */
+    border?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'highlights';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LatestNewsBlock".
+ */
+export interface LatestNewsBlock {
+  eyebrow?: string | null;
+  title: string;
+  description?: string | null;
+  backgroundImage?: (string | null) | Media;
+  limit: number;
+  emptyMessage?: string | null;
+  /**
+   * Optional link shown below the latest posts.
+   */
+  ctaLink: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: string | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: string | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'latestNews';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3521,411 +4170,64 @@ export interface CodeBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HeroSliderBlock".
+ * via the `definition` "reusable-sections".
  */
-export interface HeroSliderBlock {
-  slides?:
-    | {
-        richText?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        links?:
-          | {
-              link: {
-                type?: ('reference' | 'custom') | null;
-                newTab?: boolean | null;
-                reference?:
-                  | ({
-                      relationTo: 'pages';
-                      value: string | Page;
-                    } | null)
-                  | ({
-                      relationTo: 'posts';
-                      value: string | Post;
-                    } | null);
-                url?: string | null;
-                label: string;
-                /**
-                 * Choose how the link should be rendered.
-                 */
-                appearance?: ('default' | 'outline') | null;
-              };
-              id?: string | null;
-            }[]
-          | null;
-        /**
-         * Background image for this slide.
-         */
-        media: string | Media;
-        /**
-         * Logo shown on the right side of the slide.
-         */
-        logo?: (string | null) | Media;
-        id?: string | null;
-      }[]
-    | null;
-  showNavigation?: boolean | null;
-  /**
-   * When enabled, slides wrap from last to first and vice versa.
-   */
-  loop?: boolean | null;
-  autoPlay?: boolean | null;
-  autoplayDelay?: number | null;
-  /**
-   * Presentation options for this block (width, spacing, and layout variant).
-   */
-  layoutSettings?: {
-    variant?: 'default' | null;
-    width?: ('content' | 'full') | null;
-    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
-    headingAlign?: ('left' | 'center') | null;
-  };
-  /**
-   * Optional color overrides for this block. Uses global Design settings when enabled.
-   */
-  appearance?: {
-    /**
-     * When enabled, this block uses the global Design settings.
-     */
-    useSiteDefaults?: boolean | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    background?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    foreground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    heading?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    mutedForeground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    accent?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    accentForeground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    cardBackground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    cardForeground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    border?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'heroSlider';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "NumbersBlock".
- */
-export interface NumbersBlock {
-  /**
-   * Small text above the title (e.g. "IMPACT")
-   */
-  subtitle?: string | null;
-  /**
-   * Main heading (e.g. "IMPACT BY THE NUMBERS.")
-   */
+export interface ReusableSection {
+  id: string;
   title: string;
   /**
-   * Optional background image. If not set, a solid orange background is used.
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
-  backgroundImage?: (string | null) | Media;
-  numbers?:
-    | {
-        /**
-         * The number to count up to (e.g. 500, 98)
-         */
-        value: number;
-        /**
-         * Optional suffix after the number (e.g. "+", "%")
-         */
-        suffix?: string | null;
-        /**
-         * Text shown under the number (e.g. "CREATIVE PROJECTS LAUNCHED")
-         */
-        subtitle: string;
-        id?: string | null;
-      }[]
+  generateSlug?: boolean | null;
+  slug: string;
+  summary?: string | null;
+  /**
+   * Add any standard page blocks. Reusable sections cannot nest themselves.
+   */
+  layout?:
+    | (
+        | CallToActionBlock
+        | ContentBlock
+        | DittofeedTrackBlock
+        | MediaBlock
+        | ArchiveBlock
+        | FormBlock
+        | ContactFormBlock
+        | CarouselBlock
+        | HeroSliderBlock
+        | LogosBlock
+        | NumbersBlock
+        | ProcessBlock
+        | AccordionBlock
+        | TabsBlock
+        | TableBlock
+        | ColumnsBlock
+        | EmbedBlock
+        | CardGridBlock
+        | DownloadsBlock
+        | MediaGridBlock
+        | PDFViewerBlock
+        | StatsBlock
+        | TestimonialsBlock
+        | GalleryBlock
+        | FeaturesBlock
+        | HighlightsBlock
+        | LatestNewsBlock
+        | QuoteBlock
+        | TimelineBlock
+        | VideoBlock
+        | VideosBlock
+        | FAQBlock
+        | PricingBlock
+        | TeamBlock
+        | BannerBlock
+        | ReportingBlock
+        | CodeBlock
+      )[]
     | null;
-  /**
-   * Presentation options for this block (width, spacing, and layout variant).
-   */
-  layoutSettings?: {
-    variant?: 'default' | null;
-    width?: ('content' | 'full') | null;
-    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
-    headingAlign?: ('left' | 'center') | null;
-  };
-  /**
-   * Optional color overrides for this block. Uses global Design settings when enabled.
-   */
-  appearance?: {
-    /**
-     * When enabled, this block uses the global Design settings.
-     */
-    useSiteDefaults?: boolean | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    background?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    foreground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    heading?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    mutedForeground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    accent?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    accentForeground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    cardBackground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    cardForeground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    border?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'numbers';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ProcessBlock".
- */
-export interface ProcessBlock {
-  /**
-   * Small text above the title (e.g. "OUR PROCESS")
-   */
-  subtitle?: string | null;
-  /**
-   * Main heading (e.g. "STREAMLINING CREATIVITY WITH CUTTING EDGE STRATEGY")
-   */
-  title: string;
-  steps?:
-    | {
-        /**
-         * Optional image or texture behind the step content
-         */
-        backgroundImage?: (string | null) | Media;
-        /**
-         * Displayed as 01, 02, 03, etc.
-         */
-        number: number;
-        title: string;
-        description?: string | null;
-        /**
-         * Block background tint when no image is set
-         */
-        accentColor?: ('orange' | 'teal' | 'green') | null;
-        /**
-         * Optional. Leave empty for no link.
-         */
-        link?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: string | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: string | Post;
-              } | null);
-          url?: string | null;
-          /**
-           * e.g. "Read more"
-           */
-          label?: string | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Presentation options for this block (width, spacing, and layout variant).
-   */
-  layoutSettings?: {
-    variant?: 'default' | null;
-    width?: ('content' | 'full') | null;
-    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
-    headingAlign?: ('left' | 'center') | null;
-  };
-  /**
-   * Optional color overrides for this block. Uses global Design settings when enabled.
-   */
-  appearance?: {
-    /**
-     * When enabled, this block uses the global Design settings.
-     */
-    useSiteDefaults?: boolean | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    background?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    foreground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    heading?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    mutedForeground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    accent?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    accentForeground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    cardBackground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    cardForeground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    border?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'process';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HighlightsBlock".
- */
-export interface HighlightsBlock {
-  titleTop: string;
-  titleBottom: string;
-  details?:
-    | {
-        label: string;
-        value: string;
-        id?: string | null;
-      }[]
-    | null;
-  highlights?:
-    | {
-        /**
-         * Optional background image for this highlight card
-         */
-        backgroundImage?: (string | null) | Media;
-        title: string;
-        description: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Presentation options for this block (width, spacing, and layout variant).
-   */
-  layoutSettings?: {
-    variant?: 'default' | null;
-    width?: ('content' | 'full') | null;
-    padding?: ('none' | 'sm' | 'md' | 'lg') | null;
-    headingAlign?: ('left' | 'center') | null;
-  };
-  /**
-   * Optional color overrides for this block. Uses global Design settings when enabled.
-   */
-  appearance?: {
-    /**
-     * When enabled, this block uses the global Design settings.
-     */
-    useSiteDefaults?: boolean | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    background?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    foreground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    heading?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    mutedForeground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    accent?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    accentForeground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    cardBackground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    cardForeground?: string | null;
-    /**
-     * Pick a color. Hex values are converted to the HSL triplets used by the frontend theme.
-     */
-    border?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'highlights';
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5371,12 +5673,44 @@ export interface VideoNarration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activity-log".
+ */
+export interface ActivityLog {
+  id: string;
+  occurredAt: string;
+  event: string;
+  outcome: 'success' | 'failure';
+  source: 'payload' | 'admin' | 'api' | 'job' | 'system';
+  actor?: (string | null) | User;
+  actorEmail?: string | null;
+  targetCollection?: string | null;
+  targetId?: string | null;
+  targetLabel?: string | null;
+  requestMethod?: string | null;
+  requestPath?: string | null;
+  ip?: string | null;
+  userAgent?: string | null;
+  error?: string | null;
+  metadata?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
   id: string;
   /**
-   * You will need to rebuild the website when changing this field.
+   * Use a site path or full URL. Redirect changes take effect immediately.
    */
   from: string;
   to?: {
@@ -5662,6 +5996,14 @@ export interface PayloadLockedDocument {
         value: string | VideoNarration;
       } | null)
     | ({
+        relationTo: 'activity-log';
+        value: string | ActivityLog;
+      } | null)
+    | ({
+        relationTo: 'reusable-sections';
+        value: string | ReusableSection;
+      } | null)
+    | ({
         relationTo: 'redirects';
         value: string | Redirect;
       } | null)
@@ -5787,6 +6129,7 @@ export interface PagesSelect<T extends boolean = true> {
         mediaBlock?: T | MediaBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
+        contactFormBlock?: T | ContactFormBlockSelect<T>;
         carousel?: T | CarouselBlockSelect<T>;
         heroSlider?: T | HeroSliderBlockSelect<T>;
         logos?: T | LogosBlockSelect<T>;
@@ -5794,14 +6137,19 @@ export interface PagesSelect<T extends boolean = true> {
         process?: T | ProcessBlockSelect<T>;
         accordion?: T | AccordionBlockSelect<T>;
         tabs?: T | TabsBlockSelect<T>;
+        table?: T | TableBlockSelect<T>;
         columns?: T | ColumnsBlockSelect<T>;
         embed?: T | EmbedBlockSelect<T>;
         cardGrid?: T | CardGridBlockSelect<T>;
+        downloads?: T | DownloadsBlockSelect<T>;
+        mediaGrid?: T | MediaGridBlockSelect<T>;
+        pdfViewer?: T | PDFViewerBlockSelect<T>;
         stats?: T | StatsBlockSelect<T>;
         testimonials?: T | TestimonialsBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
         features?: T | FeaturesBlockSelect<T>;
         highlights?: T | HighlightsBlockSelect<T>;
+        latestNews?: T | LatestNewsBlockSelect<T>;
         quote?: T | QuoteBlockSelect<T>;
         timeline?: T | TimelineBlockSelect<T>;
         video?: T | VideoBlockSelect<T>;
@@ -5810,6 +6158,15 @@ export interface PagesSelect<T extends boolean = true> {
         pricing?: T | PricingBlockSelect<T>;
         team?: T | TeamBlockSelect<T>;
         banner?: T | BannerBlockSelect<T>;
+        reporting?: T | ReportingBlockSelect<T>;
+        code?: T | CodeBlockSelect<T>;
+        reusableSection?:
+          | T
+          | {
+              section?: T;
+              id?: T;
+              blockName?: T;
+            };
         businessInfo?: T | BusinessInfoBlockSelect<T>;
         businessHours?: T | BusinessHoursBlockSelect<T>;
         businessPopularTimes?: T | BusinessPopularTimesBlockSelect<T>;
@@ -5818,8 +6175,6 @@ export interface PagesSelect<T extends boolean = true> {
         businessServices?: T | BusinessServicesBlockSelect<T>;
         businessQA?: T | BusinessQABlockSelect<T>;
         businessMap?: T | BusinessMapBlockSelect<T>;
-        reporting?: T | ReportingBlockSelect<T>;
-        code?: T | CodeBlockSelect<T>;
       };
   meta?:
     | T
@@ -6049,6 +6404,19 @@ export interface FormBlockSelect<T extends boolean = true> {
         cardForeground?: T;
         border?: T;
       };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactFormBlock_select".
+ */
+export interface ContactFormBlockSelect<T extends boolean = true> {
+  form?: T;
+  backgroundImage?: T;
+  enableIntro?: T;
+  showBusinessProfileContact?: T;
+  introContent?: T;
   id?: T;
   blockName?: T;
 }
@@ -6370,6 +6738,30 @@ export interface TabsBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TableBlock_select".
+ */
+export interface TableBlockSelect<T extends boolean = true> {
+  editingMethod?: T;
+  richText?: T;
+  width?: T;
+  caption?: T;
+  hasHeaderRow?: T;
+  rows?:
+    | T
+    | {
+        cells?:
+          | T
+          | {
+              value?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ColumnsBlock_select".
  */
 export interface ColumnsBlockSelect<T extends boolean = true> {
@@ -6487,6 +6879,72 @@ export interface CardGridBlockSelect<T extends boolean = true> {
         cardForeground?: T;
         border?: T;
       };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DownloadsBlock_select".
+ */
+export interface DownloadsBlockSelect<T extends boolean = true> {
+  downloads?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        downloadType?: T;
+        mediaFile?: T;
+        externalUrl?: T;
+        thumbnail?: T;
+        linkLabel?: T;
+        openInNewTab?: T;
+        id?: T;
+      };
+  columns?: T;
+  gap?: T;
+  width?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaGridBlock_select".
+ */
+export interface MediaGridBlockSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        media?: T;
+        columns?: T;
+        caption?: T;
+        behavior?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+            };
+        id?: T;
+      };
+  gap?: T;
+  aspectRatio?: T;
+  width?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PDFViewerBlock_select".
+ */
+export interface PDFViewerBlockSelect<T extends boolean = true> {
+  pdf?: T;
+  title?: T;
+  description?: T;
+  height?: T;
+  width?: T;
+  showDownloadLink?: T;
   id?: T;
   blockName?: T;
 }
@@ -6704,6 +7162,29 @@ export interface HighlightsBlockSelect<T extends boolean = true> {
         cardBackground?: T;
         cardForeground?: T;
         border?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LatestNewsBlock_select".
+ */
+export interface LatestNewsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  description?: T;
+  backgroundImage?: T;
+  limit?: T;
+  emptyMessage?: T;
+  ctaLink?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
       };
   id?: T;
   blockName?: T;
@@ -7016,6 +7497,64 @@ export interface TeamBlockSelect<T extends boolean = true> {
  */
 export interface BannerBlockSelect<T extends boolean = true> {
   content?: T;
+  layoutSettings?:
+    | T
+    | {
+        variant?: T;
+        width?: T;
+        padding?: T;
+        headingAlign?: T;
+      };
+  appearance?:
+    | T
+    | {
+        useSiteDefaults?: T;
+        background?: T;
+        foreground?: T;
+        heading?: T;
+        mutedForeground?: T;
+        accent?: T;
+        accentForeground?: T;
+        cardBackground?: T;
+        cardForeground?: T;
+        border?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ReportingBlock_select".
+ */
+export interface ReportingBlockSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  roles?: T;
+  source?: T;
+  linkCheck?: T;
+  seoReport?: T;
+  runMode?: T;
+  linkRun?: T;
+  seoRun?: T;
+  pageSize?: T;
+  showHomepagePreview?: T;
+  columns?:
+    | T
+    | {
+        field?: T;
+        label?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CodeBlock_select".
+ */
+export interface CodeBlockSelect<T extends boolean = true> {
+  language?: T;
+  code?: T;
   layoutSettings?:
     | T
     | {
@@ -7547,64 +8086,6 @@ export interface BusinessMapBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ReportingBlock_select".
- */
-export interface ReportingBlockSelect<T extends boolean = true> {
-  title?: T;
-  description?: T;
-  roles?: T;
-  source?: T;
-  linkCheck?: T;
-  seoReport?: T;
-  runMode?: T;
-  linkRun?: T;
-  seoRun?: T;
-  pageSize?: T;
-  showHomepagePreview?: T;
-  columns?:
-    | T
-    | {
-        field?: T;
-        label?: T;
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CodeBlock_select".
- */
-export interface CodeBlockSelect<T extends boolean = true> {
-  language?: T;
-  code?: T;
-  layoutSettings?:
-    | T
-    | {
-        variant?: T;
-        width?: T;
-        padding?: T;
-        headingAlign?: T;
-      };
-  appearance?:
-    | T
-    | {
-        useSiteDefaults?: T;
-        background?: T;
-        foreground?: T;
-        heading?: T;
-        mutedForeground?: T;
-        accent?: T;
-        accentForeground?: T;
-        cardBackground?: T;
-        cardForeground?: T;
-        border?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts_select".
  */
 export interface PostsSelect<T extends boolean = true> {
@@ -7620,17 +8101,27 @@ export interface PostsSelect<T extends boolean = true> {
         mediaBlock?: T | MediaBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
+        contactFormBlock?: T | ContactFormBlockSelect<T>;
         carousel?: T | CarouselBlockSelect<T>;
+        heroSlider?: T | HeroSliderBlockSelect<T>;
         logos?: T | LogosBlockSelect<T>;
+        numbers?: T | NumbersBlockSelect<T>;
+        process?: T | ProcessBlockSelect<T>;
         accordion?: T | AccordionBlockSelect<T>;
         tabs?: T | TabsBlockSelect<T>;
+        table?: T | TableBlockSelect<T>;
         columns?: T | ColumnsBlockSelect<T>;
         embed?: T | EmbedBlockSelect<T>;
         cardGrid?: T | CardGridBlockSelect<T>;
+        downloads?: T | DownloadsBlockSelect<T>;
+        mediaGrid?: T | MediaGridBlockSelect<T>;
+        pdfViewer?: T | PDFViewerBlockSelect<T>;
         stats?: T | StatsBlockSelect<T>;
         testimonials?: T | TestimonialsBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
         features?: T | FeaturesBlockSelect<T>;
+        highlights?: T | HighlightsBlockSelect<T>;
+        latestNews?: T | LatestNewsBlockSelect<T>;
         quote?: T | QuoteBlockSelect<T>;
         timeline?: T | TimelineBlockSelect<T>;
         video?: T | VideoBlockSelect<T>;
@@ -7641,6 +8132,13 @@ export interface PostsSelect<T extends boolean = true> {
         banner?: T | BannerBlockSelect<T>;
         reporting?: T | ReportingBlockSelect<T>;
         code?: T | CodeBlockSelect<T>;
+        reusableSection?:
+          | T
+          | {
+              section?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   relatedPosts?: T;
   meta?:
@@ -8273,6 +8771,83 @@ export interface VideoNarrationsSelect<T extends boolean = true> {
   error?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activity-log_select".
+ */
+export interface ActivityLogSelect<T extends boolean = true> {
+  occurredAt?: T;
+  event?: T;
+  outcome?: T;
+  source?: T;
+  actor?: T;
+  actorEmail?: T;
+  targetCollection?: T;
+  targetId?: T;
+  targetLabel?: T;
+  requestMethod?: T;
+  requestPath?: T;
+  ip?: T;
+  userAgent?: T;
+  error?: T;
+  metadata?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reusable-sections_select".
+ */
+export interface ReusableSectionsSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  summary?: T;
+  layout?:
+    | T
+    | {
+        cta?: T | CallToActionBlockSelect<T>;
+        content?: T | ContentBlockSelect<T>;
+        dittofeedTrack?: T | DittofeedTrackBlockSelect<T>;
+        mediaBlock?: T | MediaBlockSelect<T>;
+        archive?: T | ArchiveBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+        contactFormBlock?: T | ContactFormBlockSelect<T>;
+        carousel?: T | CarouselBlockSelect<T>;
+        heroSlider?: T | HeroSliderBlockSelect<T>;
+        logos?: T | LogosBlockSelect<T>;
+        numbers?: T | NumbersBlockSelect<T>;
+        process?: T | ProcessBlockSelect<T>;
+        accordion?: T | AccordionBlockSelect<T>;
+        tabs?: T | TabsBlockSelect<T>;
+        table?: T | TableBlockSelect<T>;
+        columns?: T | ColumnsBlockSelect<T>;
+        embed?: T | EmbedBlockSelect<T>;
+        cardGrid?: T | CardGridBlockSelect<T>;
+        downloads?: T | DownloadsBlockSelect<T>;
+        mediaGrid?: T | MediaGridBlockSelect<T>;
+        pdfViewer?: T | PDFViewerBlockSelect<T>;
+        stats?: T | StatsBlockSelect<T>;
+        testimonials?: T | TestimonialsBlockSelect<T>;
+        gallery?: T | GalleryBlockSelect<T>;
+        features?: T | FeaturesBlockSelect<T>;
+        highlights?: T | HighlightsBlockSelect<T>;
+        latestNews?: T | LatestNewsBlockSelect<T>;
+        quote?: T | QuoteBlockSelect<T>;
+        timeline?: T | TimelineBlockSelect<T>;
+        video?: T | VideoBlockSelect<T>;
+        videos?: T | VideosBlockSelect<T>;
+        faq?: T | FAQBlockSelect<T>;
+        pricing?: T | PricingBlockSelect<T>;
+        team?: T | TeamBlockSelect<T>;
+        banner?: T | BannerBlockSelect<T>;
+        reporting?: T | ReportingBlockSelect<T>;
+        code?: T | CodeBlockSelect<T>;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -9201,17 +9776,27 @@ export interface IndexPage {
         | MediaBlock
         | ArchiveBlock
         | FormBlock
+        | ContactFormBlock
         | CarouselBlock
+        | HeroSliderBlock
         | LogosBlock
+        | NumbersBlock
+        | ProcessBlock
         | AccordionBlock
         | TabsBlock
+        | TableBlock
         | ColumnsBlock
         | EmbedBlock
         | CardGridBlock
+        | DownloadsBlock
+        | MediaGridBlock
+        | PDFViewerBlock
         | StatsBlock
         | TestimonialsBlock
         | GalleryBlock
         | FeaturesBlock
+        | HighlightsBlock
+        | LatestNewsBlock
         | QuoteBlock
         | TimelineBlock
         | VideoBlock
@@ -9219,6 +9804,18 @@ export interface IndexPage {
         | FAQBlock
         | PricingBlock
         | TeamBlock
+        | BannerBlock
+        | ReportingBlock
+        | CodeBlock
+        | {
+            /**
+             * Choose a published section maintained in the Reusable Sections collection.
+             */
+            section: string | ReusableSection;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'reusableSection';
+          }
       )[]
     | null;
   postsMeta?: {
@@ -9233,7 +9830,7 @@ export interface IndexPage {
   createdAt?: string | null;
 }
 /**
- * Export/import collections and import WordPress or Squarespace XML posts.
+ * Export/import collections, redirect CSV files, and WordPress or Squarespace XML posts.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "migration-tools".
@@ -9655,17 +10252,27 @@ export interface IndexPagesSelect<T extends boolean = true> {
         mediaBlock?: T | MediaBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
+        contactFormBlock?: T | ContactFormBlockSelect<T>;
         carousel?: T | CarouselBlockSelect<T>;
+        heroSlider?: T | HeroSliderBlockSelect<T>;
         logos?: T | LogosBlockSelect<T>;
+        numbers?: T | NumbersBlockSelect<T>;
+        process?: T | ProcessBlockSelect<T>;
         accordion?: T | AccordionBlockSelect<T>;
         tabs?: T | TabsBlockSelect<T>;
+        table?: T | TableBlockSelect<T>;
         columns?: T | ColumnsBlockSelect<T>;
         embed?: T | EmbedBlockSelect<T>;
         cardGrid?: T | CardGridBlockSelect<T>;
+        downloads?: T | DownloadsBlockSelect<T>;
+        mediaGrid?: T | MediaGridBlockSelect<T>;
+        pdfViewer?: T | PDFViewerBlockSelect<T>;
         stats?: T | StatsBlockSelect<T>;
         testimonials?: T | TestimonialsBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
         features?: T | FeaturesBlockSelect<T>;
+        highlights?: T | HighlightsBlockSelect<T>;
+        latestNews?: T | LatestNewsBlockSelect<T>;
         quote?: T | QuoteBlockSelect<T>;
         timeline?: T | TimelineBlockSelect<T>;
         video?: T | VideoBlockSelect<T>;
@@ -9673,6 +10280,16 @@ export interface IndexPagesSelect<T extends boolean = true> {
         faq?: T | FAQBlockSelect<T>;
         pricing?: T | PricingBlockSelect<T>;
         team?: T | TeamBlockSelect<T>;
+        banner?: T | BannerBlockSelect<T>;
+        reporting?: T | ReportingBlockSelect<T>;
+        code?: T | CodeBlockSelect<T>;
+        reusableSection?:
+          | T
+          | {
+              section?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   postsMeta?:
     | T
