@@ -1,4 +1,5 @@
 import { headers } from 'next/headers'
+import { unstable_rethrow } from 'next/navigation'
 
 import { getConfiguredPublicSiteURL, getRuntimePublicSiteURL } from './getURL'
 
@@ -24,7 +25,8 @@ export async function resolvePublicSiteURL(): Promise<string> {
       const proto = rawProto === 'http' || rawProto === 'https' ? rawProto : 'https'
       return `${proto}://${host}`.replace(/\/+$/, '')
     }
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error)
     // `headers()` only works during a request
   }
 
