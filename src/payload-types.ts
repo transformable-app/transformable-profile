@@ -206,6 +206,8 @@ export interface UserAuthOperations {
  */
 export interface Page {
   id: string;
+  profilePageRevision?: string | null;
+  profilePageVersionIDs?: string[] | null;
   title: string;
   hero: {
     type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact' | 'heroSlider';
@@ -6070,6 +6072,8 @@ export interface PayloadMigration {
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
+  profilePageRevision?: T;
+  profilePageVersionIDs?: T;
   title?: T;
   hero?:
     | T

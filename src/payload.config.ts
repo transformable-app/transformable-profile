@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url'
 
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
+import { openStandalonePageStorage } from './collections/Pages/standalonePageStorage'
 import { Posts } from './collections/Posts'
 import { Roles } from './collections/Roles'
 import { Users } from './collections/Users'
@@ -137,6 +138,7 @@ export default buildConfig({
   editor: defaultLexical,
   email,
   db: mongooseAdapter({
+    afterOpenConnection: openStandalonePageStorage,
     url: process.env.DATABASE_URL || '',
   }),
   collections: [

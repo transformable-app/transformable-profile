@@ -126,9 +126,17 @@ Local API calls that pass a user should set `overrideAccess: false`, and nested 
 
 If the response has no Profile revision tag, stop the conditional edit or publish. The API accepts one exact revision tag. Wildcards and tag lists receive `412`. Normal Payload access, validation, and document lock rules still apply.
 
-Conditional writes require a MongoDB replica set with transactions enabled. Include `replicaSet=<name>` in `DATABASE_URL` so the Payload adapter enables transactions. The bundled Docker Compose database runs as a standalone server. On standalone MongoDB, the draft response has no Profile revision tag and a conditional PATCH returns `503`. Updates without `If-Match` continue to work.
+Conditional writes work on standalone MongoDB, including the bundled Docker Compose database. Page saves, autosaves, publishes, and restores advance the revision, including updates without `If-Match`. On a replica set, the Payload adapter uses transactions when `DATABASE_URL` includes `replicaSet=<name>`.
 
-Payload page updates, autosaves, publishes, and version restores advance the shared revision. Direct database writes bypass the revision check. Every app instance that writes pages must use this code and the replica set. After a database restore or a change to the MongoDB deployment, fetch a fresh revision tag.
+#### Standalone MongoDB upgrade
+
+Stop old Profile instances before you start the new version. Back up the database before the upgrade. Use the same Profile version on every app instance that writes to this database.
+
+On startup, Profile creates the `profile_page_versions` MongoDB view. The database account needs permission to create and read this view. Existing pages keep their IDs and version history. The first write to each page records which version IDs are current. Each subsequent write saves the revision and version IDs together on the parent page.
+
+Each standalone autosave writes a new version ID. If the preceding version was also an autosave, Profile retires that version. An interrupted write can leave an unreferenced version in MongoDB. After its first write, a page shows only referenced versions in the history and restore API.
+
+Older Profile releases cannot read drafts saved with this storage. For a rollback to an older release, use the database backup from before the upgrade. After a database restore or a change to the MongoDB deployment, fetch a fresh revision tag.
 
 ## Jobs and Schedule
 

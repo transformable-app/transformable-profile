@@ -51,6 +51,7 @@ import {
 } from './hooks/pageRevision'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
 import { validateSeoOnPublish } from '@/hooks/validateSeoOnPublish'
+import { pageHistory, pageRevision } from './pageRevisionState'
 
 import {
   MetaDescriptionField,
@@ -96,6 +97,19 @@ export const Pages: CollectionConfig<'pages'> = {
     useAsTitle: 'title',
   },
   fields: [
+    {
+      name: pageRevision,
+      type: 'text',
+      hidden: true,
+      access: { create: () => false, read: () => false, update: () => false },
+    },
+    {
+      name: pageHistory,
+      type: 'text',
+      hasMany: true,
+      hidden: true,
+      access: { create: () => false, read: () => false, update: () => false },
+    },
     {
       name: 'title',
       type: 'text',
