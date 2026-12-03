@@ -115,6 +115,21 @@ System global used by admin migration utilities.
 
 Local API calls that pass a user should set `overrideAccess: false`, and nested Payload operations inside hooks should pass `req` so access and transaction behavior remain correct.
 
+### Conditional page edits and publishes
+
+1. Send an authenticated `GET /api/pages/:id?draft=true&depth=0` with the default field selection.
+2. Copy the response `ETag` if it starts with `"profile-draft-`. Include both quotes.
+3. Send it as `If-Match` on `PATCH /api/pages/:id`. For a draft save, add `?draft=true&depth=0`.
+4. For a publish, send `PATCH /api/pages/:id` with `"_status": "published"` in the body.
+5. On success, store the new `ETag` from the PATCH response.
+6. If the response is `409` or `412`, fetch the draft again and review the changes before retrying.
+
+If the response has no Profile revision tag, stop the conditional edit or publish. The API accepts one exact revision tag. Wildcards and tag lists receive `412`. Normal Payload access, validation, and document lock rules still apply.
+
+Conditional writes require a MongoDB replica set with transactions enabled. Include `replicaSet=<name>` in `DATABASE_URL` so the Payload adapter enables transactions. The bundled Docker Compose database runs as a standalone server. On standalone MongoDB, the draft response has no Profile revision tag and a conditional PATCH returns `503`. Updates without `If-Match` continue to work.
+
+Payload page updates, autosaves, publishes, and version restores advance the shared revision. Direct database writes bypass the revision check. Every app instance that writes pages must use this code and the replica set. After a database restore or a change to the MongoDB deployment, fetch a fresh revision tag.
+
 ## Jobs and Schedule
 
 - **sync-business-profiles** - Fetches enabled business profiles, resolves Google Place IDs, retrieves profile data through Firecrawl or direct fetch, imports synced photos to Media, updates linked page business blocks, and syncs owner updates to Posts.
@@ -136,6 +151,7 @@ For multiple app replicas, enable jobs autorun on only one instance to avoid dup
 - `pnpm generate:types` - Regenerate Payload types after schema changes.
 - `pnpm generate:importmap` - Regenerate the admin import map after adding or changing admin components.
 - `pnpm test:int` - Run Vitest integration/unit tests.
+- `pnpm test:int tests/int/pageRevision.int.spec.ts` - Run page revision tests with `PROFILE_PAGE_REVISION_TEST_MONGODB_URL` set to a test server.
 - `pnpm test:e2e` - Run Playwright tests.
 - `pnpm test` - Run integration and e2e tests.
 

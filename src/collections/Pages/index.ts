@@ -43,6 +43,12 @@ import { hero } from '@/heros/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
+import {
+  advancePageRevision,
+  beginPageRevisionRead,
+  handlePageRevisionError,
+  sendPageRevision,
+} from './hooks/pageRevision'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
 import { validateSeoOnPublish } from '@/hooks/validateSeoOnPublish'
 
@@ -166,7 +172,10 @@ export const Pages: CollectionConfig<'pages'> = {
   ],
   hooks: {
     afterChange: [revalidatePage],
-    beforeChange: [validateSeoOnPublish, populatePublishedAt],
+    afterError: [handlePageRevisionError],
+    afterOperation: [sendPageRevision],
+    beforeChange: [advancePageRevision, validateSeoOnPublish, populatePublishedAt],
+    beforeOperation: [beginPageRevisionRead],
     afterDelete: [revalidateDelete],
   },
   versions: {
