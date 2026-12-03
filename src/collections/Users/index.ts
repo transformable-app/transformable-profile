@@ -1,4 +1,4 @@
-import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionConfig, TextFieldSingleValidation } from 'payload'
 import { adminOnly } from '@/access/adminOnly'
 
 import {
@@ -42,6 +42,40 @@ const getRoleID = (value: unknown): string | null => {
   return null
 }
 
+const assignAdminRoleToFirstUser: CollectionBeforeChangeHook = async ({ data, operation, req }) => {
+  if (operation !== 'create') return data
+
+  const { totalDocs } = await req.payload.count({
+    collection: 'users',
+    overrideAccess: true,
+    req,
+  })
+  if (totalDocs > 0) return data
+
+  const { docs } = await req.payload.find({
+    collection: 'roles',
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    req,
+    where: { name: { equals: 'Admin' } },
+  })
+  const adminRole =
+    docs[0] ??
+    (await req.payload.create({
+      collection: 'roles',
+      data: { name: 'Admin' },
+      overrideAccess: true,
+      req,
+    }))
+
+  const roleValues: unknown[] = Array.isArray(data.roles) ? data.roles : []
+  const roleIDs = roleValues.map(getRoleID).filter((id): id is string => id !== null)
+  data.roles = [...new Set([...roleIDs, adminRole.id])]
+
+  return data
+}
+
 export const Users: CollectionConfig = {
   slug: 'users',
   access: {
@@ -62,6 +96,7 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
+      assignAdminRoleToFirstUser,
       async ({ data, originalDoc, req }) => {
         const nextData = data ?? {}
         const roleValues = Array.isArray(nextData.roles)
