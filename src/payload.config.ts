@@ -27,6 +27,7 @@ import { SeoReportResults } from './collections/SeoReports/results'
 import { SeoOpportunities } from './collections/SeoReports/opportunities'
 import { SeoSettings } from './globals/SeoSettings'
 import { Admin } from './Admin/config'
+import { embedWidget } from './components/Admin/Dashboard/EmbedWidget/config'
 import { Design } from './Design/config'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
@@ -96,7 +97,6 @@ export default buildConfig({
       // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
       beforeDashboard: ['@/components/BeforeDashboard'],
     },
-    // Ensures dashboard collection cards show and import map includes the widget
     dashboard: {
       defaultLayout: [{ widgetSlug: 'collections', width: 'full' }],
       widgets: [
@@ -105,6 +105,7 @@ export default buildConfig({
           Component: '@payloadcms/next/rsc#CollectionCards',
           minWidth: 'full',
         },
+        embedWidget,
       ],
     },
     importMap: {

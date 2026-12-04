@@ -82,6 +82,7 @@ import { default as default_8a7ab0eb7ab5c511aba12e68480bfe5e } from '@/component
 import { AdminSettingsRefreshProvider as AdminSettingsRefreshProvider_dbbd7027b45520f054c44e2ae75eb83f } from '@/components/AdminSettingsRefresh'
 import { SentryInitProvider as SentryInitProvider_53bedb65fdb1a7ea7092d849073f79b1 } from '@/components/Admin/SentryInitProvider'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { EmbedWidget as EmbedWidget_04c0030b31838be7ec733f6739a89463 } from '@/components/Admin/Dashboard/EmbedWidget'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -168,5 +169,6 @@ export const importMap = {
   "@/components/BeforeLogin#default": default_8a7ab0eb7ab5c511aba12e68480bfe5e,
   "@/components/AdminSettingsRefresh#AdminSettingsRefreshProvider": AdminSettingsRefreshProvider_dbbd7027b45520f054c44e2ae75eb83f,
   "@/components/Admin/SentryInitProvider#SentryInitProvider": SentryInitProvider_53bedb65fdb1a7ea7092d849073f79b1,
-  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
+  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "@/components/Admin/Dashboard/EmbedWidget#EmbedWidget": EmbedWidget_04c0030b31838be7ec733f6739a89463
 }

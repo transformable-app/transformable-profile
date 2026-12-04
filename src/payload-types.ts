@@ -160,6 +160,7 @@ export interface Config {
   locale: null;
   widgets: {
     collections: CollectionsWidget;
+    embed: EmbedWidget;
   };
   user: User;
   jobs: {
@@ -10396,6 +10397,17 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "embed_widget".
+ */
+export interface EmbedWidget {
+  data?: {
+    url: string;
+    height: number;
+  };
+  width: 'medium' | 'large' | 'x-large' | 'full';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
