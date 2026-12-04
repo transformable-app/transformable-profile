@@ -19,7 +19,7 @@ export function EmbedWidget({
           allowFullScreen
           height={height}
           loading="lazy"
-          sandbox="allow-forms allow-popups allow-presentation allow-scripts"
+          sandbox="allow-scripts allow-same-origin"
           src={url.href}
           title={`Embedded content from ${url.hostname}`}
         />
