@@ -10404,6 +10404,7 @@ export interface CollectionsWidget {
  */
 export interface EmbedWidget {
   data?: {
+    title?: string | null;
     url: string;
     height: number;
   };

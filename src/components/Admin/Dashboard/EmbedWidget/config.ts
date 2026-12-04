@@ -9,6 +9,11 @@ export const embedWidget = {
   minWidth: 'medium',
   fields: [
     {
+      name: 'title',
+      type: 'text',
+      label: 'Title',
+    },
+    {
       name: 'url',
       type: 'text',
       label: 'Embed URL',
