@@ -14,6 +14,7 @@ import { sendDittofeedFormSubmission } from '@/hooks/sendDittofeedFormSubmission
 import { formSubmissionExportEndpoints } from '@/endpoints/formSubmissionExports'
 import { verifyRecaptchaSubmission } from '@/hooks/verifyRecaptchaSubmission'
 import { nodesUICompanionPlugin } from '../../packages/nodesui-companion-plugin/src/index'
+import { profileMCPPlugin } from './mcp'
 import {
   adminAuthenticatedAndNotPostsManager,
   authenticatedAndNotPostsManager,
@@ -37,6 +38,7 @@ const generateURL: GenerateURL<Post | Page> = ({ doc }) => {
 }
 
 export const plugins: Plugin[] = [
+  profileMCPPlugin,
   nodesUICompanionPlugin({
     writableCollections: ['pages', 'media'],
   }),

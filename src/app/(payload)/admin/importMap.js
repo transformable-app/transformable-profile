@@ -53,6 +53,7 @@ import { BusinessProfilePageCell as BusinessProfilePageCell_4c2da693eeed4615a604
 import { SyncBusinessProfilesAllButton as SyncBusinessProfilesAllButton_2a6210bf29cfdb08cbb4b935d72091a6 } from '@/components/Admin/SyncBusinessProfilesAllButton'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { default as default_519c0f156fadbc9befd05116f8c2acda } from '@/components/Admin/MCPAPIKeys'
 import { RunLinkCheckButton as RunLinkCheckButton_7c2e0088d595289719d0de95c8ccb1ac } from '@/app/(payload)/components/LinkChecks/RunButton'
 import { RunAllLinkChecksButton as RunAllLinkChecksButton_e0e7b71ed1c50e06ec64dbfa436b7bc9 } from '@/app/(payload)/components/LinkChecks/RunAllButton'
 import { LinkCheckIgnoredField as LinkCheckIgnoredField_3560ca81e234645e34d66238cc24be38 } from '@/components/Admin/LinkCheckIgnoredField'
@@ -141,6 +142,7 @@ export const importMap = {
   "@/components/Admin/SyncBusinessProfilesAllButton#SyncBusinessProfilesAllButton": SyncBusinessProfilesAllButton_2a6210bf29cfdb08cbb4b935d72091a6,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "@/components/Admin/MCPAPIKeys#default": default_519c0f156fadbc9befd05116f8c2acda,
   "@/app/(payload)/components/LinkChecks/RunButton#RunLinkCheckButton": RunLinkCheckButton_7c2e0088d595289719d0de95c8ccb1ac,
   "@/app/(payload)/components/LinkChecks/RunAllButton#RunAllLinkChecksButton": RunAllLinkChecksButton_e0e7b71ed1c50e06ec64dbfa436b7bc9,
   "@/components/Admin/LinkCheckIgnoredField#LinkCheckIgnoredField": LinkCheckIgnoredField_3560ca81e234645e34d66238cc24be38,

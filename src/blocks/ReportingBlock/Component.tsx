@@ -68,6 +68,7 @@ export const ReportingBlock: React.FC<ReportingBlockProps> = async ({ columns, d
   const payload = await getPayload({ config: configPromise })
   const requestHeaders = await headers()
   const { user } = await payload.auth({ headers: requestHeaders })
+  if (user?.collection !== 'users') return null
   const roleIDs = (user?.roles ?? []).map((role) => typeof role === 'string' ? role : role.id).filter((id): id is string => typeof id === 'string')
   const allowedRoleIDs = (roles ?? []).map((role) => typeof role === 'string' ? role : role?.id).filter((id): id is string => typeof id === 'string')
   const isAdmin = checkRole(['Admin'], user)
