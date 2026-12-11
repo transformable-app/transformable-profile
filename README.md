@@ -4,6 +4,8 @@ Payload-powered website and business profile CMS for building editable public pa
 
 Built with [Payload CMS](https://payloadcms.com), [Next.js](https://nextjs.org), MongoDB, and Docker.
 
+This project works with [transformable-nodesui](https://github.com/transformable-app/transformable-nodesui).
+
 ## Features
 
 - **Editable website pages** - Build public pages with Payload layout blocks, drafts, preview, SEO, redirects, and on-demand revalidation.
