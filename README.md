@@ -6,6 +6,14 @@ Built with [Payload CMS](https://payloadcms.com), [Next.js](https://nextjs.org),
 
 This project works with [transformable-nodesui](https://github.com/transformable-app/transformable-nodesui).
 
+## From Agent Plan to published content
+
+NodesUI's **Agent Plan** turns a content brief into published content on any connected compatible Payload site, including **Profile**. It invokes an **n8n agent** with the brief and target schema, validates the proposed content, and saves a draft on the target site. Review and refine the draft in Agent Plan, then approve publication. Profile is one example destination; other compatible Payload sites can connect through the companion plugin and scoped API credentials.
+
+![Agent Plan invokes an n8n agent, validates and saves a draft on a connected Payload site such as Profile, then publishes after review and approval.](docs/diagrams/agent-plan-publishing.gif)
+
+[View the static diagram](docs/diagrams/agent-plan-publishing.svg)
+
 ## Features
 
 - **Editable website pages** - Build public pages with Payload layout blocks, drafts, preview, SEO, redirects, and on-demand revalidation.
