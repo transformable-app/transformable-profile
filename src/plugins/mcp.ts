@@ -7,6 +7,10 @@ export const profileMCPPlugin = mcpPlugin({
   collections: Object.fromEntries(mcpCollections.map((slug) => [slug, { enabled: true }])),
   overrideApiKeyCollection: (collection) => ({
     ...collection,
+    admin: {
+      ...collection.admin,
+      group: 'System',
+    },
     // Preserve the plugin's owner queries and immutable user relationship.
     access: {
       ...collection.access,

@@ -136,13 +136,6 @@ export const Users: CollectionConfig = {
   },
   fields: [
     {
-      name: 'mcpAPIKeys',
-      type: 'ui',
-      admin: {
-        components: { Field: '@/components/Admin/MCPAPIKeys' },
-      },
-    },
-    {
       name: 'name',
       type: 'text',
     },
@@ -248,6 +241,13 @@ export const Users: CollectionConfig = {
           ],
         },
       ],
+    },
+    {
+      name: 'mcpAPIKeys',
+      type: 'ui',
+      admin: {
+        components: { Field: '@/components/Admin/MCPAPIKeys' },
+      },
     },
   ],
   timestamps: true,
