@@ -22,6 +22,7 @@ node_modules/
 /playwright/.cache/
 
 docs/business-profile-firecrawl/
+.context/
 
 # MongoDB
 dump
