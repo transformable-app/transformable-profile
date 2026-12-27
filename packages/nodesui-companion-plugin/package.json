@@ -24,6 +24,7 @@
     "payload": "^3.88.0"
   },
   "devDependencies": {
+    "graphql": "17.0.2",
     "payload": "3.97.0",
     "typescript": "6.0.3"
   }
